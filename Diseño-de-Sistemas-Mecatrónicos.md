@@ -4,7 +4,7 @@
    - [0.1. Matlab Onramp](#01-Matlab-Onramp)
    - [0.2. Simulink Onramp](#02-Simulink-Onramp)
 
-- [1. Introducción]()
+- [1. Introducción al Modelado](#1-Introducción-al-Modelado)
 
 # 0. Tutoriales
 Hablaremos de cosas importantes aprendidas en el tutorial.
@@ -22,3 +22,19 @@ Hablaremos de cosas importantes aprendidas en el tutorial.
 
 
 ## 0.2. Simulink Onramp
+
+
+# 1. Introducción al Modelado
+## 1.1. Definiciones
+
+## 1.2. Topología del Modelado
+### 1.2.1. Clasificación
+- Modelos de Sistemas Cualitativos:
+    - Mayor abstracción.
+    - Únicamente descripción cualitativa (sin matemáticas)..
+    - Define la estructura, las interfaces y las funciones del sistema.
+    - Formato simple para entederse por todos.
+    - Métodos
+## 1.3. Sistemas Eléctricos
+## 1.4. Sistemas Mecánicos
+## 1.5. Sistemas Electromecánicos
