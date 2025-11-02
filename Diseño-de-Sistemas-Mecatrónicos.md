@@ -187,4 +187,51 @@ Si tras realizar la simulación en Simulink accedemos a _SIMULATION >> REVIEW RE
 </p>
 
 ## 3.3. Diseño de Bloques con Simscape Language
+### 3.3.1. Introducción
+Simscape Language permite crear componentes personalizados mediante programación en formato texto (incluyendo parametrización de datos, definición de conexiones físicas y reglas mediante ecuaciones).
+
+Se pueden reutilizar definiciones de dominios fisicos dadas por Simscape (traslacional, rotacional, eléctrico...) o puede añadir propios dominios y proporcional bilbiotecas de componentes para estos dominios.
+
+Estos archivos se crearán escribiendo ```sscnewfile('<NOMBRE_ARCHIVO>')``` en el Command Window.
+
+```matlab
+component NOMBRE_ARCHIVO
+% Simple Simscape component
+
+    parameters
+       % Add parameters here
+       % p = { value , 'unit' }; % Parameter name
+    end
+    
+    nodes
+       % A = package_name.domain_name; % A:left
+       % B = package_name.domain_name; % B:right
+    end
+    
+    variables
+       % x = { value , 'unit' }; % Through variable name
+       % y = { value , 'unit' }; % Across variable name
+    end
+    
+    branches
+       % x : A.x -> B.x;
+    end
+    
+    equations
+       % Add equations here
+       % y == A.y - B.y;
+       % x == fcn(y);
+    end
+
+end
+```
+
+- Sección _component_: Se escribe el nombre del componente. En este ejemplo ```Spring```
+- Sección _parameters_: Listado de los parámetros usados por el componente. El comentario a la derecha ```Parameter name``` dice el nombre del parámetro en el formulario. En este ejemplo ```
+- Sección _nodes_: Dominio físico de cada conector del componente. El comentario ```A:left``` o ```B:right``` define la etiqueta y donde se encontrará las terminales en el bloque (pueden ser ```top``` y ```bottom``` también.
+- Sección _variables_: Descripción de los nombres de las variables ```through``` y ```across```
+- Sección _branches_:
+- Sección _equations_:
+
+
 ## 3.4. Modelo Eléctrico
