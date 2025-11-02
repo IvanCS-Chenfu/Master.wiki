@@ -31,10 +31,17 @@ Hablaremos de cosas importantes aprendidas en el tutorial.
 ### 1.2.1. Clasificación
 - Modelos de Sistemas Cualitativos:
     - Mayor abstracción.
-    - Únicamente descripción cualitativa (sin matemáticas)..
+    - Únicamente descripción cualitativa (sin matemáticas).
     - Define la estructura, las interfaces y las funciones del sistema.
     - Formato simple para entederse por todos.
-    - Métodos
+    - El método para modelar debe ser lo menos formal que permita obtener lo necesario.
+- Modelos de Sistemas Cuantitativos:
+    - Menor abstracción.
+    - Descripción cuantitativa (con matemáticas).
+    - Define el comportamiento cuantificable (ecuaciones diferenciables, ecuaciones matriciales...)
+    - Requiere conocimientos sólidos de ingeniería.
+- Modelado de Paradigma
+    - Im
 ## 1.3. Sistemas Eléctricos
 ## 1.4. Sistemas Mecánicos
 ## 1.5. Sistemas Electromecánicos
