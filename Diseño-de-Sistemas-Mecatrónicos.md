@@ -151,10 +151,10 @@ Aquí se pueden encontrar los siguientes bloques.
    <img  height="80" alt="image" src="https://github.com/user-attachments/assets/e49b3782-c01c-4cad-9a56-a1b6eb406312" />
 </p>
 
-En [este ejemplo]() añadiremos el bloque ```Ideal Force Sensor```. Este bloque medirá la fuerza aplicada entre dos bloques. Como en nuestro ejemplo queremos medir una fuerza externa, pondremos el bloque ```Mechanical Traslational Reference``` como referencia.
+En [este ejemplo]() añadiremos el bloque ```Ideal Traslational Motion Sensor```. Este bloque medirá la distancia  entre dos bloques. Como en nuestro ejemplo queremos medir la distancia respecto a la referencia, pondremos el bloque ```Mechanical Traslational Reference``` como referencia.
 
 <p align="center">
-   <img height="300" alt="image" src="https://github.com/user-attachments/assets/dddf31ac-cf00-42ec-a190-ea6be746d908" />
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/37d04704-f200-4be4-8dd0-482785851d13" />
 </p>
 
 ### 3.2.4. Conexión a Simulink mediante Bloques de Interfaz
@@ -162,7 +162,7 @@ En [este ejemplo]() añadiremos el bloque ```Ideal Force Sensor```. Este bloque 
 Como hemos comentado antes, los bloques de interfaz que manejan la conexión entre ambos mundos son el ```Simulink-PS Converter``` y el ```PS-Simulink Converter```.
 
 <p align="center">
-   <img height="400" alt="image" src="https://github.com/user-attachments/assets/0ec1546d-865d-4dc0-86bf-3bf2ecfedc25" />
+   <img height="400" alt="image" src="https://github.com/user-attachments/assets/60fab546-7e92-4e78-83e6-32a8b3c9e005" />
 </p>
 
 Simulink trabaja con unidades y Simscape con magnitudas, en cuanto a la interfaz ```Simulink-PS Convertes``` deberemos poner en que tipo de magnitud deberemos convertir las unidades dadas por Simulink.
@@ -177,7 +177,13 @@ Activamos el modelo presionando el botón ```Run``` de Simulink.
 Finalmente vemos los resultados en el ```Scope```.
 
 <p align="center">
-   <img width="350" alt="image" src="https://github.com/user-attachments/assets/7d2ac2dd-00bb-414b-851a-ad972ca99a5f" />
+   <img height="350" alt="image" src="https://github.com/user-attachments/assets/6b408da3-d67d-46d6-83a2-6ae3a701c70c" />
+</p>
+
+Si tras realizar la simulación en Simulink accedemos a _SIMULATION >> REVIEW RESULTS >> Simscape Results_, veremos todos los datos de cada bloque Simscape.
+
+<p align="center">
+   <img height="80" alt="image" src="https://github.com/user-attachments/assets/690ab276-6738-4bf7-95df-3e9027e65611" />
 </p>
 
 ## 3.3. Diseño de Bloques con Simscape Language
