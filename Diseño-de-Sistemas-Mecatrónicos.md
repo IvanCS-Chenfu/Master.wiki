@@ -192,6 +192,8 @@ Simscape Language permite crear componentes personalizados mediante programació
 
 Se pueden reutilizar definiciones de dominios fisicos dadas por Simscape (traslacional, rotacional, eléctrico...) o puede añadir propios dominios y proporcional bilbiotecas de componentes para estos dominios.
 
+### 3.3.2. Creación Archivo Normal
+
 Estos archivos se crearán escribiendo ```sscnewfile('<NOMBRE_ARCHIVO>')``` en el Command Window.
 
 ```matlab
@@ -237,10 +239,83 @@ end
 - Sección _branches_: Relación entre las variables de tipo ```through``` y los nodos. En [este ejemplo](https://github.com/IvanCS-Chenfu/Master/blob/main/3.%20Construcci%C3%B3n%20de%20un%20Modelo%20F%C3%ADsico%20en%20SIMSCAPE/Spring.ssc) el torque ```t``` pasa del nodo ```r``` a ```c```.
 
 - Sección _equations_: Reglas físicas en función de las variables y parámetros del componente. En [este ejemplo](https://github.com/IvanCS-Chenfu/Master/blob/main/3.%20Construcci%C3%B3n%20de%20un%20Modelo%20F%C3%ADsico%20en%20SIMSCAPE/Spring.ssc) pasa lo siguiente:
-   - Regla ```assert``` devuelve un error si no se cumple la condición interna ```k>0````.
+   - Regla ```assert``` devuelve un error si no se cumple la condición interna ```k>0```.
    - Ecuación ```w == r.w-c.w``` establece la velocidad angular del mueble como la diferencia entre ambos nodos.
    - Ecuación ```w = theta.der``` establece ```w``` como la derivada de ```theta```.
    - Eciación ```t == k * theta``` calcula el par del muelle aplicado.
 
+Para aplicarlo en Simscape abra _Library Browser >> Simscape >> Utilities_ y añadir el path del archivo ```.ssc```.
+
+<p align="center">
+   <img height="100" alt="image" src="https://github.com/user-attachments/assets/0517772b-f46f-4ff3-8b33-5887761472ff" />
+   <img height="100" alt="image" src="https://github.com/user-attachments/assets/0776d410-a7a0-4fc5-89b0-75921205ea82" />
+</p>
+
+### 3.3.3. Creación Archivo No Flow
+Algunos componentes no son atravesados por ningún flujo real (como los sensores) por lo que resulta innecesario declarar una variable through.
+
+```matlab
+component voltage_sensor
+
+   outputs
+   V = { 0.0, 'V’ }; % V: bottom
+   end
+
+   nodes
+   p = foundation.electrical.electrical; % +: top
+   n = foundation.electrical.electrical; % -: bottom
+   end
+
+   variables
+   v1 = { 0, ‘V' };
+   end
+
+   equations
+   v1 == p.v – n.v;
+   V == v1;
+   end
+
+end
+```
+- Sección _outpts_: Se muestra el valor de salida junto a su valor inicial y su magnitud.
+- Sección _variables_: No hace falta poner los tipos ya que todas las variables son de tipo Across.
+- Sección _ecuations_: La resta entre el voltaje entre los dos nodos es ```v1``` que será igual al voltaje de salida ```V```.
+
+### 3.3.4. Añadir varios Componentes 
+Dentro de un mismo archivo ```.ssc``` puedes obtener componentes ya creados por Simscape y conectarlos.
+
+En este ejemplo conectaremos en serie una resistencia y un inductor.
+
+<p align="center">
+   <img height="80" alt="image" src="https://github.com/user-attachments/assets/61b8093e-7fdb-4aba-9de9-cca85c10fd0e" />
+</p>
+
+```matlab
+component circuito_rl
+
+   parameters
+   r = { 100.0, ‘Ohm’ }; % Resistor
+   l = { 1e-2, ‘H’ }; % Inductor
+   end
+
+   nodes
+   p = foundation.electrical.electrical; % +: left
+   n = foundation.electrical.electrical; % -: right
+   end
+
+   components(ExternalAccess=observe)
+   rc = foundation.electrical.elements.resistor(R = r);
+   rl = foundation.electrical.elements.inductor(l = l);
+   end
+
+   connections
+   connect(p, rc.p);
+   connect(rc.n, rl.p);
+   connect(rl.n, n);
+   end
+end
+```
+- Sección _components_: Creamos la resistencia y el inductor a partir de componentes ya existentes.
+- Sección _connections_: Conecta dos nodos de distintos componentes. En este ejemplo ```p``` con el nodo ```p``` del componente ```rc```, el nodo ```n``` del componente ```rc``` con el nodo ```p``` del componente ```rl``` y el nodo ```n``` del componente ```rl``` con ```n```.
 
 ## 3.4. Modelo Eléctrico
