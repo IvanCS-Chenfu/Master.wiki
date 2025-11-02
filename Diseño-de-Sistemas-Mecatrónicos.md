@@ -5,6 +5,17 @@
    - [0.2. Simulink Onramp](#02-Simulink-Onramp)
 
 - [1. Introducción al Modelado](#1-Introducción-al-Modelado)
+   - [1.1. Definiciones](#11-Definiciones)
+   - [1.2. Topología del Modelado](#12-Topología-del-Modelado)
+   - [1.3. Sistemas Eléctricos](#13-Sistemas-Eléctricos)
+   - [1.4. Sistemas Mecánicos](#14-Sistemas-Mecánicos)
+   - [1.5. Sistemas Electromecánicos](#15-Sistemas-Electromecánicos)
+
+- [3. Construcción de un Modelo Físico en SIMSCAPE](#3-Construcción-de-un-Modelo-Físico-en-SIMSCAPE)
+    - [3.1. Reglas Generales](#31-Reglas-Generales)
+    - [3.2. Modelo Físico](#32-Modelo-Físico)
+    - [3.3. Diseño de Bloques con Simscape Language](#33-Diseño-de-Bloques-con-Simscape-Language)
+    - [3.4. Modelo Eléctrico](#34-Modelo-Eléctrico)
 
 # 0. Tutoriales
 Hablaremos de cosas importantes aprendidas en el tutorial.
@@ -45,3 +56,68 @@ Hablaremos de cosas importantes aprendidas en el tutorial.
 ## 1.3. Sistemas Eléctricos
 ## 1.4. Sistemas Mecánicos
 ## 1.5. Sistemas Electromecánicos
+
+# 3. Construcción de un Modelo Físico en SIMSCAPE
+## 3.1. Reglas Generales
+### 3.1.1. Pasos
+- 1. Crear Modelo Simscape.
+- 2. Montaje de la Red Física.
+- 3. Ajuste de Parámetros de cada Bloque de la Red Física.
+- 4. Incorporación de Fuentes.
+- 5. Incorporación de Sensores.
+- 6. Conexión a Simulink mediante Bloques de Interfaz.
+- 7. Simulación del Modelo y Presentación de Resultados
+
+### 3.1.2. Consideraciones Previas
+Los diagramas Simscape imitan la disposición de un sistema físico. Se agregan los bloques de las librerías Simscape y se conectan en una red física. Las líneas que conectan los bloques representan las ocnexiones físicas entre componentes del sistema real.
+
+<p align="center">
+   <img width="700"  alt="image" src="https://github.com/user-attachments/assets/7a73d034-7aa8-429a-9531-06966e3d9166" />
+</p>
+
+Para cada dominio (traslacional, rotacional, eléctrico...) es necesario poner mínimo una referencia.
+<p align="center">
+   <img height="230" alt="image" src="https://github.com/user-attachments/assets/6c93b557-daca-4c51-a254-a9cc6e8211ab" />
+   <img height="230" alt="image" src="https://github.com/user-attachments/assets/1583b3a2-5e78-4189-bdcf-24793f1abeaa" />
+</p>
+
+### 3.1.3. Conexión Simulink - Simscape
+- Para abrir Simscape desde Matlab, utiliza el comando ```ssc_new``` en el "Command Window" con el fin de asegurarse a utilizar la configuración por defecto recomendada.
+- Las ecuaciones de Simscape se resuelven simultáneamente, sin embargo, las de Simulink se resuelven de forma secuencial.
+- Los bloques de interfaz que manejan la conexión entre ambos mundos son el ```Simulink-PS Converter``` y el ```PS-Simulink Converter```.
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/ecd564f8-6a2d-4d32-a7e4-d0bc9c3eed81" />
+</p>
+
+## 3.2. Modelo Físico
+Para obtener los bloques necesarios: Abra _Library Browser >> Simscape >> Foundation Library >> Mechanical >> Traslational Elements_.
+
+<p align="center">
+   <img height="120" alt="image" src="https://github.com/user-attachments/assets/b329b5ef-8a15-438a-a9a2-2335c4c4dd19" />
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/438b12e0-b3aa-48cc-bbee-ce533acb11c4" />
+</p>
+
+Aquí se pueden encontrar los siguientes bloques.
+
+<p align="center">
+   <img width="989" height="88" alt="image" src="https://github.com/user-attachments/assets/779795c2-cae1-4d73-9da7-3b732230ee9f" />
+</p>
+
+Estos bloques se pueden colocar en Simulink. Al igual que cualquier bloque de Simulink, se puede rotar con ```Ctrl + R```. En [este ejemplo]() Se unirán los bloques como se ve en la siguiente imagen. Para que funcione el modelo, será necesario implementar el bloque ```Solver Configuration``` (este bloque se puede poner en cualquier parte de la red).
+
+<p align="center">
+   <img height="230" alt="image" src="https://github.com/user-attachments/assets/2e6e373f-c524-4c78-a977-7571582e7161" />
+</p>
+
+Cada bloque de Simscape puede modificar sus valores clicando dos veces sobre él. Por ejemplo, en el bloque de ```Mass``` podemos cambiar el valor de la masa, los valores iniciales y los valores nominales.
+
+<p align="center">
+   <img height="275" alt="image" src="https://github.com/user-attachments/assets/c217a0b3-9fc5-484a-b9a3-47b948f7fe2a" />
+</p>
+
+
+
+
+## 3.3. Diseño de Bloques con Simscape Language
+## 3.4. Modelo Eléctrico
