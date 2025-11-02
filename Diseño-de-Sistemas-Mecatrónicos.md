@@ -61,8 +61,8 @@ Hablaremos de cosas importantes aprendidas en el tutorial.
 ## 3.1. Reglas Generales
 ### 3.1.1. Pasos
 - 1. Crear Modelo Simscape.
-- 2. Montaje de la Red Física.
-- 3. Ajuste de Parámetros de cada Bloque de la Red Física.
+- 2. Montaje de la Red.
+- 3. Ajuste de Parámetros de cada Bloque de la Red.
 - 4. Incorporación de Fuentes.
 - 5. Incorporación de Sensores.
 - 6. Conexión a Simulink mediante Bloques de Interfaz.
@@ -91,6 +91,7 @@ Para cada dominio (traslacional, rotacional, eléctrico...) es necesario poner m
 </p>
 
 ## 3.2. Modelo Físico
+### 3.2.1. Montaje de la Red
 Para obtener los bloques necesarios: Abra _Library Browser >> Simscape >> Foundation Library >> Mechanical >> Traslational Elements_.
 
 <p align="center">
@@ -101,10 +102,10 @@ Para obtener los bloques necesarios: Abra _Library Browser >> Simscape >> Founda
 Aquí se pueden encontrar los siguientes bloques.
 
 <p align="center">
-   <img width="989" height="88" alt="image" src="https://github.com/user-attachments/assets/779795c2-cae1-4d73-9da7-3b732230ee9f" />
+   <img  height="90" alt="image" src="https://github.com/user-attachments/assets/3c412987-e589-4a35-83ab-e6064bbb19f5" />
 </p>
 
-Estos bloques se pueden colocar en Simulink. Al igual que cualquier bloque de Simulink, se puede rotar con ```Ctrl + R```. En [este ejemplo]() Se unirán los bloques como se ve en la siguiente imagen. Para que funcione el modelo, será necesario implementar el bloque ```Solver Configuration``` (este bloque se puede poner en cualquier parte de la red).
+Estos bloques se pueden colocar en Simulink. Al igual que cualquier bloque de Simulink, se puede rotar con ```Ctrl + R```. En [este ejemplo]() se unirán los bloques como se ve en la siguiente imagen. Para que funcione el modelo, será necesario implementar el bloque ```Solver Configuration``` (este bloque se puede poner en cualquier parte de la red).
 
 <p align="center">
    <img height="230" alt="image" src="https://github.com/user-attachments/assets/2e6e373f-c524-4c78-a977-7571582e7161" />
@@ -116,8 +117,68 @@ Cada bloque de Simscape puede modificar sus valores clicando dos veces sobre él
    <img height="275" alt="image" src="https://github.com/user-attachments/assets/c217a0b3-9fc5-484a-b9a3-47b948f7fe2a" />
 </p>
 
+### 3.2.2. Incorporación de Fuentes
+Para obtener los bloques necesarios: Abra _Library Browser >> Simscape >> Foundation Library >> Mechanical >> Mechanical Sources_.
 
+<p align="center">
+   <img height="120" alt="image" src="https://github.com/user-attachments/assets/b329b5ef-8a15-438a-a9a2-2335c4c4dd19" />
+   <img height="130" alt="image" src="https://github.com/user-attachments/assets/c161ad02-0dbd-4fa5-ba02-127f3a941712" />
+</p>
 
+Aquí se pueden encontrar los siguientes bloques.
+
+<p align="center">
+   <img height="80" alt="image" src="https://github.com/user-attachments/assets/edf1f003-ee0b-4db3-af63-0a4f0dfec4b4" />
+</p>
+
+En [este ejemplo]() añadiremos el bloque ```Ideal Force Source```. Este bloque aplicará una fuerza al sistema. Esta fuerza es aplicada desde algún sitio, como en nuestro ejemplo queremos aplicar una fuerza externa, pondremos el bloque ```Mechanical Traslational Reference``` como referencia.
+
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/9ec06f3b-95ee-4694-bf75-ef8c3783cb05" />
+</p>
+
+### 3.2.3. Incorporación de Sensores
+Para obtener los bloques necesarios: Abra _Library Browser >> Simscape >> Foundation Library >> Mechanical >> Mechanical Sensors_.
+
+<p align="center">
+   <img height="120" alt="image" src="https://github.com/user-attachments/assets/b329b5ef-8a15-438a-a9a2-2335c4c4dd19" />
+   <img height="125" alt="image" src="https://github.com/user-attachments/assets/03fa6b1d-6286-4ee3-94af-4c88d640dc1a" />
+</p>
+
+Aquí se pueden encontrar los siguientes bloques.
+
+<p align="center">
+   <img  height="80" alt="image" src="https://github.com/user-attachments/assets/e49b3782-c01c-4cad-9a56-a1b6eb406312" />
+</p>
+
+En [este ejemplo]() añadiremos el bloque ```Ideal Force Sensor```. Este bloque medirá la fuerza aplicada entre dos bloques. Como en nuestro ejemplo queremos medir una fuerza externa, pondremos el bloque ```Mechanical Traslational Reference``` como referencia.
+
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/dddf31ac-cf00-42ec-a190-ea6be746d908" />
+</p>
+
+### 3.2.4. Conexión a Simulink mediante Bloques de Interfaz
+
+Como hemos comentado antes, los bloques de interfaz que manejan la conexión entre ambos mundos son el ```Simulink-PS Converter``` y el ```PS-Simulink Converter```.
+
+<p align="center">
+   <img height="400" alt="image" src="https://github.com/user-attachments/assets/0ec1546d-865d-4dc0-86bf-3bf2ecfedc25" />
+</p>
+
+Simulink trabaja con unidades y Simscape con magnitudas, en cuanto a la interfaz ```Simulink-PS Convertes``` deberemos poner en que tipo de magnitud deberemos convertir las unidades dadas por Simulink.
+
+<p align="center">
+   <img height="220" alt="image" src="https://github.com/user-attachments/assets/2dc2706d-f3fe-483e-a955-b9a0a478488c" />
+</p>
+
+### 3.2.5. Simulación del Modelo y Presentación de Resultados
+Activamos el modelo presionando el botón ```Run``` de Simulink.
+
+Finalmente vemos los resultados en el ```Scope```.
+
+<p align="center">
+   <img width="350" alt="image" src="https://github.com/user-attachments/assets/7d2ac2dd-00bb-414b-851a-ad972ca99a5f" />
+</p>
 
 ## 3.3. Diseño de Bloques con Simscape Language
 ## 3.4. Modelo Eléctrico
