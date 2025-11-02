@@ -105,7 +105,7 @@ Aquí se pueden encontrar los siguientes bloques.
    <img  height="90" alt="image" src="https://github.com/user-attachments/assets/3c412987-e589-4a35-83ab-e6064bbb19f5" />
 </p>
 
-Estos bloques se pueden colocar en Simulink. Al igual que cualquier bloque de Simulink, se puede rotar con ```Ctrl + R```. En [este ejemplo]() se unirán los bloques como se ve en la siguiente imagen. Para que funcione el modelo, será necesario implementar el bloque ```Solver Configuration``` (este bloque se puede poner en cualquier parte de la red).
+Estos bloques se pueden colocar en Simulink. Al igual que cualquier bloque de Simulink, se puede rotar con ```Ctrl + R```. En [este ejemplo](https://github.com/IvanCS-Chenfu/Master/blob/main/3.%20Construcci%C3%B3n%20de%20un%20Modelo%20F%C3%ADsico%20en%20SIMSCAPE/Modelo_Fisico.slx) se unirán los bloques como se ve en la siguiente imagen. Para que funcione el modelo, será necesario implementar el bloque ```Solver Configuration``` (este bloque se puede poner en cualquier parte de la red).
 
 <p align="center">
    <img height="230" alt="image" src="https://github.com/user-attachments/assets/2e6e373f-c524-4c78-a977-7571582e7161" />
@@ -131,7 +131,7 @@ Aquí se pueden encontrar los siguientes bloques.
    <img height="80" alt="image" src="https://github.com/user-attachments/assets/edf1f003-ee0b-4db3-af63-0a4f0dfec4b4" />
 </p>
 
-En [este ejemplo]() añadiremos el bloque ```Ideal Force Source```. Este bloque aplicará una fuerza al sistema. Esta fuerza es aplicada desde algún sitio, como en nuestro ejemplo queremos aplicar una fuerza externa, pondremos el bloque ```Mechanical Traslational Reference``` como referencia.
+En [este ejemplo](https://github.com/IvanCS-Chenfu/Master/blob/main/3.%20Construcci%C3%B3n%20de%20un%20Modelo%20F%C3%ADsico%20en%20SIMSCAPE/Modelo_Fisico.slx) añadiremos el bloque ```Ideal Force Source```. Este bloque aplicará una fuerza al sistema. Esta fuerza es aplicada desde algún sitio, como en nuestro ejemplo queremos aplicar una fuerza externa, pondremos el bloque ```Mechanical Traslational Reference``` como referencia.
 
 <p align="center">
    <img height="300" alt="image" src="https://github.com/user-attachments/assets/9ec06f3b-95ee-4694-bf75-ef8c3783cb05" />
@@ -151,7 +151,7 @@ Aquí se pueden encontrar los siguientes bloques.
    <img  height="80" alt="image" src="https://github.com/user-attachments/assets/e49b3782-c01c-4cad-9a56-a1b6eb406312" />
 </p>
 
-En [este ejemplo]() añadiremos el bloque ```Ideal Traslational Motion Sensor```. Este bloque medirá la distancia  entre dos bloques. Como en nuestro ejemplo queremos medir la distancia respecto a la referencia, pondremos el bloque ```Mechanical Traslational Reference``` como referencia.
+En [este ejemplo](https://github.com/IvanCS-Chenfu/Master/blob/main/3.%20Construcci%C3%B3n%20de%20un%20Modelo%20F%C3%ADsico%20en%20SIMSCAPE/Modelo_Fisico.slx) añadiremos el bloque ```Ideal Traslational Motion Sensor```. Este bloque medirá la distancia  entre dos bloques. Como en nuestro ejemplo queremos medir la distancia respecto a la referencia, pondremos el bloque ```Mechanical Traslational Reference``` como referencia.
 
 <p align="center">
    <img height="300" alt="image" src="https://github.com/user-attachments/assets/37d04704-f200-4be4-8dd0-482785851d13" />
