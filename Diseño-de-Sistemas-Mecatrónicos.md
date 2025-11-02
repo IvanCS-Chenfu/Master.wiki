@@ -226,12 +226,21 @@ component NOMBRE_ARCHIVO
 end
 ```
 
-- Sección _component_: Se escribe el nombre del componente. En este ejemplo ```Spring```
-- Sección _parameters_: Listado de los parámetros usados por el componente. El comentario a la derecha ```Parameter name``` dice el nombre del parámetro en el formulario. En este ejemplo ```
-- Sección _nodes_: Dominio físico de cada conector del componente. El comentario ```A:left``` o ```B:right``` define la etiqueta y donde se encontrará las terminales en el bloque (pueden ser ```top``` y ```bottom``` también.
-- Sección _variables_: Descripción de los nombres de las variables ```through``` y ```across```
-- Sección _branches_:
-- Sección _equations_:
+- Sección _component_: Se escribe el nombre del componente. En [este ejemplo](https://github.com/IvanCS-Chenfu/Master/blob/main/3.%20Construcci%C3%B3n%20de%20un%20Modelo%20F%C3%ADsico%20en%20SIMSCAPE/Spring.ssc) ```Spring```
+
+- Sección _parameters_: Listado de los parámetros usados por el componente. El comentario a la derecha ```Parameter name``` dice el nombre del parámetro en el formulario. En [este ejemplo](https://github.com/IvanCS-Chenfu/Master/blob/main/3.%20Construcci%C3%B3n%20de%20un%20Modelo%20F%C3%ADsico%20en%20SIMSCAPE/Spring.ssc) ponen la constante de elasticidad junto a su valor y a su magnitud ```k = {10, 'N*m/rad'}```.
+
+- Sección _nodes_: Dominio físico de cada conector del componente. El comentario ```A:left``` o ```B:right``` define la etiqueta y donde se encontrará las terminales en el bloque (pueden ser ```top``` y ```bottom``` también. En [este ejemplo](https://github.com/IvanCS-Chenfu/Master/blob/main/3.%20Construcci%C3%B3n%20de%20un%20Modelo%20F%C3%ADsico%20en%20SIMSCAPE/Spring.ssc) ```foundation.mechanical.rotational.rotational``` significa que pertenecen al dominio rotacional.
+
+- Sección _variables_: Descripción de los nombres de las variables de tipo ```through``` y ```across```. El comentario define el nombre y el tipo de variable. En [este ejemplo](https://github.com/IvanCS-Chenfu/Master/blob/main/3.%20Construcci%C3%B3n%20de%20un%20Modelo%20F%C3%ADsico%20en%20SIMSCAPE/Spring.ssc) se inicializan las variables y se dicen el tipo magnitud de cada una.
+
+- Sección _branches_: Relación entre las variables de tipo ```through``` y los nodos. En [este ejemplo](https://github.com/IvanCS-Chenfu/Master/blob/main/3.%20Construcci%C3%B3n%20de%20un%20Modelo%20F%C3%ADsico%20en%20SIMSCAPE/Spring.ssc) el torque ```t``` pasa del nodo ```r``` a ```c```.
+
+- Sección _equations_: Reglas físicas en función de las variables y parámetros del componente. En [este ejemplo](https://github.com/IvanCS-Chenfu/Master/blob/main/3.%20Construcci%C3%B3n%20de%20un%20Modelo%20F%C3%ADsico%20en%20SIMSCAPE/Spring.ssc) pasa lo siguiente:
+   - Regla ```assert``` devuelve un error si no se cumple la condición interna ```k>0````.
+   - Ecuación ```w == r.w-c.w``` establece la velocidad angular del mueble como la diferencia entre ambos nodos.
+   - Ecuación ```w = theta.der``` establece ```w``` como la derivada de ```theta```.
+   - Eciación ```t == k * theta``` calcula el par del muelle aplicado.
 
 
 ## 3.4. Modelo Eléctrico
