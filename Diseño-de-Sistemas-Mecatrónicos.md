@@ -3,11 +3,22 @@
 - [0. Tutoriales](#0-Tutoriales)
    - [0.1. Matlab Onramp](#01-Matlab-Onramp)
    - [0.2. Simulink Onramp](#02-Simulink-Onramp)
-- [1. Introducción]
+
+- [1. Introducción]()
 
 # 0. Tutoriales
 Hablaremos de cosas importantes aprendidas en el tutorial.
 
 ## 0.1. Matlab Onramp
+- En Comand Windows
+
+    - ```save <NOMBRE_FILE>.mat```: Guarda los datos del Workspace en un archivo con nombre ```<NOMBRE_FILE>```.
+    - ```load <NOMBRE_FILE>.mat```: Carga los datos del archivo con nombre ```<NOMBRE_FILE>``` en el Workspace.
+    - ```load <NOMBRE_FILE>.mat <NOMBRE_VARIABLE>```: Carga solo la variable ```<NOMBRE_VARIABLE>``` del archivo ```<NOMBRE_FILE>```.
+
+- En Script
+    - ```x = [1 2 3]```, ```x = 1:3``` y ```x = linspace(1,3,3)```: Tres formas de hacer el mismmo vector.
+    - ```v1([0 0 1 1 0])```: Siendo ```v1``` un vector de 5 elementos, se obtienen solo los valores con de los elementos con un ```1``` lógico.
+
 
 ## 0.2. Simulink Onramp
