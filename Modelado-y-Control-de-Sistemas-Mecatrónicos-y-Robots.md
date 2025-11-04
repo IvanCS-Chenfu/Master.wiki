@@ -225,7 +225,7 @@ Muchas veces, por la configuaración del robot, el jacobiano no será cuadrado, 
 
 <p align="center">
    <img height="270" alt="image" src="https://github.com/user-attachments/assets/a676b10d-cbac-41bb-9479-10a033458ffe" />
-   <img height="200" alt="image" src="https://github.com/user-attachments/assets/2bc83dc8-2108-4d8a-8a48-48bc9e59916c" />
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/2bc83dc8-2108-4d8a-8a48-48bc9e59916c" />
 </p>
 
 El ejemplo de la imagen anterior, no puede actuar linearmente en el eje $Z$ ni angularmente en los ejes $X$ e $Y$.
