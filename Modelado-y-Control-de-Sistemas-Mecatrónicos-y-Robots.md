@@ -6,6 +6,10 @@
 - [3. Inverse Kinematics](#3-Inverse-Kinematics)
 
 - [4. Differential Kinematics](#4-Differential-Kinematics)
+   - [4.1. Introducción](#41-Introducción)
+   - [4.2. Jacobiano por Diferenciación Directa](#42-Jacobiano-por-Diferenciación-Directa)
+   - [4.3. Jacobiano por Métodos Geométricos](#43-Jacobiano-por-Métodos-Geométricos)
+   - [4.4. Jacobiano por Propagación de Velocidades](#44-Jacobiano-por-Propagación-de-Velocidades)
 
 # 1. Pose
 
@@ -82,9 +86,120 @@ J =
 \frac{\partial \psi}{\partial q_1} & \frac{\partial \psi}{\partial q_2} & \ldots & \frac{\partial \psi}{\partial q_N}
 \end{bmatrix}}
 $$
+
+Finalmente tenemos la ecuación para conseguir nuestro propósito.
+
+$$
+\Huge{
+v = J * \dot{q}
+}
+$$
+
 ## 4.3. Jacobiano por Métodos Geométricos
+Realizado ya el Modelo Cinemático Directo (DKM), tenemos todas las matrices de transformación $T_1^0$, $T_2^0$, $\ldots$, $T_N^0$ (sinedo $N$ el número de la última articulación del manipulador).
+
+Estas matrices tienen el siguiente aspecto:
+
+$$
+\Huge{
+T_i^0 =
+\begin{bmatrix} 
+R_i^0 & P_i^0 \\ 
+0 & 1 
+\end{bmatrix}}
+$$
+
+Los elementos del Jacobiano siempre serán los mismos independientemente del método utilizado al calcular el DKM.
+
+$$
+\Huge{
+j =
+\begin{bmatrix} 
+d_1^0 & d_2^0 & \ldots & d_N^0 \\ 
+\Omega_1^0 & \Omega_2^0 & \ldots & \Omega_N^0 
+\end{bmatrix}}
+$$
+
+El cálculo de &d_i^0& y de &\Omega_i^0& dependerá de si hemos utilizado DH1 o DH2.
+
+Antes de empezar con los cálculos, siempre empezaremos con estas dos premisas:
+
+$$
+\Huge{
+z_0^0 =
+\begin{bmatrix} 
+0 \\ 
+0 \\ 
+1
+\end{bmatrix}}
+$$
+
+$$
+\Huge{
+z_i^0 = R_i^0 * z_0^0
+}
+$$
+
 ### 4.3.1. Denavit-Hartenberg 1 (DH1)
+Cálculos:
+- Si la articulación $q_i$ es una articulación de revolución (\theta_i).
+
+$$
+\Huge{
+d_i^0 = z_{i-1}^0 \times (P_N^0-P_{i-1}^0)
+}
+$$
+
+$$
+\Huge{
+\Omega_i^0 = z_{i-1}^0
+}
+$$
+
+- Si la articulación $q_i$ es una articulación pristmática (d_i).
+
+$$
+\Huge{
+d_i^0 = z_{i-1}^0
+}
+$$
+
+$$
+\Huge{
+\Omega_i^0 = 0
+}
+$$
+
 ### 4.3.2. Denavit-Hartenberg 2 (DH2)
+Cálculos:
+- Si la articulación $q_i$ es una articulación de revolución (\theta_i).
+
+$$
+\Huge{
+d_i^0 = z_i^0 \times (P_N^0-P_i^0)
+}
+$$
+
+$$
+\Huge{
+\Omega_i^0 = z_i^0
+}
+$$
+
+- Si la articulación $q_i$ es una articulación pristmática (d_i).
+
+$$
+\Huge{
+d_i^0 = z_i^0
+}
+$$
+
+$$
+\Huge{
+\Omega_i^0 = 0
+}
+$$
+
 # 4.4. Jacobiano por Propagación de Velocidades
 ### 4.4.1. Denavit-Hartenberg 1 (DH1)
 ### 4.4.2. Denavit-Hartenberg 2 (DH2)
