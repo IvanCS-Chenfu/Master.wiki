@@ -11,6 +11,11 @@
    - [4.3. Jacobiano por Métodos Geométricos](#43-Jacobiano-por-Métodos-Geométricos)
         - AQUÍ TENGO QUE EXPLICAR DE DONDE VIENEN LAS FÓRMULAS
    - [4.4. Jacobiano por Propagación de Velocidades](#44-Jacobiano-por-Propagación-de-Velocidades)
+   - [4.5. Análisis del Jacobiano](#35-Análisis-del-Jacobiano)
+        - [4.5.1. Singularidades](#451-Singularidades)
+        - [4.5.2. Redundancia](#452-Redundancia)
+        - [4.5.3. Estática](#453-Estática)
+   - [4.6. Inversa del Jacobiano]
 
 # 1. Pose
 
