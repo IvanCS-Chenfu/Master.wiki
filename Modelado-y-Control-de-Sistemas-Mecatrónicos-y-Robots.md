@@ -122,7 +122,17 @@ $$
 
 El cálculo de &d_i^0& y de &\Omega_i^0& dependerá de si hemos utilizado DH1 o DH2.
 
-Antes de empezar con los cálculos, siempre empezaremos con estas dos premisas:
+Antes de empezar con los cálculos, siempre empezaremos con estas tres premisas:
+
+$$
+\Huge{
+P_0^0 =
+\begin{bmatrix} 
+0 \\ 
+0 \\ 
+0
+\end{bmatrix}}
+$$
 
 $$
 \Huge{
