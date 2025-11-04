@@ -120,7 +120,7 @@ d_1^0 & d_2^0 & \ldots & d_N^0 \\
 \end{bmatrix}}
 $$
 
-El cálculo de &d_i^0& y de &\Omega_i^0& dependerá de si hemos utilizado DH1 o DH2.
+El cálculo de $d_i^0$ y de $\Omega_i^0$ dependerá de si hemos utilizado DH1 o DH2.
 
 Antes de empezar con los cálculos, siempre empezaremos con estas tres premisas:
 
