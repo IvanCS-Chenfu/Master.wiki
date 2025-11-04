@@ -152,7 +152,7 @@ $$
 
 ### 4.3.1. Denavit-Hartenberg 1 (DH1)
 Cálculos:
-- Si la articulación $q_i$ es una articulación de revolución (\theta_i).
+- Si la articulación $q_i$ es una articulación de revolución ($\theta_i$).
 
 $$
 \Huge{
@@ -166,7 +166,7 @@ $$
 }
 $$
 
-- Si la articulación $q_i$ es una articulación pristmática (d_i).
+- Si la articulación $q_i$ es una articulación pristmática ($d_i$).
 
 $$
 \Huge{
@@ -182,7 +182,7 @@ $$
 
 ### 4.3.2. Denavit-Hartenberg 2 (DH2)
 Cálculos:
-- Si la articulación $q_i$ es una articulación de revolución (\theta_i).
+- Si la articulación $q_i$ es una articulación de revolución ($\theta_i$).
 
 $$
 \Huge{
@@ -196,7 +196,7 @@ $$
 }
 $$
 
-- Si la articulación $q_i$ es una articulación pristmática (d_i).
+- Si la articulación $q_i$ es una articulación pristmática ($d_i$).
 
 $$
 \Huge{
