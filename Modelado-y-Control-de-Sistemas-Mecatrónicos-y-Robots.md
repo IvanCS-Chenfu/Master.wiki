@@ -9,7 +9,6 @@
    - [4.1. Introducción](#41-Introducción)
    - [4.2. Jacobiano por Diferenciación Directa](#42-Jacobiano-por-Diferenciación-Directa)
    - [4.3. Jacobiano por Métodos Geométricos](#43-Jacobiano-por-Métodos-Geométricos)
-           AQUÍ TENGO QUE EXPLICAR DE DONDE VIENEN LAS FÓRMULAS.
    - [4.4. Jacobiano por Propagación de Velocidades](#44-Jacobiano-por-Propagación-de-Velocidades)
 
 # 1. Pose
