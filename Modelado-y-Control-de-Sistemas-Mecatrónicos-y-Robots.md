@@ -15,7 +15,7 @@
         - [4.5.1. Singularidades](#451-Singularidades)
         - [4.5.2. Redundancia](#452-Redundancia)
         - [4.5.3. Estática](#453-Estática)
-   - [4.6. Inversa del Jacobiano]
+   - [4.6. Inversa del Jacobiano](#46-Inversa-del-Jacobiano)
 
 # 1. Pose
 
@@ -219,3 +219,28 @@ $$
 # 4.4. Jacobiano por Propagación de Velocidades
 ### 4.4.1. Denavit-Hartenberg 1 (DH1)
 ### 4.4.2. Denavit-Hartenberg 2 (DH2)
+
+# 4.5. Análisis del Jacobiano
+Muchas veces, por la configuaración del robot, el jacobiano no será cuadrado, es decir, el rango de $J$ no será máximo. Esto suele ocurrir cuando el número de grados de libertad del brazo robótico es distinto a 6, aunque también puede ocurrir si la disposición física de las articulaciones no puede permitir actuar en una de las coordenadas cartesianas (poner varias articulaciones en el mismo eje, poner articulaciones prismáticas...).
+
+<p align="center">
+   <img height="270" alt="image" src="https://github.com/user-attachments/assets/a676b10d-cbac-41bb-9479-10a033458ffe" />
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/2bc83dc8-2108-4d8a-8a48-48bc9e59916c" />
+</p>
+
+El ejemplo de la imagen anterior, no puede actuar linearmente en el eje $Z$ ni angularmente en los ejes $X$ e $Y$.
+
+# 4.5.1. Singularidades
+
+- Pérdida de Movilidad: El Efector Final no puede moverse en ciertas direcciones del espacio cartesiano.
+- Multiples Soluciones a la Inversa: En puntos singulares, hay infinitas convinaciones de velocidades articulares que producen el mismo movimiento cartesiano.
+- Amplificación de Velocidades: Cerca de una singularidad, una pequeña velocidad cartesiana en el Efector Final puede requerir grandes velocidades articulares (movimientos bruscos o inestables).
+
+Tipos de Singularidades
+
+- Singularidades de Frontera: Ocurren en los límites del trabajo (por ejemplo, si tienes el brazo estirado como máximo te puedes mover siguiendo una esfera, pero no te puedes mover perpendicularmente a dicha esfera).
+
+- Singularidades Internas: Son causadas por las alineaciones de los ejes (por ejemplo, si en el ejemplo superior las articulaciones $0$ y $2$ están en el mismo eje, no puedo moverme en la dirección en la que se encuentran los eslabones $a_1$ y $a_2$ sin moverme perpendicularmente primero.
+
+# 4.5.2. Redundancia
+# 4.5.3. Estática
