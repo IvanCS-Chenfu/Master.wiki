@@ -40,7 +40,7 @@ En el "[ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-
 - Leer datos externos: Los registros PINB, PINC, PIND de 8 bits cada uno (un bit por cada pin de cada zona B, C o D).
 - Escribir datos al exterior: Los registros PORTB, PORTC, PORTD de 8 bits cada uno (un bit por cada pin de cada zona B, C o D).
 
-En esta MCU,los nombres son de tipo ```volatile unsigned char``` pero el compilador los entiende como direcciones en memoria al utilizar el módulo ```<avr/io.h>```.
+En esta MCU,los nombres son de tipo ```volatile unsigned char``` pero el compilador los entiende como direcciones en memoria al utilizar el módulo ```#include <avr/io.h>```.
 
 Ejemplo de uso:
 ```c
@@ -117,6 +117,8 @@ Para la generación de señales PWMs utilizar el módo PWM Phase Correct Mode de
 <p align="center">
    <img width="855" height="336" alt="image" src="https://github.com/user-attachments/assets/2aab9937-319d-4910-b08c-8a09aa9e626e" />
 </p>
-En este modo
+
 ## 2.4. Interfaces Analógicas
+
+
 # 3. Gestión de Interrupciones
