@@ -18,10 +18,118 @@ Definiciones:
 - WCET (Worst Case Execution Time): El peor tiempo que le lleva a un sistema procesar un evento. Si queremos un sistema determinista, tendrá que ser menor que el "Deadline".
 - ACET (Average Case Execution Time): El tiempo medio que le lleva a un sistema procesar un evento.
 - JITTER: Es la varianza de lo que tarda un sistema en responder.
+- LATENCIA: Tiempo desde que el evento aparece hasta que el sistema esté en el momento de procesarlo.
+
 ## 1.2. Clasificaciones
+
+Según Determinismo:
+- Deterministas/Duros/Críticos: Tienen una probabilidad de responder en su región verde de 1. Nunca violan un "Deadline" (esto en la práctica es imposible, pero haces que sea determinista en situaciones deseadas). Existen los normales (tiempos de "Deadline" mayores a los milisegundos) y los reales (tiempos menores a los milisegundos).
+- Suaves/No Críticos: Tienen una probabilidad menor a 1 de responder en la región verde. Pueden violar el "Deadline". Sin embargo, hacen que ek ACET esté dentro de la región verde. Existen los normales (aunque se pasen el "Deadline", nunca fallan) y los firmes (al pasar el "Deadline", pueden fallar).
+
+Según la Escala:
+- Pequeña Escala: Tienen pocos recursos. Por ejemplo (micro controladores, PLCs...): una sola CPU (1 core), no hay S.O. y no hay red. Casi todos los sistemas deterministas son de pequeña escala.
+- Media y Larga Escala: Con sistemas operativos de cierta complejidad (multiprocesadores, ordenadores, redes de ordenadores...)
+
 ## 1.3. Características
+Generales:
+- El determinismo depende de todos y cada uno de los componentes del sistema (Hardware y Software). Para que un sistema sea determinista, todos sus sitemas tienen q ser deterministas.
+- Todos los sitemas son heterogéneos, es decir, todos los componentes que lo componen son de una disciplina diferente (teleco, software, electrónica...).
+- Tienen que ser eficientes.
+- Tiene que ser tolerante a fallos (situaciones imprevistas). Por ejemplo, un avión tiene 4 ordenadores haciendo lo mismo por si uno se rompe.
+
+Sistemas de Cómputo:
+- Necesidad de temporización: Medir el tiempo y ejecutar el código en ciertos momentos.
+- Casi siempre vamos a necesitar multitarea ya que necesitaremos atender a varios eventos.
+- Se necesitan interfaces hardware con el mundo físico.
+- Se necesitan interrupciones hardware para responder a los eventos a tiempo.
+- Necesita tratar números reales y no enteros (en el ordenador tratas con numeros enteros pero, puedes trabajar con voltajes con decimales).
+- El bit más significativo (MSB) es el de la izquierda y el menos (LSB) el de la derecha. Los números negativos están en complemento a 2 ($2^n + NumeroNegativo$). Los números reales pueden estar en coma fija (primeros 4 bits para entero y ultimos para decimales) o en coma flotante.
 
 # 2. Lenguaje C
+## 2.1. Introducción
+- C es muy utilizado para Sistemas Embebidos, Sistemas Operativos y para cuestiones muy cercanas a la máquina. Es el programa que incluye mas opciones para programar (android, windows, linux...).
+- C es un lenguaje de alto-medio nivel de abstracción (tratas con memoria finita, variables finitas...).
+- Hay varios estándares: c89, c90, c99 (pocos compiladores lo implementan completamente). Aquí vamos a utilizar c90 (que es igual a c89). La versión está metida en una variable llamada ```__STDC_VERSION__```.
+
+## 2.2. Tipos de Datos Simples
+- ```char```: Guarda un entero de un byte (ASCII) o tantos bytes como la máquina considere que ocupa un carácter (UTF-8). Normalmente en "c", el tamaño de un byte va a ser el número de bytes que conformen un dato de tipo ````char```. Este entero puede tener signo (pero no obligatoriamente, depende de la máquina).
+- ```int```: Entero de al menos dos bytes con signo. Mide los mismo bytes que los registros de la CPU (normalmente 2 bytes).
+- ```float```: Real de coma flotante con mínimo 6 decimales de precisión.
+
+Con la función ```sizeof(<TIPO_DATO>)``` obtenemos el número de bytes de dicho tipo en memoria.
+
+## 2.3. Prefijos para los Tipos de Datos Simples
+
+Prefijos del Tamaño:
+- ```short <TIPO_DATO>```: El resultado tiene el mismo o menor tamaño en memoria. No existe ni el ```short float``` ni el ```short char``` (ya que el tamaño de ```char``` es el decidido por la máquina para ser un byte).
+
+- ```long <TIPO_DATO>```: El resultado tiene igual o más tamaño. No existe el ```long char``` y el ```long float``` se debe escribir como ```double```.
+
+Prefijos de Signo:
+- ```unsigned <TIPO_DATO>```: Se gana un bit (el bit del signo). No existe el ```unsigned float```.
+- ```signed <TIPO_DATO>```: Fuerza a que haya signo. Los ```char``` no se sabe muchas veces si tiene o no signo.
+
+Otros Prefijos:
+- ```volatile <TIPO_DATO>```: Significa que la variable puede ser modificada desde fuera del programa (como un temporizado hardware).
+- ```enum <NOMBRE_NUEVO_DATO> {<NOMBRE_1>, <NOMBRE_2>, ...}```: Son equivalentes a un ```int```  ¿?¿?¿?
+- ```enum <NOMBRE_NUEVO_DATO> {<NOMBRE_1> = <NÚMERO_1>, <NOMBRE_2> = <NÚMERO_2>, ...}```: Son equivalentes a un ```int```  ¿?¿?¿?
+
+Conversiones de Tipos:
+- ```(float)8```: Pasa ```8``` de tipo ```int``` a tipo ```float```
+- ```(enum <NOMBRE_NUEVO_DATO>)9.2```: Pasa ````9.2``` de tipo ```float``` a tipo ```enum <NOMBRE_NUEVO_DATO>```  
+
+## 2.4. Variables y Constantes
+Guardado en memoria:
+
+- Automático: La memoria automática (pila) es variable. La CPU guarda las rutinas (funciones) en la memoria RAM en las direcciones altas de la memoria RAM (la pila). Las variables locales (se crean al entrar en la rutina y se eliminan al salir de ella) también se almacenan en la pila de la memoria RAM.
+- Estática: La memoria estática es fija y se encuentra en las direcciones bajas de la memoria RAM. Aquí se almacenan las variables globales (están fueras de toda rutina y toda rutina puede ver).
+- Dinámica: La memoria dinámica (heap) es variable, ya que es la resta entre la pila y la memoria estática. Se encuentra en las direcciones medias de la memoria RAM. Aquí se guardan las variables creadas dinámicamente durante la ejecución.
+- Memoria de Programa: Las constantes no van a la RAM, sino que van a la memoria de programa (En muchos ordenadores la memoria de programa se encuentra en la memoria RAM, sin embargo, en microcontroladores no. En el "[ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf)", la memoria del programa se encuentra en la memoria Flash).
+
+Declaración de Variables: ```<TIPO_DATO> <NOMBRE_VARIABLE>;```. Estas variables no tienen ningún valor definido, excepto algunas variables locales poniendo el prefijo ```static <TIPO_DATO> <NOMBRE_VARIABLE>;``` (se guardan en la memoria estática y no se eliminan al salir de la rutina) que se inicializan a 0. Todas las variables se han de declarar al principio de la rutina (lo obliga el estandar c90).
+
+Declaración de Constantes: ```const <TIPO_DATO> <NOMBRE_CONSTANTE> = <VALOR_CONSTANTE>;```. Estas constantes no se pueden usar siempre (por ejemplo, en el tamaño de un array). Para poder usar las constantes siempre, se pueden declarar como macros (#define <NOMBRE_CONSTANTE> <VALOR_CONSTANTE>). Las macros no se compilan sino que se preprocesan (sustituye <NOMBRE_CONSTANTE> por <VALOR_CONSTANTE> en el código y luego compila). Las macros también se pueden utilizar como funciones (```#define prod(x,y) (x)*(y)``` --> ```prod(2,3)``` pasará a ```(2)*(3)```)
+
+## 2.5. Tipos de Datos Compuestos
+
+- ```<TIPO_DATO> <NOMBRE_VARIABLE_ARRAY> [<TAMAÑO_1>][<TAMAÑO_2>]...;```: Crea una tabla (matriz) de tamaño "$TAMAÑO_1 * TAMAÑO_2 * ...$" en la que todos sus elementos son de tipo ```<TIPO_DATO>```. En memoria se almacenan sin huecos, todos los elementos seguidos. Los arrays de tipo ```char``` meten siempre al final un elemento con valor ```0```.
+
+- Los structs almacenan varios tipos de datos. En memoria se almacenan pero no de forma contigüa. Se almacenan en orden pero pueden existir saltos.
+```c
+struct 
+{
+<TIPO_DATO_1> <NOMBRE_DATO_1>;
+<TIPO_DATO_2> <NOMBRE_DATO_2>;
+\vdots
+<TIPO_DATO_N> <NOMBRE_DATO_3>;
+} <NOMBRE_VARIABLE_STRUCT>;
+
+// En una rutina
+<NOMBRE_VARIABLE_STRUCT>.<NOMBRE_DATO_1> = <VALOR QUERIDO>;
+```
+```c
+struct <NOMBRE_TIPO_STRUCT>
+{
+<TIPO_DATO_1> <NOMBRE_DATO_1>;
+<TIPO_DATO_2> <NOMBRE_DATO_2>;
+\vdots
+<TIPO_DATO_N> <NOMBRE_DATO_3>;
+}
+
+// En una rutina
+struct <NOMBRE_TIPO_STRUCT> <NOMBRE_VARIABLE_STRUCT>;
+```
+
+- Crea una unión. Una unión es un tipo igual al struct pero que todos los campos se almacenan en la misma dirección de memoria (solapados). Esto es útil si por ejemplo, dentro de un struct tenemos dos variables y cada cual se utiliza cuando la otra no (Si se utiliza uno se guarda esa información en memoria y la otra no. Si se utiliza el otro, alrevés).
+
+## 2.6. Renombrado de Tipos
+- ```typedef <NOMBRE_ANTIGUO> <NOMBRE_NUEVO>;```: Se compila y cambia un texto por otro en todo el programa.
+
+## 2.7. Expresiones
+- Rutinas Aritméticas: ```+```, ```-```, ```/``` ```*```, y ```%```.
+- Rutinas Lógicas: ```!=```, ```==```, ```<```, ```>```, ```<=```, ```>=```, ```!```, ```&&``` y ```||```. En c, ```0``` es falso y cualquier otro número es verdadero (no existe variable booleana, son enteros).
+- Manipulación de Bits: ```<<``` (mover bits a la izquierda), ```>>``` (mover bits a la derecha), ```^``` (xor), ```~``` (not), ```&``` (and) y ```|``` (or).
+
 # 3. Tiempo Real con Código Secuencial en CPUs
 # 4. Adquisición y Generación de Señales Eléctricas
 ## 4.1. Introcucción
