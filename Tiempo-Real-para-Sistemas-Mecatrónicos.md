@@ -1,11 +1,13 @@
 # Índice
 
-# 1. Tiempo Real con Código Secuencial en CPUs
-# 2. Adquisición y Generación de Señales Eléctricas
-## 2.1. Introcucción
+# 1. Introducción
+# 2. Lenguaje C
+# 3. Tiempo Real con Código Secuencial en CPUs
+# 4. Adquisición y Generación de Señales Eléctricas
+## 4.1. Introcucción
 - Transductores: Sensores y Actuadores. La periferia de la CPU trabaja con señales eléctricas. Los transductores cambian las señales entre el dominio eléctrico y otro.
 
-### 2.1.1. Formas de Leer Datos Externos
+### 4.1.1. Formas de Leer Datos Externos
 
 - Pooling / Busy-Waiting: Realizo un bucle que observa todo el rato si hay datos. En el caso de que existan los datos los lee. 
 
@@ -23,7 +25,7 @@ Por otro lado, desde que se da cuenta de que hay un dato hasta que lo lee, hay u
    <img width="582" height="367" alt="image" src="https://github.com/user-attachments/assets/57f7b4e8-e754-4540-b769-1b782e6b1e9d" />
 </p>
 
-## 2.2. Interfaces Digitales
+## 4.2. Interfaces Digitales
 La perferia de la MCU (Unidad Micro Controlador) trabaja con voltajes (en rangos medidos como $[0->5]$V o $[0->3.3]$V), no corrientes. La CPU interpreta el voltaje analógico en bits digitales.
 
 Las salidas digitales tienen buffers (almacenan el último dato dicho por la CPU) pero las entradas no.
@@ -50,8 +52,8 @@ DDRB |= (1 << 2) | (1 << 4);
 - ```|=```: es similar a ```+=``` para las variables numéricas pero con la función lógica "OR" ```|```.
 - ```(1 << 2)```: desplaza un bit "1" dos hacia la izquierda (```00000001``` -> ```00000100```).
 
-## 2.3. Gererar Señales Temporizadas
-### 2.3.1. PWM
+## 4.3. Gererar Señales Temporizadas
+### 4.3.1. PWM
 
 Esta señal es muy util porque con señales digitales, depende del tiempo que esté en alta y en baja, muchos circuitos interpretan esto como una señal analógica. No se suele variar "P", lo que varía es "W".
 
@@ -65,7 +67,7 @@ duty\clycle = W/P*100
 }
 $$
 
-### 2.3.2. Timers
+### 4.3.2. Timers
 Esta periferia es necesaria para producir estas señales. Pre-Escala el reloj de la MCU (o lo deja igual o disminuye la frecuencia) y cuenta cada pulso hasta que se llegue al número deseado (puede ser que el "counter register" sume o reste con cada pulso). 
 
 <p align="center">
@@ -118,7 +120,7 @@ Para la generación de señales PWMs utilizar el módo PWM Phase Correct Mode de
    <img width="855" height="336" alt="image" src="https://github.com/user-attachments/assets/2aab9937-319d-4910-b08c-8a09aa9e626e" />
 </p>
 
-## 2.4. Interfaces Analógicas
+## 4.4. Interfaces Analógicas
 
 
-# 3. Gestión de Interrupciones
+# 5. Gestión de Interrupciones
