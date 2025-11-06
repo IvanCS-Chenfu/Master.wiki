@@ -1,6 +1,26 @@
 # Índice
 
 # 1. Introducción
+## 1.1. Qué es un Sistema en Tiempo Real
+Distintas Definiciones de Tiempo Real:
+- Es un sitema de tiempo real si y solo sí responde a eventos externos antes de tiempos finitos conocidos.
+- Es un sistema de tiempo real si y solo si su comportamiento produce resultados correctos y a tiempo.
+- Es un sistema de tiempo real si y solo si produce una respuesta correcta ante un evento. La respuesta la producirá con una probabilidad dentro de una región de tiempo finita (la probabilidad y la región deben de ser conocidas de antemano). La región no tiene por que ser en tiempos rápidos.
+
+<p align="center">
+   <img width="834" height="190" alt="image" src="https://github.com/user-attachments/assets/6f6e4707-632c-472a-a74e-b258d88ea80f" />
+</p>
+
+Como se puede observar, parte de la campana de gauss está fuera de la región verde. Eso es normal (hay probabilidad de q no se cumpla el rango de tiempo, sin embargo, sigue siendo de tiempo real). Si la camapana se encuentra totalmente dentro de la región verde, es un proceso "Determinista".
+
+Definiciones:
+- Deadline: El mayor tiempo permitido para responder a los eventos (extremo final de la zona verde).
+- WCET (Worst Case Execution Time): El peor tiempo que le lleva a un sistema procesar un evento. Si queremos un sistema determinista, tendrá que ser menor que el "Deadline".
+- ACET (Average Case Execution Time): El tiempo medio que le lleva a un sistema procesar un evento.
+- JITTER: Es la varianza de lo que tarda un sistema en responder.
+## 1.2. Clasificaciones
+## 1.3. Características
+
 # 2. Lenguaje C
 # 3. Tiempo Real con Código Secuencial en CPUs
 # 4. Adquisición y Generación de Señales Eléctricas
