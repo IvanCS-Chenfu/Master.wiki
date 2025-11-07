@@ -88,7 +88,7 @@ Guardado en memoria:
 
 Declaración de Variables: ```<TIPO_DATO> <NOMBRE_VARIABLE>;```. Estas variables no tienen ningún valor definido, excepto algunas variables locales poniendo el prefijo ```static <TIPO_DATO> <NOMBRE_VARIABLE>;``` (se guardan en la memoria estática y no se eliminan al salir de la rutina) que se inicializan a 0. Todas las variables se han de declarar al principio de la rutina (lo obliga el estandar c90).
 
-Declaración de Constantes: ```const <TIPO_DATO> <NOMBRE_CONSTANTE> = <VALOR_CONSTANTE>;```. Estas constantes no se pueden usar siempre (por ejemplo, en el tamaño de un array). Para poder usar las constantes siempre, se pueden declarar como macros (#define <NOMBRE_CONSTANTE> <VALOR_CONSTANTE>). Las macros no se compilan sino que se preprocesan (sustituye <NOMBRE_CONSTANTE> por <VALOR_CONSTANTE> en el código y luego compila). Las macros también se pueden utilizar como funciones (```#define prod(x,y) (x)*(y)``` --> ```prod(2,3)``` pasará a ```(2)*(3)```)
+Declaración de Constantes: ```const <TIPO_DATO> <NOMBRE_CONSTANTE> = <VALOR_CONSTANTE>;```. Estas constantes no se pueden usar siempre (por ejemplo, en el tamaño de un array). Para poder usar las constantes siempre, se pueden declarar como macros (```#define <NOMBRE_CONSTANTE> <VALOR_CONSTANTE>```). Las macros no se compilan sino que se preprocesan (sustituye ```<NOMBRE_CONSTANTE>``` por ```<VALOR_CONSTANTE>``` en el código y luego compila). Las macros también se pueden utilizar como funciones (```#define prod(x,y) (x)*(y)``` --> ```prod(2,3)``` pasará a ```(2)*(3)```)
 
 ## 2.5. Tipos de Datos Compuestos
 
