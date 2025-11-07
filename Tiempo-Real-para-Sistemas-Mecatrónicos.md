@@ -124,7 +124,7 @@ Declaración de Constantes: ```const <TIPO_DATO> <NOMBRE_CONSTANTE> = <VALOR_CON
 
 ## 2.5. Tipos de Datos Compuestos
 
-- ```<TIPO_DATO> <NOMBRE_VARIABLE_ARRAY> [<TAMAÑO_1>][<TAMAÑO_2>]...;```: Crea una tabla (matriz) de tamaño "$TAMAÑO_1 * TAMAÑO_2 * ...$" en la que todos sus elementos son de tipo ```<TIPO_DATO>```. En memoria se almacenan sin huecos, todos los elementos seguidos. Los arrays de tipo ```char``` meten siempre al final un elemento con valor ```0```.
+- ```<TIPO_DATO> <NOMBRE_VARIABLE_ARRAY> [<TAMAÑO_1>][<TAMAÑO_2>]...;```: Crea una tabla (matriz) de tamaño " $$TAMAÑO_1 \times TAMAÑO_2 * ...$$ " en la que todos sus elementos son de tipo ```<TIPO_DATO>```. En memoria se almacenan sin huecos, todos los elementos seguidos. Los arrays de tipo ```char``` meten siempre al final un elemento con valor ```0```.
 
 - Los structs almacenan varios tipos de datos. En memoria se almacenan pero no de forma contigüa. Se almacenan en orden pero pueden existir saltos.
 ```c
