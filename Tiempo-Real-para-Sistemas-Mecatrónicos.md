@@ -83,7 +83,7 @@ Guardado en memoria:
 
 - Automático: La memoria automática (pila) es variable. La CPU guarda las direcciones de retorno de las rutinas (funciones) en la memoria RAM en las direcciones altas de la memoria RAM (la pila). Las variables locales (se crean al entrar en la rutina y se eliminan al salir de ella) también se almacenan en la pila de la memoria RAM.
 - Estática: La memoria estática es fija y se encuentra en las direcciones bajas de la memoria RAM. Aquí se almacenan las variables globales (están fueras de toda rutina y toda rutina puede ver).
-- Dinámica: La memoria dinámica (heap) es variable, ya que es la resta entre la pila y la memoria estática. Se encuentra en las direcciones medias de la memoria RAM. Aquí se guardan las variables creadas dinámicamente durante la ejecución.
+- Dinámica: La memoria dinámica (heap) es variable, ya que es la resta entre la pila y la memoria estática. Se encuentra en las direcciones medias de la memoria RAM. Aquí se guardan las variables creadas dinámicamente durante la ejecución. No es útil para tiempo real duro debido a que acceder a ella utiliza instrucciones complejas.
 - Memoria de Programa: Las constantes no van a la RAM, sino que van a la memoria de programa (En muchos ordenadores la memoria de programa se encuentra en la memoria RAM, sin embargo, en microcontroladores no. En el "[ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf)", la memoria del programa se encuentra en la memoria Flash).
 
 <p align="center">
