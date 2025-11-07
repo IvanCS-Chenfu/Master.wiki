@@ -290,8 +290,14 @@ Uso del puntero:
 
 Álgebra de punteros:
 - ```<NOMBRE_PUNTERO>+=<VALOR>;```: Aumenta la dirección ```<VALOR>``` veces el tamaño del tipo de dato del puntero.
-- Si creamos un array, el valor de <NOMBRE_ARRAY> es un puntero que apunta al primer elemento del array. Esto quiere decir que ```<NOMBRE_ARRAY>[2]=1;``` es igual que ````*(<NOMBRE_ARRAY>+2)=1;``` (le asigno 1 a la dirección de memoria 2 veces superior al inicio del array).
+- Si creamos un array, el valor de ```<NOMBRE_ARRAY>``` es un puntero que apunta al primer elemento del array. Esto quiere decir que ```<NOMBRE_ARRAY>[2]=1;``` es igual que ```*(<NOMBRE_ARRAY>+2)=1;``` (le asigno 1 a la dirección de memoria 2 veces superior al inicio del array).
+
+
+
 # 3. Tiempo Real con Código Secuencial en CPUs
+
+
+
 # 4. Adquisición y Generación de Señales Eléctricas
 ## 4.1. Introcucción
 - Transductores: Sensores y Actuadores. La periferia de la CPU trabaja con señales eléctricas. Los transductores cambian las señales entre el dominio eléctrico y otro.
