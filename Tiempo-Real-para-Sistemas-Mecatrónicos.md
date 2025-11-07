@@ -20,10 +20,10 @@
 - [3. Tiempo Real con Código Secuencial en CPUs](#3-Tiempo-Real-con-Código-Secuencial-en-CPUs)
 
 - [4. Adquisición y Generación de Señales Eléctricas](#4-Adquisición-y-Generación-de-Señales-Eléctricas)
-- [4.1. Introcucción](#41-Introcucción)
-- [4.2. Interfaces Digitales](#42-Interfaces-Digitales)
-- [4.3. Gererar Señales Temporizadas](#43-Gererar-Señales-Temporizadas)
-- [4.4. Interfaces Analógicas](#44-Interfaces-Analógicas)
+   - [4.1. Introcucción](#41-Introcucción)
+   - [4.2. Interfaces Digitales](#42-Interfaces-Digitales)
+   - [4.3. Gererar Señales Temporizadas](#43-Gererar-Señales-Temporizadas)
+   - [4.4. Interfaces Analógicas](#44-Interfaces-Analógicas)
 
 - [5. Gestión de Interrupciones](#5-Gestión-de-Interrupciones)
 
