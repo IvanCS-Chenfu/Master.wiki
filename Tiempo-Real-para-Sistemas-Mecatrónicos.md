@@ -162,6 +162,10 @@ struct <NOMBRE_TIPO_STRUCT> <NOMBRE_VARIABLE_STRUCT>;
 - Rutinas Lógicas: ```!=```, ```==```, ```<```, ```>```, ```<=```, ```>=```, ```!```, ```&&``` y ```||```. En c, ```0``` es falso y cualquier otro número es verdadero (no existe variable booleana, son enteros).
 - Manipulación de Bits: ```<<``` (mover bits a la izquierda), ```>>``` (mover bits a la derecha), ```^``` (xor), ```~``` (not), ```&``` (and) y ```|``` (or).
 
+<p align="center">
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/ebae2a25-b482-4270-9412-e455b64fa6f0" />
+</p>
+
 ## 2.8. Control de Flujo
 - La sentencia ```if/else``` realiza una acción si se cumple (o no) una condición.
 
