@@ -86,6 +86,10 @@ Guardado en memoria:
 - Dinámica: La memoria dinámica (heap) es variable, ya que es la resta entre la pila y la memoria estática. Se encuentra en las direcciones medias de la memoria RAM. Aquí se guardan las variables creadas dinámicamente durante la ejecución.
 - Memoria de Programa: Las constantes no van a la RAM, sino que van a la memoria de programa (En muchos ordenadores la memoria de programa se encuentra en la memoria RAM, sin embargo, en microcontroladores no. En el "[ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf)", la memoria del programa se encuentra en la memoria Flash).
 
+<p align="center">
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/d09c5834-bebe-40bd-b33e-1f270630654f" />
+</p>
+
 Declaración de Variables: ```<TIPO_DATO> <NOMBRE_VARIABLE>;```. Estas variables no tienen ningún valor definido, excepto algunas variables locales poniendo el prefijo ```static <TIPO_DATO> <NOMBRE_VARIABLE>;``` (se guardan en la memoria estática y no se eliminan al salir de la rutina) que se inicializan a 0. Todas las variables se han de declarar al principio de la rutina (lo obliga el estandar c90).
 
 Declaración de Constantes: ```const <TIPO_DATO> <NOMBRE_CONSTANTE> = <VALOR_CONSTANTE>;```. Estas constantes no se pueden usar siempre (por ejemplo, en el tamaño de un array). Para poder usar las constantes siempre, se pueden declarar como macros (```#define <NOMBRE_CONSTANTE> <VALOR_CONSTANTE>```). Las macros no se compilan sino que se preprocesan (sustituye ```<NOMBRE_CONSTANTE>``` por ```<VALOR_CONSTANTE>``` en el código y luego compila). Las macros también se pueden utilizar como funciones (```#define prod(x,y) (x)*(y)``` --> ```prod(2,3)``` pasará a ```(2)*(3)```)
