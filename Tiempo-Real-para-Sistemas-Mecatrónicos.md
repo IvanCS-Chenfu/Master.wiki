@@ -285,7 +285,7 @@ Dar valor:
 
 Uso del puntero:
 - ```<NOMBRE_VARIABLE> = *<NOMBRE_PUNTERO>;```: El valor de ```<NOMBRE_VARIABLE>``` es el valor de lo apuntado por ```<NOMBRE_PUNTERO>```.
-- ```*<NOMBRE_PUNTERO> = <VALOR>;```: Se le asigna un valor a la variable apuntada por el puntero. Esto es muy útil en los tipos ```struct``` ya que si -  - ```p = &<VARIABLE_STRUCT>;```, podemos darle valor a las variables internas ```(*p).x = <VALOR>;```. Esto último se puede traducir por ```p->x =<VALOR>;```.
+- ```*<NOMBRE_PUNTERO> = <VALOR>;```: Se le asigna un valor a la variable apuntada por el puntero. Esto es muy útil en los tipos ```struct``` ya que si ```p = &<VARIABLE_STRUCT>;```, podemos darle valor a las variables internas ```(*p).x = <VALOR>;```. Esto último se puede traducir por ```p->x =<VALOR>;```.
 - Puedo pasar un puntero como parámetro de una rutina pero si pongo el prefijo ```const``` ya que no puedo modificar el valor del contenido del puntero, solo puedo consultarlo para utilizarlo. (En realidad si no pones ```const``` puedes modificarlo, no sé por que dice antes que no se puede pasar por referencia en c).
 
 Álgebra de punteros:
