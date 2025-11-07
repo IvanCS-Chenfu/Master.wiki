@@ -98,10 +98,10 @@ Declaración de Constantes: ```const <TIPO_DATO> <NOMBRE_CONSTANTE> = <VALOR_CON
 ```c
 struct 
 {
-<TIPO_DATO_1> <NOMBRE_DATO_1>;
-<TIPO_DATO_2> <NOMBRE_DATO_2>;
-\vdots
-<TIPO_DATO_N> <NOMBRE_DATO_3>;
+   <TIPO_DATO_1> <NOMBRE_DATO_1>;
+   <TIPO_DATO_2> <NOMBRE_DATO_2>;
+   \vdots
+   <TIPO_DATO_N> <NOMBRE_DATO_3>;
 } <NOMBRE_VARIABLE_STRUCT>;
 
 // En una rutina
@@ -110,10 +110,10 @@ struct
 ```c
 struct <NOMBRE_TIPO_STRUCT>
 {
-<TIPO_DATO_1> <NOMBRE_DATO_1>;
-<TIPO_DATO_2> <NOMBRE_DATO_2>;
-\vdots
-<TIPO_DATO_N> <NOMBRE_DATO_3>;
+   <TIPO_DATO_1> <NOMBRE_DATO_1>;
+   <TIPO_DATO_2> <NOMBRE_DATO_2>;
+   \vdots
+   <TIPO_DATO_N> <NOMBRE_DATO_3>;
 }
 
 // En una rutina
@@ -130,6 +130,125 @@ struct <NOMBRE_TIPO_STRUCT> <NOMBRE_VARIABLE_STRUCT>;
 - Rutinas Lógicas: ```!=```, ```==```, ```<```, ```>```, ```<=```, ```>=```, ```!```, ```&&``` y ```||```. En c, ```0``` es falso y cualquier otro número es verdadero (no existe variable booleana, son enteros).
 - Manipulación de Bits: ```<<``` (mover bits a la izquierda), ```>>``` (mover bits a la derecha), ```^``` (xor), ```~``` (not), ```&``` (and) y ```|``` (or).
 
+## 2.8. Control de Flujo
+- La sentencia ```if/else``` realiza una acción si se cumple (o no) una condición.
+
+```c
+if (<CONDICIÓN_LÓGICA_1>) 
+{
+   <CUERPO_1>
+}
+else if (<CONDICIÓN_LÓGICA_2>) 
+{
+   <CUERPO_3>
+}
+else
+{
+   <CUERPO_3>
+}
+``` 
+
+- La sentencia ```switch``` realiza una acción por cada valor que tenga una variable.
+
+```c
+switch (<VARIABLE>) 
+{
+   case <VALOR_1>:
+   {
+       <CUERPO_1>
+       break; /*Sale de Switch*/
+   }
+   case <VALOR_2>:
+   {
+       <CUERPO_2>
+       break;
+   }
+   case <VALOR_3>:
+   case <VALOR_4>:
+   case <VALOR_5>:   /* Casos con el mismo cuerpo*/
+   {
+       <CUERPO_3_4_5>
+       break;
+   }
+   default:   /*Si no se cumple ninguno de los casos anteriores*/
+   {
+       <CUERPO_DEFAULT>
+       break;
+   }
+}
+``` 
+
+- La sentencia ```while``` ejecuta el cuerpo en bucle mientras se cumpla la condición.
+```c
+while (<CONDICIÓN_LÓGICA>)
+{
+   <CUERPO>
+  /*También se puede utilizar "break;" para salir del bucle*/
+  /*Si utilizamos "continue;" termina la iteración actual, pero no sale del bucle.*/
+}
+```
+
+- La sentencia ```do while``` ejecuta el cuerpo en bucle hasta que se cumpla una condición. Este bucle siempre se ejecuta mínimo una vez.
+```c
+do
+{
+   <CUERPO>
+}while (<CONDICIÓN_LÓGICA>);
+```
+
+- La sentencia ```for``` ejecuta el cuerpo en bucle para contar. El bucle se ejecutará mientras se cumpla la <CONDICIÓN_LÓGICA>. Esta condición dependerá de una <VARIABLE_INICIAL> que irá modificando su valor en cada iteración (por ejemplo: ```i++```).
+```c
+for (<VARIABLE_INICIAL> ; <CONDICIÓN_LÓGICA> ; <MODIFICACIÓN>)
+{
+   <CUERPO>
+}
+```
+
+## 2.9. Rutinas
+La rutina es una función la cual al llamarse se le pasan parámetros de ciertos tipos (variables locales dentro de la rutina), trata dichos parámetros dentro del cuerpo y devuelve un valor cuyo tipo de dato sea el de la función. Si no quiero devolver ningun valor, el ```<TIPO_DATO>``` es igual a ```void```. Si no quiero parámetros en mi función, entre los paréntesis pongo también ```void```.
+
+```c
+<TIPO_DATO> <NOMBRE_RUTINA>(<TIPO_DATO_1> <PARÁMETRO_1>, <TIPO_DATO_2> <PARÁMETRO_2>,...);   /*Prototipo*/
+
+<TIPO_DATO> <NOMBRE_RUTINA>(<TIPO_DATO_1> <PARÁMETRO_1>, <TIPO_DATO_2> <PARÁMETRO_2>,...)    /*Rutina*/
+{
+   <CUERPO>
+   return <VARIABLE_DE_TIPO_DATO>
+}
+
+<NOMBRE_RUTINA>(<TIPO_DATO_1> <VALOR_1>, <TIPO_DATO_2> <VALOR_2>,...);    /*Llamar Rutina*/
+```
+
+Para tiempo real duro no se deberían usar llamadas recursivas (no controlo el tiempo ni las variables creadas en la pila).
+
+Los parámetros pasados a la rutina son nuevas variables locales que se crean en la pila con el valor dado. Si se modifica su valor dentro de la rutina, al ser una variable copiada, no se modifica el valor de la variable de fuera de la rutina que ha sido utilizada como parámetro. En c++, para modificar el valor de la variable fuera de la rutina se debe pasar la variable por referencia (se pasa la dirección en memoria de dicha variable), sin embargo, c no lo tiene. Por ello, por eficiencia, no se debería pasar tipos compuestos como parámetros ni que sean devueltos por la rutina.
+
+## 2.10. Modularidad/Organización del Programa
+En cada módulo (menos el que empieza la ejecución) debería haber 2 ficheros. El archivo header (```.h```) el cual muestra todas las definiciones públicas (variables, rutinas, etc. que puedan utilizar otros módulos) y el archivo código (```.c```) que mostrará las definiciones privadas (variables, rutinas, etc. que no quiero que los otros módulos vean) y realizará el código necesario con las variables del header.
+
+El módulo que empieza la ejecución solo tendrá el archivo código, ya que este se encargará de llamar al resto de módulos. Este archivo será el único que tenga la rutina ```int main(void)``` (utilizado cuando el controlador que ejecuta el programa no tiene S.O.) o ```int main (int argc, char **argv)``` (Cuando hay S.O. se le pueden pasar parámetros al ejecutable). Con el fin de utilizar otros módulos utilizaremos ```#include "<NOMBRE_MÓDULO>.h"``` (tipicamente se utilizan ```""``` para módulos propios y ```<>``` para módulos que vienen ya en el lenguaje. 
+
+Cada módulo da un archivo ```.obj``` (en windows) o ```.o``` (en linux) al compilarse, y todos juntos dan el archivo ```.exe``` (en windows) o sin extensión (en linux). 
+Las disposiciones en memorias de cada módulo no están claras hasta que se crea el ejecutable (se pone el código seguido, todas las variables juntas, etc...). 
+
+## 2.11. Punteros
+Es un tipo de dato simple que guarda una dirección de memoria + el tipo de dato apuntado.
+Declaración: ```<TIPO_DATO>* <NOMBRE_PUNTERO>;```
+
+Dar valor: 
+- ```int* <NOMBRE_PUNTERO> = (int*)0x<DIRECCIÓN_MEMORIA>;```: Es un caster de un valor ```int``` hexadecimal a un valor ```int*```.
+- ```<NOMBRE_PUNTERO> = &<NOMBRE_VARIABLE>;```: El operador ````&``` devuelve la dirección en memoria de la variable ```<NOMBRE_VARIABLE>```.
+- ```<NOMBRE_PUNTERO> = NULL;```: Necesaria la librería ```#include <stdlib.h>```
+- ```<NOMBRE_PUNTERO> = (int*)malloc(sizeof(int));```: Necesaria la librería ```#include <stdlib.h>```. Me busca un espacio en el heap de la memoria RAM en el que quepa un ```int```. Para liberar ese espacio de memoria usaremos ```free(<NOMBRE_PUNTERO>);```. Esto es muy útil para devolver punteros de una rutina (el que llame a la rutina se tiene que encargar de liberarlo).
+
+Uso del puntero:
+- ```<NOMBRE_VARIABLE> = *<NOMBRE_PUNTERO>;```: El valor de ```<NOMBRE_VARIABLE>``` es el valor de lo apuntado por ```<NOMBRE_PUNTERO>```.
+- ```*<NOMBRE_PUNTERO> = <VALOR>;```: Se le asigna un valor a la variable apuntada por el puntero. Esto es muy útil en los tipos ```struct``` ya que si -  - ```p = &<VARIABLE_STRUCT>;```, podemos darle valor a las variables internas ```(*p).x = <VALOR>;```. Esto último se puede traducir por ```p->x =<VALOR>;```.
+- Puedo pasar un puntero como parámetro de una rutina pero si pongo el prefijo ```const``` ya que no puedo modificar el valor del contenido del puntero, solo puedo consultarlo para utilizarlo. (En realidad si no pones ```const``` puedes modificarlo, no sé por que dice antes que no se puede pasar por referencia en c).
+
+Álgebra de punteros:
+- ```<NOMBRE_PUNTERO>+=<VALOR>;```: Aumenta la dirección ```<VALOR>``` veces el tamaño del tipo de dato del puntero.
+- Si creamos un array, el valor de <NOMBRE_ARRAY> es un puntero que apunta al primer elemento del array. Esto quiere decir que ```<NOMBRE_ARRAY>[2]=1;``` es igual que ````*(<NOMBRE_ARRAY>+2)=1;``` (le asigno 1 a la dirección de memoria 2 veces superior al inicio del array).
 # 3. Tiempo Real con Código Secuencial en CPUs
 # 4. Adquisición y Generación de Señales Eléctricas
 ## 4.1. Introcucción
