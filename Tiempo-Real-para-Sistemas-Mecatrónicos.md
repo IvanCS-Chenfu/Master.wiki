@@ -1,4 +1,32 @@
 # Índice
+- [1. Introducción](#1-Introducción)
+   - [1.1. Qué es un Sistema en Tiempo Real](#11-Qué-es-un-Sistema-en-Tiempo-Real)
+   - [1.2. Clasificaciones](#12-Clasificaciones)
+   - [1.3. Características](#13-Características)
+
+- [2. Lenguaje C](#2-Lenguaje-C)
+   - [2.1. Introducción](#21-Introducción)
+   - [2.2. Tipos de Datos Simples](#22-Tipos-de-Datos-Simples)
+   - [2.3. Prefijos para los Tipos de Datos Simples](#23-Prefijos-para-los-Tipos-de-Datos-Simples)
+   - [2.4. Variables y Constantes](#24-Variables-y-Constantes)
+   - [2.5. Tipos de Datos Compuestos](#25-Tipos-de-Datos-Compuestos)
+   - [2.6. Renombrado de Tipos](#26-Renombrado-de-Tipos)
+   - [2.7. Expresiones](#27-Expresiones)
+   - [2.8. Control de Flujo](#28-Control-de-Flujo)
+   - [2.9. Rutinas](#29-Rutinas)
+   - [2.10. Modularidad/Organización del Programa](#210-Modularidad/Organización-del-Programa)
+   - [2.11. Punteros](#211-Punteros)
+
+- [3. Tiempo Real con Código Secuencial en CPUs](#3-Tiempo-Real-con-Código-Secuencial-en-CPUs)
+
+- [4. Adquisición y Generación de Señales Eléctricas](#4-Adquisición-y-Generación-de-Señales-Eléctricas)
+- [4.1. Introcucción](#41-Introcucción)
+- [4.2. Interfaces Digitales](#42-Interfaces-Digitales)
+- [4.3. Gererar Señales Temporizadas](#43-Gererar-Señales-Temporizadas)
+- [4.4. Interfaces Analógicas](#44-Interfaces-Analógicas)
+
+- [5. Gestión de Interrupciones](#5-Gestión-de-Interrupciones)
+
 
 # 1. Introducción
 ## 1.1. Qué es un Sistema en Tiempo Real
