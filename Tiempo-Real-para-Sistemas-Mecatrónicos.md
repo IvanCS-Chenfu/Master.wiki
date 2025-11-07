@@ -279,7 +279,7 @@ Declaración: ```<TIPO_DATO>* <NOMBRE_PUNTERO>;```
 
 Dar valor: 
 - ```int* <NOMBRE_PUNTERO> = (int*)0x<DIRECCIÓN_MEMORIA>;```: Es un caster de un valor ```int``` (el valor de ```0x<DIRECCIÓN_MEMORIA>``` es un ```int``` hexadecimal) a un valor ```int*```.
-- ```<NOMBRE_PUNTERO> = &<NOMBRE_VARIABLE>;```: El operador ````&``` devuelve la dirección en memoria de la variable ```<NOMBRE_VARIABLE>```.
+- ```<NOMBRE_PUNTERO> = &<NOMBRE_VARIABLE>;```: El operador ```&``` devuelve la dirección en memoria de la variable ```<NOMBRE_VARIABLE>```.
 - ```<NOMBRE_PUNTERO> = NULL;```: Necesaria la librería ```#include <stdlib.h>```
 - ```<NOMBRE_PUNTERO> = (int*)malloc(sizeof(int));```: Necesaria la librería ```#include <stdlib.h>```. Me busca un espacio en el heap de la memoria RAM en el que quepa un ```int```. Para liberar ese espacio de memoria usaremos ```free(<NOMBRE_PUNTERO>);```. Esto es muy útil para devolver punteros de una rutina (el que llame a la rutina se tiene que encargar de liberarlo).
 
