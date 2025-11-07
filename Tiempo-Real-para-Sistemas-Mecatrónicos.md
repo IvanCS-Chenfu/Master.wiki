@@ -17,15 +17,17 @@
    - [2.10. Modularidad/Organización del Programa](#210-Modularidad/Organización-del-Programa)
    - [2.11. Punteros](#211-Punteros)
 
-- [3. Tiempo Real con Código Secuencial en CPUs](#3-Tiempo-Real-con-Código-Secuencial-en-CPUs)
+- [3. MPLAB](#3-MPLAB)
 
-- [4. Adquisición y Generación de Señales Eléctricas](#4-Adquisición-y-Generación-de-Señales-Eléctricas)
-   - [4.1. Introcucción](#41-Introcucción)
-   - [4.2. Interfaces Digitales](#42-Interfaces-Digitales)
-   - [4.3. Gererar Señales Temporizadas](#43-Gererar-Señales-Temporizadas)
-   - [4.4. Interfaces Analógicas](#44-Interfaces-Analógicas)
+- [4. Tiempo Real con Código Secuencial en CPUs](#4-Tiempo-Real-con-Código-Secuencial-en-CPUs)
 
-- [5. Gestión de Interrupciones](#5-Gestión-de-Interrupciones)
+- [5. Adquisición y Generación de Señales Eléctricas](#5-Adquisición-y-Generación-de-Señales-Eléctricas)
+   - [5.1. Introcucción](#51-Introcucción)
+   - [5.2. Interfaces Digitales](#52-Interfaces-Digitales)
+   - [5.3. Gererar Señales Temporizadas](#53-Gererar-Señales-Temporizadas)
+   - [5.4. Interfaces Analógicas](#54-Interfaces-Analógicas)
+
+- [6. Gestión de Interrupciones](#6-Gestión-de-Interrupciones)
 
 
 # 1. Introducción
@@ -293,16 +295,17 @@ Uso del puntero:
 - Si creamos un array, el valor de ```<NOMBRE_ARRAY>``` es un puntero que apunta al primer elemento del array. Esto quiere decir que ```<NOMBRE_ARRAY>[2]=1;``` es igual que ```*(<NOMBRE_ARRAY>+2)=1;``` (le asigno 1 a la dirección de memoria 2 veces superior al inicio del array).
 
 
+# 3. MPLAB
 
-# 3. Tiempo Real con Código Secuencial en CPUs
+# 4. Tiempo Real con Código Secuencial en CPUs
 
 
 
-# 4. Adquisición y Generación de Señales Eléctricas
-## 4.1. Introcucción
+# 5. Adquisición y Generación de Señales Eléctricas
+## 5.1. Introcucción
 - Transductores: Sensores y Actuadores. La periferia de la CPU trabaja con señales eléctricas. Los transductores cambian las señales entre el dominio eléctrico y otro.
 
-### 4.1.1. Formas de Leer Datos Externos
+### 5.1.1. Formas de Leer Datos Externos
 
 - Pooling / Busy-Waiting: Realizo un bucle que observa todo el rato si hay datos. En el caso de que existan los datos los lee. 
 
@@ -347,8 +350,8 @@ DDRB |= (1 << 2) | (1 << 4);
 - ```|=```: es similar a ```+=``` para las variables numéricas pero con la función lógica "OR" ```|```.
 - ```(1 << 2)```: desplaza un bit "1" dos hacia la izquierda (```00000001``` -> ```00000100```).
 
-## 4.3. Gererar Señales Temporizadas
-### 4.3.1. PWM
+## 5.3. Gererar Señales Temporizadas
+### 5.3.1. PWM
 
 Esta señal es muy util porque con señales digitales, depende del tiempo que esté en alta y en baja, muchos circuitos interpretan esto como una señal analógica. No se suele variar "P", lo que varía es "W".
 
@@ -362,7 +365,7 @@ duty\clycle = W/P*100
 }
 $$
 
-### 4.3.2. Timers
+### 5.3.2. Timers
 Esta periferia es necesaria para producir estas señales. Pre-Escala el reloj de la MCU (o lo deja igual o disminuye la frecuencia) y cuenta cada pulso hasta que se llegue al número deseado (puede ser que el "counter register" sume o reste con cada pulso). 
 
 <p align="center">
@@ -415,7 +418,7 @@ Para la generación de señales PWMs utilizar el módo PWM Phase Correct Mode de
    <img width="855" height="336" alt="image" src="https://github.com/user-attachments/assets/2aab9937-319d-4910-b08c-8a09aa9e626e" />
 </p>
 
-## 4.4. Interfaces Analógicas
+## 5.4. Interfaces Analógicas
 
 
-# 5. Gestión de Interrupciones
+# 6. Gestión de Interrupciones
