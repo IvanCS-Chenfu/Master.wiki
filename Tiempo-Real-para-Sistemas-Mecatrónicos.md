@@ -76,7 +76,7 @@ Otros Prefijos:
 
 Conversiones de Tipos:
 - ```(float)8```: Pasa ```8``` de tipo ```int``` a tipo ```float```
-- ```(enum <NOMBRE_NUEVO_DATO>)9.2```: Pasa ````9.2``` de tipo ```float``` a tipo ```enum <NOMBRE_NUEVO_DATO>```  
+- ```(enum <NOMBRE_NUEVO_DATO>)9.2```: Pasa ```9.2``` de tipo ```float``` a tipo ```enum <NOMBRE_NUEVO_DATO>```  
 
 ## 2.4. Variables y Constantes
 Guardado en memoria:
