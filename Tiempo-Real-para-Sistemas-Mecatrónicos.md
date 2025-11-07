@@ -18,6 +18,8 @@
    - [2.11. Punteros](#211-Punteros)
 
 - [3. MPLAB](#3-MPLAB)
+   - [3.1. Creación de un Archivo](#31-Creación-de-un-Archivo)
+   - [3.2. Variables, Registros, Memoria y Tiempo](#32-Variables,-Registros,-Memoria-y-Tiempo)
 
 - [4. Tiempo Real con Código Secuencial en CPUs](#4-Tiempo-Real-con-Código-Secuencial-en-CPUs)
 
@@ -296,6 +298,8 @@ Uso del puntero:
 
 
 # 3. MPLAB
+## 3.1. Creación de un Archivo
+## 3.2. Variables, Registros, Memoria y Tiempo
 
 # 4. Tiempo Real con Código Secuencial en CPUs
 
