@@ -269,10 +269,16 @@ Las disposiciones en memorias de cada módulo no están claras hasta que se crea
 
 ## 2.11. Punteros
 Es un tipo de dato simple que guarda una dirección de memoria + el tipo de dato apuntado.
+
 Declaración: ```<TIPO_DATO>* <NOMBRE_PUNTERO>;```
 
+<p align="center">
+   <img height="60" alt="image" src="https://github.com/user-attachments/assets/9e687338-9eb4-48ed-92c5-7b7538c03d35" />
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/f4c688c9-4b5c-40ce-855a-27c9a95fef01" />
+</p>
+
 Dar valor: 
-- ```int* <NOMBRE_PUNTERO> = (int*)0x<DIRECCIÓN_MEMORIA>;```: Es un caster de un valor ```int``` hexadecimal a un valor ```int*```.
+- ```int* <NOMBRE_PUNTERO> = (int*)0x<DIRECCIÓN_MEMORIA>;```: Es un caster de un valor ```int``` (el valor de ```0x<DIRECCIÓN_MEMORIA>``` es un ```int``` hexadecimal) a un valor ```int*```.
 - ```<NOMBRE_PUNTERO> = &<NOMBRE_VARIABLE>;```: El operador ````&``` devuelve la dirección en memoria de la variable ```<NOMBRE_VARIABLE>```.
 - ```<NOMBRE_PUNTERO> = NULL;```: Necesaria la librería ```#include <stdlib.h>```
 - ```<NOMBRE_PUNTERO> = (int*)malloc(sizeof(int));```: Necesaria la librería ```#include <stdlib.h>```. Me busca un espacio en el heap de la memoria RAM en el que quepa un ```int```. Para liberar ese espacio de memoria usaremos ```free(<NOMBRE_PUNTERO>);```. Esto es muy útil para devolver punteros de una rutina (el que llame a la rutina se tiene que encargar de liberarlo).
