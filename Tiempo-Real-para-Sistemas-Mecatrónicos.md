@@ -18,8 +18,8 @@
    - [2.11. Punteros](#211-Punteros)
 
 - [3. MPLAB](#3-MPLAB)
-   - [3.1. Creación de un Archivo](#31-Creación-de-un-Archivo)
-   - [3.2. Variables, Registros, Memoria y Tiempo](#32-Variables,-Registros,-Memoria-y-Tiempo)
+   - [3.1. Introducción](#31-Introducción)
+   - [3.2. Variables, Registros, Memoria y Tiempo](#32-Variables-Registros-Memoria-y-Tiempo)
 
 - [4. Tiempo Real con Código Secuencial en CPUs](#4-Tiempo-Real-con-Código-Secuencial-en-CPUs)
 
@@ -298,9 +298,198 @@ Uso del puntero:
 
 
 # 3. MPLAB
-## 3.1. Creación de un Archivo
+## 3.1. Introducción
+- Crear un Proyecto: ```file >> New Project... >> Microchip Embedded >> Application Project(s) >> Next```. 
+
+Después de ello elegiremos el dispositivo [ATmega329P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf) de la familia ```8-bit AVR MCUs (...)```. En cuanto al campo ```tool``` usaremos ```Simulator```.
+
+<p align="center">
+   <img height="70" alt="image" src="https://github.com/user-attachments/assets/fa8de72c-d0f9-480f-b167-67db816bf2db" />
+</p>
+
+En cuanto al comilador elegiremos el ```XC8 (...)```. Y finalmente le daremos nombre al proyecto desmarcando la casilla ```Open MCC on Finish```.
+
+- Configuración del Proyecto: 
+En la pestaña de ```Projects``` de la izquierda le daremos clic derecho a nuestro proyecto y accederemos a ```Properties >> Conf: [default] >> Loading ``` y marcaremos la casilla de ```Load symbols when programming or building for production```. 
+
+Accederemos a ```Properties >> Conf: [default] >> XC8: Global Options >> XC8 Compiler``` y en el desplegable superior ```Option categories``` ponemos ```Optimizations```. Finalmente ponemos ```0``` en ```Optimization level```
+
+- Creación de la Hoja de Texto ```.c```: En la pestaña de ```Projects``` de la izquierda le daremos clic derecho a ```Sources Files``` y pulsaremos ```New >> avr-main,c...```
+
+- Compilar: Vamos a la pestaña superior ```Debug >> Discrete Debugger Operation >> Build for Debugging Main Project```.
+
+- Run: Le damos al simolo de la imagen siguiente y pulsamos en ```Debug Main Project```.
+
+<p align="center">
+   <img height="30" alt="image" src="https://github.com/user-attachments/assets/7ddb93c4-15c7-4f60-99c4-3e0dd5488f39" />
+</p>
+
 ## 3.2. Variables, Registros, Memoria y Tiempo
 
+Nuestro código será el siguiente:
+```c
+unsigned int count; /*Variable Global*/
+
+int main(void) {
+    
+    unsigned char x = 0xFF;     /*unsigned char = byte*/
+    
+    count = 1000;
+    while (1) 
+    {
+        x^=0xff;
+        ++count;
+    }
+}
+```
+
+- Pulsando en los números a la derecha del código podemos hacer que cuando pulsemos "Run", el programa se pare antes de que ejecute dicha línea.
+
+<p align="center">
+   <img height="40" alt="image" src="https://github.com/user-attachments/assets/348b7fa5-55c0-4dc9-b85b-0edf0c48253f" />
+</p>
+
+- Podemos ver los datos guardados en la RAM del dispositivo pulsando en la pestaña superior ```Window >> Target Memory Views >> SRAM Data Memory```
+Si hemos parado el programa en la línea ```unsigned char x = 0xFF;``` veremos al correr el programa como el valor de la dirección ```8F0``` tiene el valor ```FF```.
+
+- Podemos ver las acciones en ensamblador (como ver lo registros utilizados) si pulsamos en la pestaña superior ```Window >> Debugging >> Disassembly```. Para poder utilizarlo será necesario haber parado el programa pulsando los números a la derecha del código. Se abrirá una pestaña en la que veremos las acciones realizadas por cada comando después del comentario de cada comando. Podemos pasar de cada acción del ensamblador pulsando el siguiente símbolo.
+
+<p align="center">
+   <img height="30" alt="image" src="https://github.com/user-attachments/assets/755ee4c6-b2ab-4d53-bfb1-1fb730dbccfe" />
+</p>
+
+Los comandos ```LDI``` asignan un valor a un registro. Los comandos ```STD``` asignan el valor del registro a una dirección de la pila de la RAM. Los comandos ```STS``` asignan el valor del registro a una dirección de la memoria estática de la RAM. Los comandos ```LDD``` asignan el valor de una dirección de la pila de la RAM a un registro. Los comandos ```LDS``` asignan el valor de una dirección de la memoria estática de la RAM a un registro
+
+- Los valores de cada registro se mostrarán en la pestaña superior ```Window >> Target Memory Views >> I/O Data Memory```
+
+- Los tiempos en los que se ejecuta cada linea del código se observar en la pestaña superior ```Window >> Debugging >> Stopwatch```
+
+
+## 3.3. Depuración de Rutinas
+Nuestro código será el siguiente:
+```c
+unsigned int count; /*Variable Global*/
+
+int addition (int a, int b)
+{
+    return(a+b);
+}
+
+
+int main(void) {
+    
+    unsigned char x = 0xFF;     /*unsigned char = byte*/
+    
+    count = 1000;
+    while (1) 
+    {
+        x=(unsigned char)addition(x,count);
+        ++count;
+    }
+}
+```
+
+- Con el fin de ver la memoria de programa (prácticamente vemos lo mismo que cuando abrimos los comandos del ensamblador) pulsaremos en la pestaña superior ```Window >> Target Memory Views >> Program Memory```.
+
+- Con el fin de ver como funciona la llamada a una rutina, veremos en el ensamblador que en el "main", la siguiente instrucción a la llamada es la ```0x79```. Esto se guardará en el momento de la llamada en la dirección de memoria de la pila de la RAM dicha por el registro con nombre ```SP``` con el fin de volver a dicha instrucción cuando termine la rutina.
+
+<p align="center">
+   <img height="30" alt="image" src="https://github.com/user-attachments/assets/3ee88dfe-2717-4058-abc0-5c06313cc99b" />
+   <img height="15" alt="image" src="https://github.com/user-attachments/assets/77bb2711-40dc-4819-bac7-888de8907b53" />
+</p>
+
+Se deberían borrar los datos de la pila al terminar la rutina pero no lo veo.
+
+
+## 3.4. Structs y Arrays en memoria
+Nuestro código será el siguiente:
+```c
+typedef struct{
+    int x;
+    char c[3];
+    float f;
+} MyStructType;
+
+char d[3];
+MyStructType mst;
+
+int main(void) {
+    
+    d[0] = 1;
+    d[1] = 2;
+    d[2] = 3;
+    
+    mst.x = 10;
+    mst.c[0] = 'a';
+    mst.f = 10.0;
+    
+    return(0);
+}
+```
+
+- Se observa como, en este caso, todas las variables están ordenadas en la memoria estática.
+
+## 3.5. Bucles y Decisiones
+Nuestro código será el siguiente:
+```c
+int main(void) {
+    unsigned f;
+    unsigned char x = 0xff;
+    
+    f = 1000;
+    if (f == 1000)
+        ++x;
+    else
+        --x;
+    
+    for (f = 0; f < 1000; ++f)
+        x^=0xff;
+    
+    
+    f = 0;
+    do
+    {
+        x^=0xff;
+        ++f;
+    }while (f<1000);
+    
+    return(0);
+}
+```
+
+- Sentencia ```if```: Carga el numero, lo compara y si no es igual salta a la instrucción ```0x55```.
+```
+0x4C: LDD R24, Y+1
+0x4D: LDD R25, Y+2
+0x4E: CPI R24, 0xE8
+0x4F: SBCI R25, 0x03
+0x50: BRNE 0x55
+```
+
+- Sentencia ```for```: Carga el número, lo compara y si es igual salta a la instrucción ```0x5B```
+```
+0x63: LDD R24, Y+1
+0x64: LDD R25, Y+2
+0x65: CPI R24, 0xE8
+0x66: SBCI R25, 0x03
+0x67: BRCS 0x5B
+```
+Realiza el cuerpo del bucle y suma 1 a f.
+```
+0x5B: LDD R24, Y+3
+0x5C: COM R24
+0x5D: STD Y+3, R24
+
+0x5E: LDD R24, Y+1
+0x5F: LDD R25, Y+2
+0x60: ADIW R24, 0x01
+0x61: STD Y+2, R25
+0x62: STD Y+1, R24
+```
+
+- Sentencia ```do while```: Realiza todo, compara y si es verdad vuelve a la instrucción ```0x6A```.
+
+- Para ver el valor de una variable en cada instante pulsa en la pestaña superior ```Window >> Debugging >> Whatches```, escribe el nombre de la variable que quieres ver y pulsa enter.
 # 4. Tiempo Real con Código Secuencial en CPUs
 
 
@@ -327,7 +516,7 @@ Por otro lado, desde que se da cuenta de que hay un dato hasta que lo lee, hay u
    <img width="582" height="367" alt="image" src="https://github.com/user-attachments/assets/57f7b4e8-e754-4540-b769-1b782e6b1e9d" />
 </p>
 
-## 4.2. Interfaces Digitales
+## 5.2. Interfaces Digitales
 La perferia de la MCU (Unidad Micro Controlador) trabaja con voltajes (en rangos medidos como $[0->5]$V o $[0->3.3]$V), no corrientes. La CPU interpreta el voltaje analógico en bits digitales.
 
 Las salidas digitales tienen buffers (almacenan el último dato dicho por la CPU) pero las entradas no.
