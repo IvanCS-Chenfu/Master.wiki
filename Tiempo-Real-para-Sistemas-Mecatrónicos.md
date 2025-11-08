@@ -20,8 +20,15 @@
 - [3. MPLAB](#3-MPLAB)
    - [3.1. Introducción](#31-Introducción)
    - [3.2. Variables, Registros, Memoria y Tiempo](#32-Variables-Registros-Memoria-y-Tiempo)
+   - [3.3. Depuración de Rutinas](#33-Depuración-de-Rutinas)
+   - [3.4. Structs y Arrays en memoria](#34-Structs-y-Arrays-en-memoria)
+   - [3.5. Bucles y Decisiones](#35-Bucles-y-Decisiones)
 
 - [4. Tiempo Real con Código Secuencial en CPUs](#4-Tiempo-Real-con-Código-Secuencial-en-CPUs)
+   - [4.1. Introducción](#41-Introducción)
+   - [4.2. Medidas de Tiempo en Programas Secuenciales](#42-Medidas-de-Tiempo-en-Programas-Secuenciales)
+   - [4.3. Escribir un Código Secuencial para Tiempo Real](#43-Escribir-un-Código-Secuencial-para-Tiempo-Real)
+   - [4.4. Delays Inpredecibles en Códigos Secuenciales](#44-Delays-Inpredecibles-en-Códigos-Secuenciales)
 
 - [5. Adquisición y Generación de Señales Eléctricas](#5-Adquisición-y-Generación-de-Señales-Eléctricas)
    - [5.1. Introcucción](#51-Introcucción)
@@ -490,9 +497,148 @@ Realiza el cuerpo del bucle y suma 1 a f.
 - Sentencia ```do while```: Realiza todo, compara y si es verdad vuelve a la instrucción ```0x6A```.
 
 - Para ver el valor de una variable en cada instante pulsa en la pestaña superior ```Window >> Debugging >> Whatches```, escribe el nombre de la variable que quieres ver y pulsa enter.
+
+
+
 # 4. Tiempo Real con Código Secuencial en CPUs
+## 4.1. Introducción
+La mayoria de CPUs actuales tienen ciertos circuitos hardware que hacen que se reduzca el tiempo medio (ACET) pero que aumente el "jitter" (es complicado controlar exáctamente el tiempo). Una CPU genérica ("más antigua") es más util para tiempo real duro debido a esa reducción de "jitter" y realiza estos pasos (cada paso está bajo el tiempo dado por un reloj):
 
+- Obtiene las instrucciones de memoria.
+- Decodifica la instrucción.
+- Ejecuta la instrucción (cada instrucción tiene tiempos diferentes e incluso una misma instrucción puede tener tiempos diferentes).
+- Actualiza los registros (son memorias muy pequeñas y muy rápidas dentro de la CPU) internos o de memoria.
+- Se miran las interrupciones pendientes y las sirven.
 
+En cuanto a las clases de CPUs para tiempo real suave o sistemas de media/gran escala (microprocesadores): son computacionalmente poderosas, tienen gran costo (energético, económico, de tamaño...), expone sus buses y siguen una arquitectura "Von Neumann" (memoria de datos y programa es la misma).
+
+En cuanto a las clases de CPUs para tiempo real duro y sistemas de pequeña escala (microcontroladores): tienen poco poder computacional, tienen bajo costo (energético, económico, de tamaño...), no expone sus buses (tienen periferia) y siguen una arquitectura "Harvard" (varios tipos de memorias puden ser accesibles a la vez). Los PLCs son microcontroladores preparados para media (y a veces gran) escala y para entornos hostiles (industrias).
+
+Las FPGAs no son CPUs, son circuitos programables (se podría fabricar una CPU con dichos componentes). Estas FPGAs son útiles para tiempo real real (tiempos mínimos) ya que creas tu el circuito a tu medida.
+
+## 4.2. Medidas de Tiempo en Programas Secuenciales
+Los tiempos ACET y WCET se medirán en ciclos de reloj más que en segundos.
+Para medir los tiempos iremos a cada una de las partes del código y calcularemos el ACET y el WCET. Una vez medidos realizaremos lo siguiente:
+
+- Más Exacta: Saber el tiempo que tarda cada instrucción (o con simulación o con datasheet). En [este datasheet](https://mop.cv.uma.es/pluginfile.php/1446791/mod_resource/content/0/atmega328_datasheet_doc8161.pdf) vienen los ciclos de reloj de cada instrucción en el apartado "31. Instruction Set Summary".
+
+- Intermedia 1: Saco un 1 y un 0 por un puerto del MCU antes y despues de una instrucción respectivamente. Con un osciloscopio puedo ver el tiempo que ha tardado. La instrucción de sacar un valor por un puerto tarda un tiempo (aunque el jitter sea nulo), por lo que no es super exacto.
+
+```c
+# include <avr/io.h>
+
+unsigned x;
+
+int main(void)
+{
+unsigned char f;
+x = 8;
+
+PORTB |= 1 << 1;
+for(f=0; f < 1000; f++) x+=2;
+PORTB &= ~(1 << 1);
+}
+```
+
+- Intermedia 2: Usar interrupciones que te midan tiempo. Hay varios delays en el proceso (interrupción, comandos de asignación...) y hay jitter.
+
+```c
+# include <avr/io.h>
+# include <avr/interrupt.h>
+
+volatine unsigned long tcount;
+
+ISR(TIMER0COMP_vect)
+{
+   ++tcount;
+}
+
+int main(void)
+{
+   unsigned long t0, t1, measured_time;
+
+   while (1)
+   {
+       t0 = tcount;
+       /*código a medir*/
+       t1 = tcount;
+       measured_time = t1-t0;
+   }
+}
+```
+
+- Menos Exacta: Usar librerías de tiempo. Más delay y más jitter.
+
+```c
+#include <time.h>
+
+int main(void)
+{
+   clock_t t0,t1;
+   double measured_time;
+   
+   while(1)
+   {
+       t0 = clock();
+       /*código a medir*/
+       t1 = clock();
+       measured_time = (double)t1-t0/(double)CLOCKS_PER_SEC;
+   }
+}
+```
+
+Finalmente hablaremos de como medir ciertos procesos.
+- Decisiones ```if```: Hay un jitter porque dependiendo de si va por la rama ```if``` o por ```else``` tarda un tiempo u otro. Existe el tiempo de evaluar la condición $t_{cond}$, el tiempo de saltar a entre cuerpos $t_{jump_i}$ y el tiempo del cuerpo $t_{body_i}$. El WCET se calculará $WCET = t_{cond} + max({rama}_{true}, {rama}_{false})$. El ACET se calculará $ACET = t_{cond} + P_{true}*{{rama}_{true}} + P_{false}*{{rama}_{false}}$ (siendo $P_i$ la probabilidad de ir por esa rama). Los valores de ${rama}_i$ son los valores ACET o WCET (depende de lo que queramos calcular) de cada rama.
+
+- Bucles ```for```: Hay jitter porque depende de las condiciones, de lo que tarde cada iteración, etc. En cuanto a tiempos existen el tiempo de inicializar la variable iterativa $t_{init}$, el tiempo de evaluar la condición $t_{cond}$, los tiempos de saltos $t_{jump_i}$, el tiempo del cuerpo $t_{body}$ y el tiempo de actualizar la variable iterativa $t_{iter}$. El cálculo de WCET es $WCET = t_{init} + N * (t_{cond}+t_{bucle}) + t_{cond} + t_{jump-out}$. El tiempo del bucle incluye el cuerpo más los saltos internos. El ACET es igual pero con tiempos ACET.
+
+- Llamadas a rutinas: Los tiempos de la rutina son el tiempo de prólogo $t_{prologue}$, el tiempo de preparar las variables locales $t_{locals}$, el tiempo del cuerpo $t_{body}$, el tiempo de devolver el valor $t_{retval}$, el tiempo de descartar las variables locales $t_{end-locals}$, el tiempo del epílogo $t_{epilogue}$ y el tiempo de vuelta al programa $t_{return}$. En cuanto a la llamada a la rutina también hay tiempos de preparar parámetros $t_{params}$, llamar a la rutina $t_{call}$ y obtener el resultado y borrar parámetros $t_{ret}$.
+
+## 4.3. Escribir un Código Secuencial para Tiempo Real
+Con el fin de acelerar el código existente:
+- Usa otros algoritmos para el mismo problema y compara los tiempos.
+- Intenta mirar que partes del código tardan más e intenta acelerar esas partes (por ejemplo, mejor escribir 3 veces el mismo código que meterlo en un bucle).
+- Crea tamblas (LUTs) con valores precalculados para que se utilicen y no los tengas que calcular tú.
+- Usar coma fija en vez de coma flotante.
+- Escribir parte del código en ensamblador. En c se hace de la siguiente forma.
+```c
+asm volatile
+(
+   "ldi r18, 12          ; assembly code\n\t"
+   "out 0x2e,r18         \n\t"
+);
+```
+- Usar tiempos no productivos (el programa está esperando) para realizar cálculos.
+- Cambiar el reloj de la CPU.
+- Cambia la CPU por una más rápida.
+- Hazlo con una FPGA (hazlo con electrónica).
+
+Con el fin de desacelerar partes del código (añadir delays).
+
+- Tiempos pequeños con ensamblador o lineas de c no productivas.
+```c
+asm volatile
+(
+   "nop    ; delay 1 CPU clock period \n\t"
+);
+```
+```c
+volatile unsigned p;   /*volatile es para que el compilador no optimice y borre esas lineas*/ 
+p |= 0;    /*Un método*/
+p++; p--;  /*Otro método*/
+```
+- Tiempos más grandes con bucles inútiles.
+
+## 4.4. Delays Inpredecibles en Códigos Secuenciales
+Dentro de un ordenador con sistemas operativos hay delays impredecibles. Incluso en un MCU sin S.O. también hay cosas impredecibles como:
+- CPU pipeline: Mecanismo para acelerar la ejecución. Para cada instrucción hay 5 etapas y con este método se pueden hacer el paralelo haciendo que cada instrucción tarde una etapa. Sin embargo hay instrucciones que son condicionales y no se puede empezar con la siguiente instrucción hasta que se termine. Esto implica un jitter. En el MCU [ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf), hay dos estapas de pipeline (fetch + decode y execute + update + interr).
+- Memoria Caché: Te traes una parte de la memoria RAM a la memoria de la CPU y trabajas con ello.
+- Memoria Virtual: Necesita grandes tiempos y gran jitter (debido a que tiene que encontrar hueco, darselo, escribir en el disco, etc...).
+- Interrupciones: Las interrupciones tienen un delay.
+
+<p align="center">
+   <img height="200" alt="image" src="https://github.com/user-attachments/assets/778a8e10-739d-4167-beb3-ce9710aa8d8d" />
+</p>
 
 # 5. Adquisición y Generación de Señales Eléctricas
 ## 5.1. Introcucción
