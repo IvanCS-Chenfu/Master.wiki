@@ -17,6 +17,12 @@
     - [3.3. Diseño de Bloques con Simscape Language](#33-Diseño-de-Bloques-con-Simscape-Language)
     - [3.4. Modelo Eléctrico](#34-Modelo-Eléctrico)
 
+- [4. Linealización de Sistemas](#4-Linealizaciónde-Sistemas)
+   - [4.1. Ventajas e Inconvenientes](#41-Ventajas-e-Inconvenientes)
+   - [4.2. Linealización por Series de Taylor](#42-Linealización-por-Series-de-Taylor)
+   - [4.3. Linealización por Espacio de Estados](#43-Linealización-por-Espacio-de-Estados)
+   - [4.4. Linealización con Simulink](#44-Linealización-con-Simulink)
+
 # 0. Tutoriales
 Hablaremos de cosas importantes aprendidas en el tutorial.
 
@@ -319,3 +325,185 @@ end
 - Sección _connections_: Conecta dos nodos de distintos componentes. En este ejemplo ```p``` con el nodo ```p``` del componente ```rc```, el nodo ```n``` del componente ```rc``` con el nodo ```p``` del componente ```rl``` y el nodo ```n``` del componente ```rl``` con ```n```.
 
 ## 3.4. Modelo Eléctrico
+
+
+# 4. Linealización de Sistemas
+## 4.1. Ventajas e Inconvenientes
+Todas las variables de los sistemas lineales mantienen una relación lineal entre ellas y tienen una propiedad de linealidad.
+
+<p align="center">
+   <img width="295" height="182" alt="image" src="https://github.com/user-attachments/assets/4de2bed3-c1cf-4143-b6d3-f0fac7669928" />
+   <img width="787" height="160" alt="image" src="https://github.com/user-attachments/assets/0d174902-30fe-4af1-b734-db854f41f859" />
+</p>
+
+Sin embargo, las variables de los sistemas no lineales no guardan esa relacion entre algunas de sus variables.
+
+<p align="center">
+   <img width="287" height="171" alt="image" src="https://github.com/user-attachments/assets/cc8965cc-17e2-4b5c-bff9-ee5d90192dc5" />
+</p>
+
+En Ingeniería se trabaja en torno a lo que se llama punto de operación. En el entorno de ese punto se puede aproximar de manera razonable por sistemas lineales. Alejarse de dicho punto puede hacer que no se pueda volver al punto de operación debido a la linealización (el dominio real puede tener cambios bruscos y discontinuidades mientras que el linealizado no). Lo más adecuado es linealizar el sistema lejos de cualquier discontinuidad. Lo mejor para descartar un punto es linealizar en puntos cercanos y ver si los resultados son muy diferentes, si es así el punto de operación es fuertemente no lineal o discontinuo (mejor no utilizar).
+
+- Características de la Linealización: Habrá un modelo distinto para cada puntos y cada modelo solo será válido para pequeñas variaciones alrededor del punto. Las variables quedan referidas a un sistema de ejes centrados en el punto de operación.
+
+- Ventajas: Elimina las no linealidades de las ecuaciones.
+
+- Desventajas: Hay errores de cálculo fuera del punto de operación. Hay tantas aproximaciones lineales como puntos de operación.
+
+
+## 4.2. Linealización por Series de Taylor
+En esta parte se irá comentando la teoría mientras se realiza un ejemplo.
+$$
+\Huge
+{{
+F_{em} - G = Mx^{''}
+}\tag{4.2.1}}
+$$
+
+Teoría: En el caso de un sistema estático cuyo modelo es representado por una función $F$ no lineal se aplicará el método de perturbaciones considerando cada punto $p$ como la suma del punto de operación mas una perturbación $p = p_0 + \delta p$.
+
+$$
+\Huge
+{{
+F(x,x^{''},i) = k \frac{i^2}{x^2} - Mg - Mx^{''} = 0
+}\tag{4.2.2}}
+$$
+
+Quiero linealizar sobre el punto en reposo $p_0 = (x_0, x^{''}_0, i_0)$ donde $x^{''}_0 = 0$ (ya que es un punto en reposo).
+
+$$
+\Huge
+{{
+k \frac{i^2_0}{x^2_0} - Mg - Mx^{''}_0 = 0 \rightarrow i_0 = \sqrt{{\frac{Mg}{k}}}x_0 \rightarrow p_0 = (x_0, 0, \sqrt{{\frac{Mg}{k}}}x_0)
+}\tag{4.2.3}}
+$$
+
+Teoría: Utilizamos la serie de Taylor solo con el término de la primera derivada (aproximación tangente) obteniendo $F(p) = F(p_0 + \delta p) \approx F(p_0) + F^'(p_0) \delta p$. Las variables dentro de $p$ pueden ser distintas ($x$ y $i$) e incluso derivadas de otras ($x$ y $x^{''}$).
+
+Linealizamos $F(x,x^{''},i)$ en torno a $p_0$.
+
+$$
+\Huge
+{{
+F(x,x^{''},i) - F(x_0,x^{''}_0,i_0) \approx  \delta x \frac{\partial F}{\partial x}\Big|_{p=p_0} + \delta x^{''} \frac{\partial F}{\partial x^{''}}\Big|_{p=p_0} + \delta i \frac{\partial F}{\partial i}\Big|_{p=p_0} = 0 \rightarrow -2k \frac{i^2_0}{x^3_0} \delta x - M \delta x^{''} + 2k \frac{i_0}{x^2_0} \delta i = 0
+}\tag{4.2.4}}
+$$
+
+Sabiendo que $\delta x = x - x_0$, que $\delta x^{''} = x^{''} - x^{''}_0 = x^{''}$ y que $\delta i = i - i_0$ tenemos la ecuación $F(x,x^{''},i)$ linealizada.
+
+$$
+\Huge
+{
+-2k \frac{i^2_0}{x^3_0} x + 2k \frac{i^2_0}{x^2_0} - M \delta x^{''} + 2k \frac{i_0}{x^2_0} i - 2k \frac{i_0^2}{x^2_0} = 0
+}
+$$
+
+$$
+\Huge
+{
+-2k \frac{i^2_0}{x^3_0} x - M \delta x^{''} + 2k \frac{i_0}{x^2_0} i} = 0
+}\tag{4.2.5}}
+$$
+
+## 4.3. Linealización por Espacio de Estados
+Teniendo las ecuaciones $4.2.2$ y la $4.3.1$ tenemos las variables de estados siguientes: $x_1 = x$, $x_2 = \dot{x_1}$, $x_3 = i$, $u = e$ y $y = x_1$.
+
+$$
+\Huge
+{{
+e = Ri + Li^'
+}\tag{4.3.1}}
+$$
+
+Teoría: El espacio de estados se muestra de la siguiente forma:
+
+$$
+\Huge
+{{
+f = \frac{dx}{dt} = Ax + Bu
+}\tag{4.3.2}}
+$$
+$$
+\Huge
+{{
+h = y = Cx + Du
+}\tag{4.3.3}}
+$$
+
+Las ecuaciones que tratan estas variables de estado son las siguientes:
+
+$$
+\Huge
+{
+f_1 = \dot{x_1} = x_2
+}
+$$
+$$
+\Huge
+{
+f_2 = \dot{x_2} = \frac{k}{M} \frac{x^2_3}{x^2_1}-g
+}
+$$
+$$
+\Huge
+{
+f_3 = \dot{x_3} = -\frac{k}{M} x_3 + \frac{1}{L} u 
+}
+$$
+$$
+\Huge
+{
+h = x_1
+}
+$$
+
+En los puntos de equilibrio $p_e$, todos las ecuaciones $f_i = 0$. Entonces: $x_2e = 0$, $\frac{x_3e}{x_1e} = \sqrt{\frac{Mg}{k}}$ y $u_e = R x_3e$.
+
+Teoría: Finalmente, creo las nuevas matrices del espacio de estados utilizando la linealización por Series de Taylor.
+
+$$
+\Huge
+{{
+A =
+\begin{bmatrix}
+\frac{\partial f_1}{\partial x_1} & \frac{\partial f_1}{\partial x_2} & \frac{\partial f_1}{\partial x_3} \\
+\frac{\partial f_2}{\partial x_1} & \frac{\partial f_2}{\partial x_2} & \frac{\partial f_3}{\partial x_3} \\
+\frac{\partial f_3}{\partial x_1} & \frac{\partial f_3}{\partial x_2} & \frac{\partial f_3}{\partial x_3}
+\end{bmatrix}\Big|_{p=p_e}
+}\tag{4.3.4}}
+$$
+
+$$
+\Huge
+{{
+B =
+\begin{bmatrix}
+\frac{\partial f_1}{\partial u} \\
+\frac{\partial f_2}{\partial u} \\
+\frac{\partial f_3}{\partial u}
+\end{bmatrix}\Big|_{p=p_e}
+}\tag{4.3.5}}
+$$
+
+$$
+\Huge
+{{
+C =
+\begin{bmatrix} 
+\frac{\partial h}{\partial x_1} & \frac{\partial h}{\partial x_2} & \frac{\partial h}{\partial x_3}
+\end{bmatrix}\Big|_{p=p_e}
+}\tag{4.3.6}}
+$$
+
+$$
+\Huge
+{{
+D =
+\begin{bmatrix} 
+\frac{\partial h}{\partial u}
+\end{bmatrix}\Big|_{p=p_e}
+}\tag{4.3.7}}
+$$
+
+Tras realizar la linealización mediante Series de Taylor, las variables que queden sueltas serán los valores del punto de operación $p_0$ queridos.
+## 4.4. Linealización con Simulink
