@@ -500,7 +500,49 @@ Realiza el cuerpo del bucle y suma 1 a f.
 
 
 ## 3.6. Puertos
+Hablaremos del uso de los puertos del [ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf) utilizando la librería ```#include <avr/io.h>```.
 
+<p align="center">
+   <img width="472" height="195" alt="image" src="https://github.com/user-attachments/assets/bd2a8ce4-3b9d-43eb-ae0c-06451042f4b3" />
+</p>
+
+- Usar el ADC. Para ello tenemos que poner el registro ADCSRA al valor ADEN (valor 7) según el datasheet.
+<p align="center">
+   <img width="1097" height="136" alt="image" src="https://github.com/user-attachments/assets/0a319aae-6e44-48be-9737-07d9c043ca78" />
+</p>
+
+```c
+ADCSRA |= 1 << ADEN;     /*Habilita el ADC*/
+ADCSRA &= ~(1 << ADIE);  /*No habilitar la interrupción cuando termine de convertir*/
+ADCSRA = ADCSRA & ~(1 << ADPS0 | 1 << ADPS1) | (1 << ADPS2)         /*Eleccion del preescalado (frecuencia de muestreo)*/
+```
+
+Necesitaremos usar el multiplexor para utilizar el ADC.
+<p align="center">
+   <img width="1015" height="148" alt="image" src="https://github.com/user-attachments/assets/f3330d4c-1821-42e3-9aee-120590955511" />
+</p>
+```c
+ADMUX = ADMUX | (1 << REFS0) & ~(1 << RFS1);  /*Poner el máximo voltaje del MUX a Vcc*/
+ADMUX &= ~(1 << ADLAR);      /*Para alinear a la derecha*/
+ADMUX = ADMUX | (1 << MUX3) | (1 << MUX2) | (1 << MUX1) & ~(1 << MUX0);     /*Elijo el puerto a leer*/
+```
+
+Con el fin de empezar una conversión activo el siguiente bit
+```c
+ADCSRA |= 1 << ADSC; 
+while (ADCSRA & (1 << ADSC) != 0)   /* Esperamos hasta que se vuelva 0 el bit ADSC (pooling)*/
+
+valor = ((unsigned)ADCH & 0x03) << 8 | (unsigned)ADCL;   /*El registro [ADCH ADCL] es donde se guarda el valor digital*/
+ADCSRA |= 1 << ADIF;  /*ADIF a 1 para terminar*/
+```
+
+- Escribir o Leer pines digitales (en este ejemplo los del grupo D).
+```c
+DDRD = 0xff;        /*Poner a 1 todos los bits de DDRD hace que todos los pines D sean de salida*/
+PORTD = valor >> 8; /*En este caso saco los 8 bits uno por cada puerto*/
+```
+
+Con ```I/O Port``` podemos ver los valores de los puertos (está todo guardado en las direcciones más bajas de la memoria RAM).
 
 
 # 4. Tiempo Real con Código Secuencial en CPUs
@@ -528,7 +570,7 @@ Para medir los tiempos iremos a cada una de las partes del código y calcularemo
 - Intermedia 1: Saco un 1 y un 0 por un puerto del MCU antes y despues de una instrucción respectivamente. Con un osciloscopio puedo ver el tiempo que ha tardado. La instrucción de sacar un valor por un puerto tarda un tiempo (aunque el jitter sea nulo), por lo que no es super exacto.
 
 ```c
-# include <avr/io.h>
+#include <avr/io.h>
 
 unsigned x;
 
