@@ -499,6 +499,9 @@ Realiza el cuerpo del bucle y suma 1 a f.
 - Para ver el valor de una variable en cada instante pulsa en la pestaña superior ```Window >> Debugging >> Whatches```, escribe el nombre de la variable que quieres ver y pulsa enter.
 
 
+## 3.6. Puertos
+
+
 
 # 4. Tiempo Real con Código Secuencial en CPUs
 ## 4.1. Introducción
