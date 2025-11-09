@@ -17,6 +17,14 @@
         - [4.5.3. Estática](#453-Estática)
    - [4.6. Inversa del Jacobiano](#46-Inversa-del-Jacobiano)
 
+- [5. Control Cinemático](#5-Control-Cinemático)
+   - [5.1. Funciones del Control Cinemático](#51-Funciones-del-Control-Cinemático)
+   - [5.2. Tipos de Trayectorias](#52-Tipos-de-Trayectorias)
+   - [5.3. Generación de Trayectorias Cartesianas](#53-Generación-de-Trayectorias-Cartesianas)
+   - [5.4. Selección de Puntos en Trayectorias Cartesianas](#54-Selección-de-Puntos-en-Trayectorias-Cartesianas)
+   - [5.5. Inerpolación de Trayectorias](#55-Inerpolación-de-Trayectorias)
+
+
 # 1. Pose
 
 # 2. Direct Kinematics
@@ -244,3 +252,56 @@ Tipos de Singularidades
 
 # 4.5.2. Redundancia
 # 4.5.3. Estática
+
+
+# 5. Control Cinemático
+## 5.1. Funciones del Control Cinemático
+Las trayectorias y objetivos dichos por el usuario deben ser logrados a tiempo. Las trayectorias deben elegirse acorde a las restricciones físicas del manipulador, a lo suave que lo queremos, a la precisión...
+
+- Espacio/Dominio Articular (EA): Todas las posibles posiciones de las articulaciones del robot.
+- Espacio/Dominio Operacional/Tarea (EO): La pose del efector final en coordenadas cartesianas y orientación.
+
+Para viajar entre espacios utilizamos la cinemática directa (MCD) e indirecta (MCI). Una linea o curva entre 2 puntos en un espacio no significa una linea o curva entre esos puntos en el otro espacio. Es decir, si en una linea en el EO cojo 2 puntos y estos puntos crean una curva en el EA,los puntos de la curva del EA no corresponden con puntos de la linea del EO
+
+<p align="center">
+   <img height="180" alt="image" src="https://github.com/user-attachments/assets/1b59bd0f-af05-4479-ad76-727e1adfeec2" />
+   <img height="180" alt="image" src="https://github.com/user-attachments/assets/372330e7-436f-4b79-b281-6688f0d00238" />
+   <img height="180" alt="image" src="https://github.com/user-attachments/assets/7ab2c437-6c21-49e4-97cc-a230a75e1c62" />
+</p>
+
+Cuantos más puntos cojamos en la linea del EO (y del EA al usar MCI), menor será el error sobre la linea.
+
+<p align="center">
+   <img height="150" alt="image" src="https://github.com/user-attachments/assets/f6180404-af18-4490-adae-fed37c190f15" />
+</p>
+
+## 5.2. Tipos de Trayectorias
+Hay varias formas de generar trayectorias.
+- Movimiento Eje a Eje: Primero muevo una articulación y cuando termino muevo la siguiente.
+
+<p align="center">
+   <img height="180" alt="image" src="https://github.com/user-attachments/assets/4336794f-e99a-45d7-b57a-ba257985b6d5" />
+</p>
+
+- Movimiento simultáneo de los ejes: Todas las articulaciones empiezan el movimiento al mismo tiempo pero no terminan en el mismo momento.
+
+<p align="center">
+   <img height="180" alt="image" src="https://github.com/user-attachments/assets/7c0ec10e-fb65-4568-ac71-939fd20c29cf" />
+</p>
+
+- Movimiento Simultáneo Temporal: Todas las articulaciones empiezan y terminan a la vez.
+
+<p align="center">
+   <img height="180" alt="image" src="https://github.com/user-attachments/assets/94a9099c-cf52-4be3-a866-bf7550e12d0d" />
+</p>
+
+- Movimiento Rectilineo: Un movimiento rectilíneo en el EO puede implicar grandes aceleraciones y velocidades en el EA.
+
+<p align="center">
+   <img height="180" alt="image" src="https://github.com/user-attachments/assets/79e9daa5-8040-48c9-9c58-e29cf2535f08" />
+</p>
+
+## 5.3. Interpolación de Puntos
+Con el fin de obtener más puntos entre 2 puntos
+
+## 5.5. Inerpolación de Trayectorias
