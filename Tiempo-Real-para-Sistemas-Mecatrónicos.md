@@ -308,7 +308,7 @@ Uso del puntero:
 ## 3.1. Introducción
 - Crear un Proyecto: ```file >> New Project... >> Microchip Embedded >> Application Project(s) >> Next```. 
 
-Después de ello elegiremos el dispositivo [ATmega329P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf) de la familia ```8-bit AVR MCUs (...)```. En cuanto al campo ```tool``` usaremos ```Simulator```.
+Después de ello elegiremos el dispositivo [ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf) de la familia ```8-bit AVR MCUs (...)```. En cuanto al campo ```tool``` usaremos ```Simulator```.
 
 <p align="center">
    <img height="70" alt="image" src="https://github.com/user-attachments/assets/fa8de72c-d0f9-480f-b167-67db816bf2db" />
