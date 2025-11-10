@@ -217,6 +217,12 @@ Derecho de Autor: Nacen con la creación de la obra, no es necesario su registro
 - Para registrarlo: Inscripción en el Registro de Propiedad Intelectual, Depósito Notarial y no hay que hacerlo en todos los países (es solo una prueba).
 - Hacerse valer: Utilizn el símbolo de copyright © (aunque su ausencia no garantiza la no existencia de derechos de autor).
 
-Patentes: 
+Patentes: Aunque la directiva europea 11979/1/04 del 7 de marzo de 2005 diga: "no es patentable las invenciones que usan programas informáticos que no producen efectos técnicos, aparte de la normal interacción física entre un programa y el ordenador, red o aparato programable", se pueden patentar softwares:
+- Si la materia que se quiere proteger tiene un efecto técnico (carácter técnico). En ese caso no se considera un programa de ordenador, sino una parte de una invención.
+- Se considera que un programa tiene un efecto técnico si afecta al funcionamiento físico o técnico de un dispositivo o procesa datos que son parámetros operativos del dispositivo (y que cuyo resultado depende el funcionamiento técnico del dispositivo).
+- Los problemas técnicos son cosiderados por ejemplo: Ahorrar recursos (ancho de banda,, energía...), aumentar/disminuir la velocidad/precisión...
+- No son considerados problemas técnicos por ejemplo: La apariencia estética/visual, las preferencias personales...
+
+
 # 3. Búsqueda de Patentes
 ## 3.1. Búsqueda de Patentes
