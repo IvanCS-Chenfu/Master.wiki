@@ -27,6 +27,8 @@
 
 # 1. Pose
 
+Todo está explicado [aquí](https://github.com/IvanCS-Chenfu/Manipulator-Robot/wiki/Transformaciones)
+
 # 2. Direct Kinematics
 
 # 3. Inverse Kinematics
