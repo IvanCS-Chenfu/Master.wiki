@@ -31,6 +31,8 @@ Todo está explicado [aquí](https://github.com/IvanCS-Chenfu/Manipulator-Robot/
 
 # 2. Direct Kinematics
 
+Todo está explicado [aquí](https://github.com/IvanCS-Chenfu/Manipulator-Robot/wiki/Modelo-Cinem%C3%A1tico-Directo)
+
 # 3. Inverse Kinematics
 
 # 4. Differential Kinematics
