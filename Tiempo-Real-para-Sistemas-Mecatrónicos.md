@@ -544,7 +544,45 @@ PORTD = valor >> 8; /*En este caso saco los 8 bits uno por cada puerto*/
 
 Con ```I/O Port``` podemos ver los valores de los puertos (está todo guardado en las direcciones más bajas de la memoria RAM).
 
-## 3.7. Timers
+## 3.7. Interrupciones
+
+```c
+#include <avr/io.h>
+#include <avr/interrupt.h>
+
+ISR(TIMER0_COMPA_vect)
+{
+   ADCSRA |= 1 << ADSC; 
+}
+
+ISR(ADC_vect)
+{
+   unsigned v;
+   v = (unsigned)ADCL | (((unsigned)ADCH & 0x03) << 8);
+}
+
+int main(void)
+{
+   cli();
+
+   /*14.9 del datasheet*/
+   TCCR0B &= ~(7<< CS00);   /*Preescalado a 0 para parar el Timer*/
+   TIMSK0 = 2;              /*Interrupción cuando Match con A*/
+   TCNT0 = 0;               /*Contador a 0*/
+   OCR0A = 10;
+   TCCR0A = (1 << COM0A0) | (2 << WGM00);     /*Hacer toggle cuando haya un match y modo CTC (los del centro hacen algo pero los quiero a 0)*/
+   TCCR0B &= 0x07;          /*Termino CTC (los primeros me la pelan) dejando el preescalado*/
+  
+   /*23.9 del datasheet*/
+   ADCSRA |= (1 << ADEN) | (1 << ADIE) | (3 << ADPS0);  /*Es mejor no activar ADIE ahora por el tema de que la primera interrupción duraba más*/
+   ADMUX = (1 << REFS0) | (4 << MUX0)
+
+   sei();
+   TCCR0B &= ~(3<< CS00);   /*Preescalado para iniciar el timer*/
+
+   while(1)
+}
+```
 
 # 4. Tiempo Real con Código Secuencial en CPUs
 ## 4.1. Introducción
