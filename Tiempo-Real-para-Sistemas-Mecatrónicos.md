@@ -802,7 +802,33 @@ Para la generación de señales PWMs utilizar el módo PWM Phase Correct Mode de
    <img width="855" height="336" alt="image" src="https://github.com/user-attachments/assets/2aab9937-319d-4910-b08c-8a09aa9e626e" />
 </p>
 
+Procedimiento:
+- Incluir ```#include <avr/io.h>```
+- Parar el timer (se hace poniendo el preescalado a 0)
+- Decir qué interrupciones queremos que nos avise con ```TIMSK#```
+- Resetear ```TCNT#```
+- Escribir el ```OCR#@```
+- Sacar por pines las señales
+- Configurar ```TCCR#*```
+- Cambiar el preescalado a un valor querido (en el momento que se haga, se empieza a contar).
+
 ## 5.4. Interfaces Analógicas
+Los voltajes que manejan los MCUs son de pequeña magnitud (máximo 5V o 3.3V). Normalmente el rango de [0V - 5V] suele dar valores discretos de [0 - 1023]. Se generan estas señales utilizando DACs. Se leen estas señales utilizando ADCs (este proceso requiere varios pasos por lo que es más lento). El [ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf) no tiene DACs pero si un ADC que se comparte en cada canal de entrada y tarda 25 ciclos de reloj en realizar la primera conversión y 13 en las demás.
 
+Los registros a utilizar son: ```ADCSRA``` (para configuración), el ```ADMUX``` (multiplexador que elige el canal) y el ```ADCH/L``` (dos registros que dan el valor leido).
 
+<p align="center">
+   <img width="1020" height="133" alt="image" src="https://github.com/user-attachments/assets/f51fa090-7759-44b3-9b3e-6ec6a8a6c4bf" />
+   <img width="1018" height="102" alt="image" src="https://github.com/user-attachments/assets/dd2a7da6-941c-46f6-96ee-f1d61072fd70" />
+</p>
+
+Procedimiento 
+- Incluir ```#include <avr/io.h>```
+- Encender el ADC poniendo el bit ```ADEN``` del ```ADCSRA``` a 1.
+- Configurar el resto: Interrupciones (```ADIE```), usar reloj preescalado (```ADPS```)...
+- Configurar el multiplexor: Rango en voltaje (```REFS```), donde poner los 10 bits (```ADLAR```), elegir el canal (```MUX```).
+- Empezar la conversión con ```ADSC```.
+- Cuando termine la conversión, ```ADIF``` se vuelve 1.
+- Leer ```ADCL``` (priemero) y ```ADCH``` (segundo).
+- Si se hace pooling, poner a 1 el ```ADIF``` para borrarlo.
 # 6. Gestión de Interrupciones
