@@ -500,7 +500,7 @@ Realiza el cuerpo del bucle y suma 1 a f.
 
 
 ## 3.6. Puertos
-Hablaremos del uso de los puertos del [ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf) utilizando la librería ```#include <avr/io.h>```.
+Hablaremos del uso de los puertos del [ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf) utilizando la librería ```#include <avr/io.h>```. En el datasheet utilizar el apartado 23.9.
 
 <p align="center">
    <img width="472" height="195" alt="image" src="https://github.com/user-attachments/assets/bd2a8ce4-3b9d-43eb-ae0c-06451042f4b3" />
@@ -536,7 +536,7 @@ valor = ((unsigned)ADCH & 0x03) << 8 | (unsigned)ADCL;   /*El registro [ADCH ADC
 ADCSRA |= 1 << ADIF;  /*ADIF a 1 para terminar*/
 ```
 
-- Escribir o Leer pines digitales (en este ejemplo los del grupo D).
+- Escribir o Leer pines digitales (en este ejemplo los del grupo D). Ir al apartado 13.4. del datasheet.
 ```c
 DDRD = 0xff;        /*Poner a 1 todos los bits de DDRD hace que todos los pines D sean de salida*/
 PORTD = valor >> 8; /*En este caso saco los 8 bits uno por cada puerto*/
@@ -544,6 +544,7 @@ PORTD = valor >> 8; /*En este caso saco los 8 bits uno por cada puerto*/
 
 Con ```I/O Port``` podemos ver los valores de los puertos (está todo guardado en las direcciones más bajas de la memoria RAM).
 
+## 3.7. Timers
 
 # 4. Tiempo Real con Código Secuencial en CPUs
 ## 4.1. Introducción
@@ -831,4 +832,67 @@ Procedimiento
 - Cuando termine la conversión, ```ADIF``` se vuelve 1.
 - Leer ```ADCL``` (priemero) y ```ADCH``` (segundo).
 - Si se hace pooling, poner a 1 el ```ADIF``` para borrarlo.
+
 # 6. Gestión de Interrupciones
+## 6.1. Conceptos Básicos
+Interrupción: Señal eléctrica que produce una pausa del programa principal. Tiene jitter (debido a que se tiene que terminar la instrucción anterior) aunque este es mínimo, y tiene un prólogo y un epílogo que aumentan la latencia. Es una rutina que es llamada de forma asíncrona sin parámetros de entrada ni de retorno (por eso son necesarias las variables globales).
+
+<p align="center">
+   <img width="886" height="429" alt="image" src="https://github.com/user-attachments/assets/a1fd12f1-ff63-4be3-b840-4b7d431c4630" />
+</p>
+
+Existe una tabla de interrupciones las cuales tienen prioridad unas sobre las otras, es decir, tanto si se llaman varias a la vez como si una de ellas se ejecuta y durante su ejecución se llama otra, se realizará la que mayor prioridad tenga. Esta tabla está compuesta por:
+- Las direcciones de cada ISR.
+- Instrucciones máquinas que salten a la ISR.
+- Datos procesables para obtener la dirección a la que saltar.
+
+Los vectores de interrupción son los índices de la tabla.
+
+La máscara global de interrupciones (i-bit) es un bit que se guarda en el registro de estados que indica si la CPU puede servir o no interrupciones. Las máscaras individuales de interrupciones son iguales que las globales pero para cada interrupción (activar o desactivar una u otra interrupción).
+
+La flag de interrupción individual pendiente es un bit que se activa cuando una interrupción es llamada y se borra por la CPU cuando se termina. Se pueden leer con un pooling y que no sean atendidas pero que sean borradas por el usuario escribiendo un 1.
+
+La prioridad de las interrupciones es:
+- Intrínseca (hardware): cuando la CPU se encuentra con varias peticiones de interrupción a la vez.
+- Extrínseca (prioridades anidadas): se produce una interrupción cuando se está ejecutando una ISR. El usuario puede cambiar la prioridad. Normalmente al entrar en una ISR se desactiva el i-bit y no puede entrar otra, sin embargo, si queremos se puede dar estas prioridades y que se haga una pausa en una para entrar en otra con mayor prioridad.
+
+## 6.2. Secuencia Generar del Servicio de Interrupciones
+
+Debido a que una interrupción se ejecuta al terminar la última instrucción, hay un jitter. Una vez terminada la instrucción, si hay alguna interrupción pendiente (y el i-bit está habilitado) se elige la que tenga una prioridad intrínseca más alta (de las que tengan su máscara individual habilitada).
+
+Una vez elegida la interrupción a realizar se guarda la dirección de retorno en la pila de la memoria RAM, se guardan los registros de estados en la CPU, se desactiva el i-bit, miro la tabla de interrupciones para obtener la dirección de la ISR y salto a la ISR. Todo lo anterior al salto no puede durar más de 4 ciclos en el caso del ATmega328P. El salto tarda 3 ciclos en el caso del ATmega328P.
+
+Finalmente se retorna con la instrucción máquina ```RETI``` o ```IRET```, esta acción reinicia las flags de estado de la CPU y el i-bit, borra la flag de interrupción indiividual y se salta a la dirección de retorno que se encontraba en la pila. Esta instrucción tarda 4 ciclos de reloj.
+
+## 6.3. Interrucpiones Anidadas
+Cuando se está realizando una ISR y llega otra interrupción (prioridades extrinsecas), esto se realiza en el código por el usuario. Dentro del cuerpo de la ISR se debe leer y guardar en variables locales el estado de la máscara individual. Se habilitan las máscaras de las interrupciones a las que queremos darle mayor prioridad. Se habilita el i-bit. Se ejecuta la ISR. Se deshabilita el i-bit. Restauramos las máscaras individuales como estaban antes. Se retorna la ISR.
+
+## 6.4. Aspectos de la Implementación
+Compilación paramétrica (```ISR(<NOMBRE_INTERRUPCION>)```)
+
+En el uso de variables globales junto a ISR es comun utilizar ```volatile``` ya que si no el código del main se podrá optimizar y borrar ciertas partes del código al creer que son inútiles.
+
+El uso de variables atómicas es útil en cuanto a las interrupciones. Por ejemplo, si se trata una variable de 16 bits, se tratan primero 8 bits y luego otros 8 bits. Entre ambos tratos se puede llamar a una ISR que cambie dicha variable y estropee el segundo tratamiento.
+Si utilizamos variables atómicas, es decir, de menos de un bus (un byte en ATmega328P) esto no ocurre. Una variable atómica significa que es su uso va a ser correcto lo uses como lo uses.
+
+Con el fin de calcular el WCET/ACET de una ISR es muy parecido a una rutina. La latencia $t_{lat}$ (tiempo desde que ocurre la interrupción hasta que se llama a la ISR), el prólogo $t_{pro}$ (se puede no introducir si la ISR es naked, pero esto puede dejar la CPU en un estado incorrecto), el cuerpo $t_{body}$, el epílogo $t_{epi}$ (es 0 si es naked) y el retorno $t_{ret}$.
+
+Como las ISRs son un poco impredecibles, no deberían tener mucho código.
+
+En el ATmega328P las direcciones de las ISRs están al principio de la memoria de programa.
+
+## 6.5. Interrupciones en el ATmega328P
+
+Es necesaria la librería ````#include avr/interrupt.h```. Está todo en el apartado 12 del datasheet.
+
+<p align="center">
+   <img width="668" height="581" alt="image" src="https://github.com/user-attachments/assets/1b006fdc-23c9-4960-971d-de0bb6aaa0e5" />
+</p>
+
+Tiene más prioridad cuanto menor es la diercción de programa. Para escribir la ISR se pone el nombre puesto en "Source", quitando los espacios y añadiendo ```_vect```.
+
+En cuanto a la configuración, las máscaras individuales se encuentran en los bits ```EIMSK``` (interrupción externa), ```TIMSK*``` (Timer *) y ```ADCSRA``` (ADC)
+Las flags de interrupciones pendientes están en ```EIFR```, ```TIFT*``` y ```ADCSRA```.
+Si queremos elegir si la interrupción es por nivel o por flanco ```EICRA```.
+
+Utilizando ```cli()``` y ```sei()``` habilitan y deshabilitan el i-bit.
