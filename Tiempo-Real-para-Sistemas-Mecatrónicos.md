@@ -28,7 +28,7 @@
    - [4.1. Introducción](#41-Introducción)
    - [4.2. Medidas de Tiempo en Programas Secuenciales](#42-Medidas-de-Tiempo-en-Programas-Secuenciales)
    - [4.3. Escribir un Código Secuencial para Tiempo Real](#43-Escribir-un-Código-Secuencial-para-Tiempo-Real)
-   - [4.4. Delays Inpredecibles en Códigos Secuenciales](#44-Delays-Inpredecibles-en-Códigos-Secuenciales)
+   - [4.4. Delays Impredecibles en Códigos Secuenciales](#44-Delays-Impredecibles-en-Códigos-Secuenciales)
 
 - [5. Adquisición y Generación de Señales Eléctricas](#5-Adquisición-y-Generación-de-Señales-Eléctricas)
    - [5.1. Introcucción](#51-Introcucción)
@@ -713,7 +713,7 @@ p++; p--;  /*Otro método*/
 ```
 - Tiempos más grandes con bucles inútiles.
 
-## 4.4. Delays Inpredecibles en Códigos Secuenciales
+## 4.4. Delays Impredecibles en Códigos Secuenciales
 Dentro de un ordenador con sistemas operativos hay delays impredecibles. Incluso en un MCU sin S.O. también hay cosas impredecibles como:
 - CPU pipeline: Mecanismo para acelerar la ejecución. Para cada instrucción hay 5 etapas y con este método se pueden hacer el paralelo haciendo que cada instrucción tarde una etapa. Sin embargo hay instrucciones que son condicionales y no se puede empezar con la siguiente instrucción hasta que se termine. Esto implica un jitter. En el MCU [ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf), hay dos estapas de pipeline (fetch + decode y execute + update + interr).
 
