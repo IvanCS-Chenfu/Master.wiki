@@ -1,5 +1,5 @@
 - [Master](https://github.com/IvanCS-Chenfu/Master/wiki)
      - [Diseño de Sistemas Mecatrónicos](https://github.com/IvanCS-Chenfu/Master/wiki/Dise%C3%B1o-de-Sistemas-Mecatr%C3%B3nicos)
      - [Iniciación a la Transferencia de Conocimiento](https://github.com/IvanCS-Chenfu/Master/wiki/Iniciaci%C3%B3n-a-la-Transferencia-de-Conocimiento)
-     - [A](https://github.com/IvanCS-Chenfu/Master/wiki/Modelado-y-Control-de-Sistemas-Mecatr%C3%B3nicos-y-Robots)
+     - [Modelado y Control de Sistemas Mecatrónicos y Robots](https://github.com/IvanCS-Chenfu/Master/wiki/Modelado-y-Control-de-Sistemas-Mecatr%C3%B3nicos-y-Robots)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
