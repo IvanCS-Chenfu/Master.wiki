@@ -1,4 +1,4 @@
 - [Master](https://github.com/IvanCS-Chenfu/Master/wiki)
-     - [Piero](https://github.com/Escuela-de-Ingenierias-Industriales/Seguimiento_Individual-IvanCS-Chenfu/tree/master)
+     - [Diseño de Sistemas Mecatrónicos](https://github.com/Escuela-de-Ingenierias-Industriales/Seguimiento_Individual-IvanCS-Chenfu/tree/master)
      - [TFG](https://github.com/IvanCS-Chenfu/TFG/wiki)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
