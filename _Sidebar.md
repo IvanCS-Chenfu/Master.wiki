@@ -1,4 +1,4 @@
 - [Master](https://github.com/IvanCS-Chenfu/Master/wiki)
      - [Diseño de Sistemas Mecatrónicos](https://github.com/IvanCS-Chenfu/Master/wiki/Dise%C3%B1o-de-Sistemas-Mecatr%C3%B3nicos)
-     - [TFG](https://github.com/IvanCS-Chenfu/TFG/wiki)
+     - [TFG](https://github.com/IvanCS-Chenfu/Master/wiki/Iniciaci%C3%B3n-a-la-Transferencia-de-Conocimiento)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
