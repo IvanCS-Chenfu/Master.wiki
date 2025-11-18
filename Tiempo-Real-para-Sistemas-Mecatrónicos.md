@@ -929,7 +929,7 @@ En el ATmega328P las direcciones de las ISRs están al principio de la memoria d
 
 ## 6.5. Interrupciones en el ATmega328P
 
-Es necesaria la librería ````#include avr/interrupt.h```. Está todo en el apartado 12 del datasheet.
+Es necesaria la librería ```#include avr/interrupt.h```. Está todo en el apartado 12 del datasheet.
 
 <p align="center">
    <img width="668" height="581" alt="image" src="https://github.com/user-attachments/assets/1b006fdc-23c9-4960-971d-de0bb6aaa0e5" />
