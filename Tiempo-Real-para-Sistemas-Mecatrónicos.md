@@ -135,7 +135,7 @@ Declaración de Constantes: ```const <TIPO_DATO> <NOMBRE_CONSTANTE> = <VALOR_CON
 
 ## 2.5. Tipos de Datos Compuestos
 
-- ```<TIPO_DATO> <NOMBRE_VARIABLE_ARRAY> [<TAMAÑO_1>][<TAMAÑO_2>]...;```: Crea una tabla (matriz) de tamaño " $$TAMAÑO_1 \times TAMAÑO_2 * ...$$ " en la que todos sus elementos son de tipo ```<TIPO_DATO>```. En memoria se almacenan sin huecos, todos los elementos seguidos. Los arrays de tipo ```char``` meten siempre al final un elemento con valor ```0```.
+- ```<TIPO_DATO> <NOMBRE_VARIABLE_ARRAY> [<TAMAÑO_1>][<TAMAÑO_2>]...;```: Crea una tabla (matriz) de tamaño " $$TAMAÑO_1 \times TAMAÑO_2 \times ...$$ " en la que todos sus elementos son de tipo ```<TIPO_DATO>```. En memoria se almacenan sin huecos, todos los elementos seguidos. Los arrays de tipo ```char``` meten siempre al final un elemento con valor ```0```.
 
 - Los structs almacenan varios tipos de datos. En memoria se almacenan pero no de forma contigüa. Se almacenan en orden pero pueden existir saltos.
 ```c
@@ -672,7 +672,7 @@ int main(void)
 ```
 
 Finalmente hablaremos de como medir ciertos procesos.
-- Decisiones ```if```: Hay un jitter porque dependiendo de si va por la rama ```if``` o por ```else``` tarda un tiempo u otro. Existe el tiempo de evaluar la condición $t_{cond}$, el tiempo de saltar a entre cuerpos $t_{jump_i}$ y el tiempo del cuerpo $t_{body_i}$. El WCET se calculará $WCET = t_{cond} + max({rama}_{true}, {rama}_{false})$. El ACET se calculará $ACET = t_{cond} + P_{true}*{{rama}_{true}} + P_{false}*{{rama}_{false}}$ (siendo $P_i$ la probabilidad de ir por esa rama). Los valores de ${rama}_i$ son los valores ACET o WCET (depende de lo que queramos calcular) de cada rama.
+- Decisiones ```if```: Hay un jitter porque dependiendo de si va por la rama ```if``` o por ```else``` tarda un tiempo u otro. Existe el tiempo de evaluar la condición $t_{cond}$, el tiempo de saltar a entre cuerpos $t_{jump_i}$ y el tiempo del cuerpo $t_{body_i}$. El WCET se calculará $WCET = t_{cond} + max(rama_{true}, rama_{false})$. El ACET se calculará $ACET = t_{cond} + P_{true}*rama_{true} + P_{false}*rama_{false}$ (siendo $P_i$ la probabilidad de ir por esa rama). Los valores de ${rama}_i$ son los valores ACET o WCET (depende de lo que queramos calcular) de cada rama.
 
 - Bucles ```for```: Hay jitter porque depende de las condiciones, de lo que tarde cada iteración, etc. En cuanto a tiempos existen el tiempo de inicializar la variable iterativa $t_{init}$, el tiempo de evaluar la condición $t_{cond}$, los tiempos de saltos $t_{jump_i}$, el tiempo del cuerpo $t_{body}$ y el tiempo de actualizar la variable iterativa $t_{iter}$. El cálculo de WCET es $WCET = t_{init} + N * (t_{cond}+t_{bucle}) + t_{cond} + t_{jump-out}$. El tiempo del bucle incluye el cuerpo más los saltos internos. El ACET es igual pero con tiempos ACET.
 
@@ -716,13 +716,16 @@ p++; p--;  /*Otro método*/
 ## 4.4. Delays Inpredecibles en Códigos Secuenciales
 Dentro de un ordenador con sistemas operativos hay delays impredecibles. Incluso en un MCU sin S.O. también hay cosas impredecibles como:
 - CPU pipeline: Mecanismo para acelerar la ejecución. Para cada instrucción hay 5 etapas y con este método se pueden hacer el paralelo haciendo que cada instrucción tarde una etapa. Sin embargo hay instrucciones que son condicionales y no se puede empezar con la siguiente instrucción hasta que se termine. Esto implica un jitter. En el MCU [ATmega328P](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7810-Automotive-Microcontrollers-ATmega328P_Datasheet.pdf), hay dos estapas de pipeline (fetch + decode y execute + update + interr).
-- Memoria Caché: Te traes una parte de la memoria RAM a la memoria de la CPU y trabajas con ello.
-- Memoria Virtual: Necesita grandes tiempos y gran jitter (debido a que tiene que encontrar hueco, darselo, escribir en el disco, etc...).
-- Interrupciones: Las interrupciones tienen un delay.
 
 <p align="center">
    <img height="200" alt="image" src="https://github.com/user-attachments/assets/778a8e10-739d-4167-beb3-ce9710aa8d8d" />
 </p>
+
+- Memoria Caché: Te traes una parte de la memoria RAM a la memoria de la CPU y trabajas con ello.
+- Memoria Virtual: Necesita grandes tiempos y gran jitter (debido a que tiene que encontrar hueco, darselo, escribir en el disco, etc...).
+- Interrupciones: Las interrupciones tienen un delay.
+
+
 
 # 5. Adquisición y Generación de Señales Eléctricas
 ## 5.1. Introcucción
