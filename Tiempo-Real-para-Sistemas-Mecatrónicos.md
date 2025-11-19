@@ -373,11 +373,27 @@ Uso del puntero:
 <p align="center">
    <img width="756" height="99" alt="image" src="https://github.com/user-attachments/assets/fc609009-7c00-4408-87bb-6b2c896341b0" />
 </p>
+   - ```REFS1:REFS0```: Eligen el voltaje de referencia del ADC (desde 0V hasta Vref).
+   - ```ADLAR```: Elige si los 10 bits dados por el ADC se escriben a la izquierda o a la derecha de los 2 registros ```ADCL``` y ```ADCH```.
+   - ```MUX3:MUX0```: Eligen el puerto del cual se va a leer la señal analógica.
 
 - ```ADCSRA```
 <p align="center">
    <img width="833" height="96" alt="image" src="https://github.com/user-attachments/assets/bcf86a22-2ae6-4146-ae6d-0102116f7fe8" />
 </p>
+   - ```ADEN```: Habilita el ADC.
+   - ```ADSC```: Inicia una conversión.
+   - ```ADATE```: Si en el ```ADCSRB``` ponemos algún ```ADTS```, este bit se tendrá que pone a 1 para que la conversión se inicie cuando ocurra un el evento dado por ```ADTS```.
+   - ```ADIF```: Se pone a 1 cuando termina una conversión. Se limpia escribiendo un 1 o al entrar en la ISR del ADC.
+   - ```ADIE```: Activa las Interrupciones del ADC.
+   - ```ADPS2:ADPS0```: Elije el preescalado del ADC (frecuencia de muestreo).
+
+- ```ADCSRB```
+<p align="center">
+   <img width="847" height="95" alt="image" src="https://github.com/user-attachments/assets/b9657044-c57a-4137-a4e2-d8c503d89903" />
+</p>
+   - ```ACME```: ni idea
+   - ```ADTS2:ADTS0```: Elige cuando quieres que se inicie una conversión del ADC.
 # 3. MPLAB
 ## 3.1. Introducción
 - Crear un Proyecto: ```file >> New Project... >> Microchip Embedded >> Application Project(s) >> Next```. 
