@@ -312,7 +312,8 @@ Uso del puntero:
 ## 2.12. Registros Datasheet ATmega328P
 
 ### 2.12.1. Timers
-- ```TCCR0A``` es igual a ```TCCR1A``` y a ```TCCR2A```
+- ```TCCR0A``` es igual a ```TCCR1A``` y a ```TCCR2A```.
+
 <p align="center">
    <img width="833" height="102" alt="image" src="https://github.com/user-attachments/assets/f6df0fac-23da-4b64-9755-fc76d5cd7431" />
 </p>
@@ -322,30 +323,36 @@ Uso del puntero:
     - ```COM0B1:COM0B0```: Acciones al realizar cuando el contador llega a ```OCR0B```. Depende del modeo (CTC o PWM).
 
 - ```TCCR0B``` es igual a ```TCCR2B``` (```TCCR1B``` y ```TCCR1C``` son diferentes pero las diferencias no se tocan).
+
 <p align="center">
    <img width="837" height="99" alt="image" src="https://github.com/user-attachments/assets/587c6986-dfa9-47bc-ac40-930065103bad" />
 </p>
-   - ```WGM02```: Es el bit que faltaba antes para poner el modo CTC o en PWM.
-   - ````FOC0A:FOC0B```: No se tocan
-   - ```CS2:CS0```: Cambian el preescalado.
+
+    - ```WGM02```: Es el bit que faltaba antes para poner el modo CTC o en PWM.
+    - ```FOC0A:FOC0B```: No se tocan
+    - ```CS2:CS0```: Cambian el preescalado.
 
 - Los valores del timer se ven en un byte llamado ```TCNT0``` o ```TCNT2``` (```TCNT1H``` y ```TCNT1L``` para el timer 1) y el contador se compara con los bytes ```OCR0A``` o ```OCR2A``` (```OCR1AH``` y ```OCR1AL``` para el timer 1) o los registros ```B```.
 
-- ```TIMSK0``` es igual al ```TIMSK2``` que son diferentes a  ```TIMSK1``` (tiene el bit ```ICIE1``` que no sé lo que hace)
+- ```TIMSK0``` es igual al ```TIMSK2``` que son diferentes a  ```TIMSK1``` (tiene el bit ```ICIE1``` que no sé lo que hace).
+
 <p align="center">
    <img width="838" height="107" alt="image" src="https://github.com/user-attachments/assets/108548ba-4e35-4005-9d62-536dd2e3f3f8" />
 </p>
-   - ```OCIE0B```: Si está a ```1``` salta una interrupción cuando el timer llega a ```OCR0B```.
-   - ```OCIE0A```: Si está a ```1``` salta una interrupción cuando el timer llega a ```OCR0A```.
-   - ```TOIE0```: Si está a ```1``` salta una interrupción cuando el timer llega al final.
 
-- ```TIFR0``` es igual al ```TIFR2``` que son diferentes a  ```TIFR1``` (tiene el bit ```ICF1``` que no sé lo que hace)
+    - ```OCIE0B```: Si está a ```1``` salta una interrupción cuando el timer llega a ```OCR0B```.
+    - ```OCIE0A```: Si está a ```1``` salta una interrupción cuando el timer llega a ```OCR0A```.
+    - ```TOIE0```: Si está a ```1``` salta una interrupción cuando el timer llega al final.
+
+- ```TIFR0``` es igual al ```TIFR2``` que son diferentes a  ```TIFR1``` (tiene el bit ```ICF1``` que no sé lo que hace).
+
 <p align="center">
    <img width="825" height="96" alt="image" src="https://github.com/user-attachments/assets/327e6454-304a-4a69-b004-d7e7fcbca062" />
 </p>
-   - ```OCIF0B```: Se ponen a 1 cuando ocurre la interrupción de ```OCIE0B```. Se borra solo al terminar la interrupción o cuando el usuario le escribe un ```1```.
-   - ```OCIF0A```: Se ponen a 1 cuando ocurre la interrupción de ```OCIE0A```. Se borra solo al terminar la interrupción o cuando el usuario le escribe un ```1```.
-   - ```TOV0```: Se ponen a 1 cuando ocurre la interrupción de ```TOIE0```. Se borra solo al terminar la interrupción o cuando el usuario le escribe un ```1```.
+
+    - ```OCIF0B```: Se ponen a 1 cuando ocurre la interrupción de ```OCIE0B```. Se borra solo al terminar la interrupción o cuando el usuario le escribe un ```1```.
+    - ```OCIF0A```: Se ponen a 1 cuando ocurre la interrupción de ```OCIE0A```. Se borra solo al terminar la interrupción o cuando el usuario le escribe un ```1```.
+    - ```TOV0```: Se ponen a 1 cuando ocurre la interrupción de ```TOIE0```. Se borra solo al terminar la interrupción o cuando el usuario le escribe un ```1```.
 
 ### 2.12.2. I/O Ports
 - ```DDRB``` es igual a ````DDRC``` y a ````DDRD```.
