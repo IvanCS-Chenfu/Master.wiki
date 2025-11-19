@@ -16,6 +16,7 @@
    - [2.9. Rutinas](#29-Rutinas)
    - [2.10. Modularidad/Organización del Programa](#210-Modularidad/Organización-del-Programa)
    - [2.11. Punteros](#211-Punteros)
+   - [2.12. Registros Datasheet ATmega328P](#212-Registros-Datasheet-ATmega328P)
 
 - [3. MPLAB](#3-MPLAB)
    - [3.1. Introducción](#31-Introducción)
