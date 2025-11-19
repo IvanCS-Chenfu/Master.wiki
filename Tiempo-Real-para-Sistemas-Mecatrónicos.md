@@ -355,7 +355,7 @@ Uso del puntero:
     - ```TOV0```: Se ponen a 1 cuando ocurre la interrupción de ```TOIE0```. Se borra solo al terminar la interrupción o cuando el usuario le escribe un ```1```.
 
 ### 2.12.2. I/O Ports
-- ```DDRB``` es igual a ````DDRC``` y a ````DDRD```.
+- ```DDRB``` es igual a ```DDRC``` y a ```DDRD```.
 
 <p align="center">
    <img width="827" height="95" alt="image" src="https://github.com/user-attachments/assets/c479b5e2-207c-48b1-9b0b-cf5bd3c8140c" />
@@ -364,7 +364,7 @@ Uso del puntero:
     - Valor ```1```: Puerto de salida.
     - Valor ```0```: Puerto de entrada.
 
-- ```PORTB``` es igual a ```PORTC``` y a ````PORTD```.
+- ```PORTB``` es igual a ```PORTC``` y a ```PORTD```.
 
 <p align="center">
    <img width="832" height="100" alt="image" src="https://github.com/user-attachments/assets/0b32717c-2bc0-4bd0-b26e-7a676a6dc04d" />
@@ -373,7 +373,7 @@ Uso del puntero:
     - Si es puerto de salida: escribir un ```0``` da 0V y escribir un ```1``` da 5V.
     - Si es puerto de entrada: escribir un ```0``` desactiva el pull-up y escribir un ```1``` activa el pull-up.
 
-- ````PINB``` es igual a ```PINC``` y a ````PIND```.
+- ```PINB``` es igual a ```PINC``` y a ```PIND```.
 
 <p align="center">
    <img width="817" height="103" alt="image" src="https://github.com/user-attachments/assets/21fe97c3-9a20-45ff-98d0-b43434e49a57" />
