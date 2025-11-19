@@ -308,7 +308,76 @@ Uso del puntero:
 - ```<NOMBRE_PUNTERO>+=<VALOR>;```: Aumenta la dirección ```<VALOR>``` veces el tamaño del tipo de dato del puntero.
 - Si creamos un array, el valor de ```<NOMBRE_ARRAY>``` es un puntero que apunta al primer elemento del array. Esto quiere decir que ```<NOMBRE_ARRAY>[2]=1;``` es igual que ```*(<NOMBRE_ARRAY>+2)=1;``` (le asigno 1 a la dirección de memoria 2 veces superior al inicio del array).
 
+## 2.12. Registros Datasheet ATmega328P
 
+### 2.12.1. Timers
+- ```TCCR0A``` es igual a ```TCCR1A``` y a ```TCCR2A```
+<p align="center">
+   <img width="833" height="102" alt="image" src="https://github.com/user-attachments/assets/f6df0fac-23da-4b64-9755-fc76d5cd7431" />
+</p>
+
+   - ```WGM01:WFM00```:  Lo ponen en modo CTC (```010```) o en modo PWM (````001```). 
+   - ```COM0A1:COM0A0```: Acciones al realizar cuando el contador llega a ```OCR0A```. Depende del modo (CTC o PWM).
+   - ```COM0B1:COM0B0```: Acciones al realizar cuando el contador llega a ```OCR0B```. Depende del modeo (CTC o PWM).
+
+- ```TCCR0B``` es igual a ```TCCR2B``` (```TCCR1B``` y ```TCCR1C``` son diferentes pero las diferencias no se tocan).
+<p align="center">
+   <img width="837" height="99" alt="image" src="https://github.com/user-attachments/assets/587c6986-dfa9-47bc-ac40-930065103bad" />
+</p>
+   - ```WGM02```: Es el bit que faltaba antes para poner el modo CTC o en PWM.
+   - ````FOC0A:FOC0B```: No se tocan
+   - ```CS2:CS0```: Cambian el preescalado.
+
+- Los valores del timer se ven en un byte llamado ```TCNT0``` o ```TCNT2``` (```TCNT1H``` y ```TCNT1L``` para el timer 1) y el contador se compara con los bytes ```OCR0A``` o ```OCR2A``` (```OCR1AH``` y ```OCR1AL``` para el timer 1) o los registros ```B```.
+
+- ```TIMSK0``` es igual al ```TIMSK2``` que son diferentes a  ```TIMSK1``` (tiene el bit ```ICIE1``` que no sé lo que hace)
+<p align="center">
+   <img width="838" height="107" alt="image" src="https://github.com/user-attachments/assets/108548ba-4e35-4005-9d62-536dd2e3f3f8" />
+</p>
+   - ```OCIE0B```: Si está a ```1``` salta una interrupción cuando el timer llega a ```OCR0B```.
+   - ```OCIE0A```: Si está a ```1``` salta una interrupción cuando el timer llega a ```OCR0A```.
+   - ```TOIE0```: Si está a ```1``` salta una interrupción cuando el timer llega al final.
+
+- ```TIFR0``` es igual al ```TIFR2``` que son diferentes a  ```TIFR1``` (tiene el bit ```ICF1``` que no sé lo que hace)
+<p align="center">
+   <img width="825" height="96" alt="image" src="https://github.com/user-attachments/assets/327e6454-304a-4a69-b004-d7e7fcbca062" />
+</p>
+   - ```OCIF0B```: Se ponen a 1 cuando ocurre la interrupción de ```OCIE0B```. Se borra solo al terminar la interrupción o cuando el usuario le escribe un ```1```.
+   - ```OCIF0A```: Se ponen a 1 cuando ocurre la interrupción de ```OCIE0A```. Se borra solo al terminar la interrupción o cuando el usuario le escribe un ```1```.
+   - ```TOV0```: Se ponen a 1 cuando ocurre la interrupción de ```TOIE0```. Se borra solo al terminar la interrupción o cuando el usuario le escribe un ```1```.
+
+### 2.12.2. I/O Ports
+- ```DDRB``` es igual a ````DDRC``` y a ````DDRD```.
+<p align="center">
+   <img width="827" height="95" alt="image" src="https://github.com/user-attachments/assets/c479b5e2-207c-48b1-9b0b-cf5bd3c8140c" />
+</p>
+
+   - Valor ```1```: Puerto de salida.
+   - Valor ```0```: Puerto de entrada.
+
+- ```PORTB``` es igual a ```PORTC``` y a ````PORTD```.
+<p align="center">
+   <img width="832" height="100" alt="image" src="https://github.com/user-attachments/assets/0b32717c-2bc0-4bd0-b26e-7a676a6dc04d" />
+</p>
+   - Si es puerto de salida: escribir un ```0``` da 0V y escribir un ```1``` da 5V.
+   - Si es puerto de entrada: escribir un ```0``` desactiva el pull-up y escribir un ```1``` activa el pull-up.
+
+- ````PINB``` es igual a ```PINC``` y a ````PIND```.
+<p align="center">
+   <img width="817" height="103" alt="image" src="https://github.com/user-attachments/assets/21fe97c3-9a20-45ff-98d0-b43434e49a57" />
+</p>
+   - Lee el valor del pin y devuelve un estado lógico (```0``` o ```1```).
+
+### 2.12.3. ADC + MUX
+- ```ADMUX```
+<p align="center">
+   <img width="756" height="99" alt="image" src="https://github.com/user-attachments/assets/fc609009-7c00-4408-87bb-6b2c896341b0" />
+</p>
+
+- ```ADCSRA```
+<p align="center">
+   <img width="833" height="96" alt="image" src="https://github.com/user-attachments/assets/bcf86a22-2ae6-4146-ae6d-0102116f7fe8" />
+</p>
 # 3. MPLAB
 ## 3.1. Introducción
 - Crear un Proyecto: ```file >> New Project... >> Microchip Embedded >> Application Project(s) >> Next```. 
