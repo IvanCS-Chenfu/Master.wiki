@@ -317,9 +317,9 @@ Uso del puntero:
    <img width="833" height="102" alt="image" src="https://github.com/user-attachments/assets/f6df0fac-23da-4b64-9755-fc76d5cd7431" />
 </p>
 
-   - ```WGM01:WFM00```:  Lo ponen en modo CTC (```010```) o en modo PWM (````001```). 
-   - ```COM0A1:COM0A0```: Acciones al realizar cuando el contador llega a ```OCR0A```. Depende del modo (CTC o PWM).
-   - ```COM0B1:COM0B0```: Acciones al realizar cuando el contador llega a ```OCR0B```. Depende del modeo (CTC o PWM).
+    - ```WGM01:WFM00```:  Lo ponen en modo CTC (```010```) o en modo PWM (```001```). 
+    - ```COM0A1:COM0A0```: Acciones al realizar cuando el contador llega a ```OCR0A```. Depende del modo (CTC o PWM).
+    - ```COM0B1:COM0B0```: Acciones al realizar cuando el contador llega a ```OCR0B```. Depende del modeo (CTC o PWM).
 
 - ```TCCR0B``` es igual a ```TCCR2B``` (```TCCR1B``` y ```TCCR1C``` son diferentes pero las diferencias no se tocan).
 <p align="center">
