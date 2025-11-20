@@ -649,6 +649,9 @@ Motor 2
 
 Motor 3
 
+<img width="756" height="657" alt="image" src="https://github.com/user-attachments/assets/6ed9b927-f758-45bf-9924-ed90ff3f9cae" />
+
+
 ## 5.4. Resultados
 
 ## 5.5. Conclusiones
