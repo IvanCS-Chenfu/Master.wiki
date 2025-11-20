@@ -24,22 +24,13 @@
    - [4.4. Linealización con Simulink](#44-Linealización-con-Simulink)
 
 - [5. Trabajo Manipulador RRR](#5-Trabajo-Manipulador-RRR)
-## 5.1. Introducción
-## 5.2. Modelo Simscape Multibody del Robot
-### 5.2.1. Base
-### 5.2.2. Motores
-### 5.2.3. Eslabones
-### 5.2.4. Efector Final
-### 5.2.5. Péndulo
-### 5.2.6. Conexión total
+   - [5.1. Introducción](#51-Introducción)
+   - [5.2. Modelo Simscape Multibody del Robot](#52-Modelo-Simscape-Multibody-del-Robot)
+   - [5.3. Motores](#53-Motores)
+   - [5.4. Resultados](#54-Resultados)
+   - [5.5. Conclusiones](#55-Conclusiones)
 
-## 5.3. Motores
-### 5.3.1. Modelo de los Motores
-### 5.3.2. Control PI de los Motores
 
-## 5.4. Resultados
-
-## 5.5. Conclusiones
 # 0. Tutoriales
 Hablaremos de cosas importantes aprendidas en el tutorial.
 
@@ -629,7 +620,7 @@ En las siguientes imagenes se muestran las conexiones entre elementos de una man
 ### 5.3.1. Modelo de los Motores
 Los modelos de los motores se encuentran en distintos subsistemas teniendo como entrada el ángulo deseado y el actual en radianes y como salida los nodos ```C``` y ```R```.
 <p align="center">
-   <img width="1075" height="712" alt="image" src="https://github.com/user-attachments/assets/c77bdb6a-ad54-4ff1-894d-2676b516bcfa" />
+   <img width="900" height="586" alt="image" src="https://github.com/user-attachments/assets/26c12936-2cec-4d91-9354-e5e7fb7109c1" />
 </p>
 
 Los subsitemas están formados por un controlador PI el cual devuelve un voltaje proporcional a los errores (integral y proporcional) entre el ángulo querido y el actual. Utilizando una resistencia de $1 \Omega$, una inductancia de $10^{-6} H$, una constante de proporcionalidad de $0.1 Vs/rad$ y una reductora de $1:50$ tenemos el modelo del motor creado.
@@ -639,19 +630,40 @@ Los subsitemas están formados por un controlador PI el cual devuelve un voltaje
 </p>
 
 ### 5.3.2. Control PI de los Motores
-Motor 1
+Con el fin de crear el mejor controlador PI utilizaremos la herramienta PID TUNNER de Simulink. Se irá creando cada controlador uno a uno, es decir, se bloquearán todas las articulaciones excepto una y se realizará el controlador para dicha articulación. Esto se repetirá para cada articulación.
 
-<img width="756" height="657" alt="image" src="https://github.com/user-attachments/assets/07973cff-56be-4942-a542-62e6b9de3bfe" />
+Con el fin de bloquear una articulación realizaremos lo siguiente:
+- Pondremos como parámetro de entrada el movimiento de la articulación
+<p align="center">
+   <img width="672" height="75" alt="image" src="https://github.com/user-attachments/assets/f67a670d-63e5-4641-89b2-d686948b26aa" />
+</p>
 
-Motor 2
+- Se le introducirá un valor de 0 al movimiento y se comentará la interfaz entre Simscape Multibody y Simscape. Con el fin de introducir el valor de 0 al movimiento se le incluirá al bloque ```Simulink-PS Converter``` un filtro de segundo orden.
 
-<img width="756" height="657" alt="image" src="https://github.com/user-attachments/assets/7db34d69-f913-49fa-99e2-65149a9664de" />
+<p align="center">
+   <img width="188" height="351" alt="image" src="https://github.com/user-attachments/assets/c3656ebb-f3f8-4c8d-9bb9-39d1f54370ab" />
+</p>
 
-Motor 3
+A continuación se observarán las respuestas ante escalón de cada uno de los motores dadas por la herramienta PID TUNNER una vez realizado el control PI.
 
-<img width="756" height="657" alt="image" src="https://github.com/user-attachments/assets/6ed9b927-f758-45bf-9924-ed90ff3f9cae" />
+- Motor 1
+<p align="center">
+   <img width="756" height="657" alt="image" src="https://github.com/user-attachments/assets/07973cff-56be-4942-a542-62e6b9de3bfe" />
+</p>
 
+- Motor 2
+<p align="center">
+   <img width="756" height="657" alt="image" src="https://github.com/user-attachments/assets/7db34d69-f913-49fa-99e2-65149a9664de" />
+</p>
+
+- Motor 3
+<p align="center">
+   <img width="756" height="657" alt="image" src="https://github.com/user-attachments/assets/6ed9b927-f758-45bf-9924-ed90ff3f9cae" />
+</p>
 
 ## 5.4. Resultados
 
+<p align="center">
+   [Grabación de pantalla desde 20-11-25 20:01:39.webm](https://github.com/user-attachments/assets/19dc6a43-e2f8-410f-901b-d39f984e8bab)
+</p>
 ## 5.5. Conclusiones
