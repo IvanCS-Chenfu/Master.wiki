@@ -639,6 +639,15 @@ Los subsitemas están formados por un controlador PI el cual devuelve un voltaje
 </p>
 
 ### 5.3.2. Control PI de los Motores
+Motor 1
+
+<img width="756" height="657" alt="image" src="https://github.com/user-attachments/assets/07973cff-56be-4942-a542-62e6b9de3bfe" />
+
+Motor 2
+
+<img width="756" height="657" alt="image" src="https://github.com/user-attachments/assets/7db34d69-f913-49fa-99e2-65149a9664de" />
+
+Motor 3
 
 ## 5.4. Resultados
 
