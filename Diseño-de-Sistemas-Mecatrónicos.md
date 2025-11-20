@@ -663,8 +663,6 @@ A continuación se observarán las respuestas ante escalón de cada uno de los m
 
 ## 5.4. Resultados
 
-<p align="center">
-   [Grabación de pantalla desde 20-11-25 20:01:39.webm](https://github.com/user-attachments/assets/19dc6a43-e2f8-410f-901b-d39f984e8bab)
-</p>
+[Grabación de pantalla desde 20-11-25 20:01:39.webm](https://github.com/user-attachments/assets/19dc6a43-e2f8-410f-901b-d39f984e8bab)
 
 ## 5.5. Conclusiones
