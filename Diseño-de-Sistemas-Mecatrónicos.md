@@ -23,6 +23,23 @@
    - [4.3. Linealización por Espacio de Estados](#43-Linealización-por-Espacio-de-Estados)
    - [4.4. Linealización con Simulink](#44-Linealización-con-Simulink)
 
+- [5. Trabajo Manipulador RRR](#5-Trabajo-Manipulador-RRR)
+## 5.1. Introducción
+## 5.2. Modelo Simscape Multibody del Robot
+### 5.2.1. Base
+### 5.2.2. Motores
+### 5.2.3. Eslabones
+### 5.2.4. Efector Final
+### 5.2.5. Péndulo
+### 5.2.6. Conexión total
+
+## 5.3. Motores
+### 5.3.1. Modelo de los Motores
+### 5.3.2. Control PI de los Motores
+
+## 5.4. Resultados
+
+## 5.5. Conclusiones
 # 0. Tutoriales
 Hablaremos de cosas importantes aprendidas en el tutorial.
 
@@ -507,3 +524,122 @@ $$
 
 Tras realizar la linealización mediante Series de Taylor, las variables que queden sueltas serán los valores del punto de operación $p_0$ queridos.
 ## 4.4. Linealización con Simulink
+
+
+
+# 5. Trabajo Manipulador RRR
+## 5.1. Introducción
+
+En este trabajo de la asignatura de Diseño de Sistemas Mecatrónicos perteneciente al Máster en Ingeniería Mecatrónica se realiza el modelado en Simscape de un robot de 3 articulaciones y un péndulo conectado al efector final del mismo.
+
+El resultado del brazo robótico deberá ser el siguiente.
+
+<p align="center">
+   <img width="399" height="417" alt="image" src="https://github.com/user-attachments/assets/c33f0b71-91aa-49c1-ade5-76450c80e22a" />
+</p>
+
+## 5.2. Modelo Simscape Multibody del Robot
+### 5.2.1. Base
+El enunciado de dicho trabajo nos dice que el área de la base del brazo debe ser de $25 \times 25 cm^2$ con una altura de $1 cm$.
+
+<p align="center">
+   <img width="738" height="230" alt="image" src="https://github.com/user-attachments/assets/2292c4ff-6fc4-4286-85d6-0a6d6f74fada" />
+</p>
+
+Se bajará el centro de la base $0.5 cm$ respecto al sistema {World}.
+<p align="center">
+   <img width="296" height="516" alt="image" src="https://github.com/user-attachments/assets/a551c309-03aa-43eb-beca-8aed390206b7" />
+   <img width="670" height="151" alt="image" src="https://github.com/user-attachments/assets/854c2fa4-7964-4fc8-adfa-4fd5e19f85bc" />
+</p>
+
+### 5.2.2. Motores
+Según el enunciado del trabajo, el físico de los motores se modela como cilindros de $5 cm$ de radio y $10 cm$ de altura.
+
+<p align="center">
+   <img width="739" height="234" alt="image" src="https://github.com/user-attachments/assets/c78771a1-3721-40e1-9cb6-167e26267f8a" />
+</p>
+
+En cuanto al motor como actuador se representará como una articulación de revolución. Sobre ella se actuará aplicando un par y se recibirá tanto la velocidad angular como la posición de la misma. Finalmente utilizaremos tanto el par como la velocidad angular en la interfaz rotacional de multibody con el fin de conectar la articulación de revolución con el modelo del motor el cual se comentará más tarde.
+
+<p align="center">
+   <img width="395" height="332" alt="image" src="https://github.com/user-attachments/assets/d2fe22ef-e7e5-4caf-b334-a8eb3a7a4d25" />
+   <img width="365" height="258" alt="image" src="https://github.com/user-attachments/assets/6bb9dca4-dfeb-4e0c-939a-c4786235ef4f" />
+</p>
+
+El desplazamiento visto en la imagen anterior coloca el centro del cilindro del motor 1 a $5 cm$ del sistema de referencia {World}.
+Las rotaciones vistas en la imagen anterior giran $+- 90º$ el sistema de referencia sobre el eje Y con el fin de hacer que la rotación se realice sobre el eje deseado.
+
+### 5.2.3. Eslabones
+El enunciado pide que los eslabones tengan una sección de $2 /times 2 cm^2$. Las longitudes dependerán de cada eslabón.
+
+<p align="center">
+   <img width="684" height="218" alt="image" src="https://github.com/user-attachments/assets/31084ac8-ea9b-46e3-9417-bbc90238358e" />
+</p>
+
+Estos eslabones se colocarán en el modelo de la siguiente manera.
+
+<p align="center">
+   <img width="225" height="197" alt="image" src="https://github.com/user-attachments/assets/16457ea7-32a5-4f33-b496-d93387ee61de" />
+</p>
+
+El primero de los desplazamientos observados en la imagen anterior sitúa el centro del eslabón en el lugar deseado y tras colocar el eslabón se mueve el sistema al extremo de este.
+
+### 5.2.4. Efector Final
+Según el enunciado se pide que el efector final sea un cubo de $5 cm$ de lado.
+
+<p align="center">
+   <img width="778" height="236" alt="image" src="https://github.com/user-attachments/assets/e5a82a4c-798f-4aa4-bbd5-215a65b38eb3" />
+</p>
+
+### 5.2.5. Péndulo
+Como comenta el enunciado, una cuerda se conectará al efector final con un ```spherical joint```. 
+
+<p align="center">
+   <img width="690" height="225" alt="image" src="https://github.com/user-attachments/assets/92d878ea-e90d-4cfe-8a84-d4db49b54062" />
+</p>
+
+Al extremo de dicha cuerda se encontrará una esfera de $3 cm$ de radio y $0.8 Kg$ de masa.
+<p align="center">
+   <img width="712" height="255" alt="image" src="https://github.com/user-attachments/assets/80b5ea34-26f6-460b-b092-088ff4c8788c" />
+</p>
+
+Esta esfera deberá tener colisión con el eslabón 3.
+<p align="center">
+   <img width="611" height="284" alt="image" src="https://github.com/user-attachments/assets/a72dd715-9acb-4ee4-bfb6-63bbf44c4154" />
+</p>
+
+### 5.2.6. Conexión total
+El modelo de Simscape Multibody se agrupa en un subsitema de Simulink el cual tendrá como entradas los nodos ```C``` y ```R``` de cada uno de los motores y las posiciones angulares de los motores como salidas (con el fin de realizar el control PI).
+
+<p align="center">
+   <img width="860" height="335" alt="image" src="https://github.com/user-attachments/assets/1fd79b5e-61cf-410e-9540-8a7adcd76f93" />
+   <img width="1282" height="180" alt="image" src="https://github.com/user-attachments/assets/99b1b518-4cdc-4981-8aa3-72ab6bf6d6ab" />
+</p>
+
+En las siguientes imagenes se muestran las conexiones entre elementos de una manera más detallada.
+
+<p align="center">
+   <img width="941" height="449" alt="image" src="https://github.com/user-attachments/assets/45e46ff9-2a71-4e2d-818a-f59c8be6b597" />
+   <img width="937" height="326" alt="image" src="https://github.com/user-attachments/assets/fd60503c-114d-4ed3-a272-2d74dca6d187" />
+   <img width="936" height="357" alt="image" src="https://github.com/user-attachments/assets/7984f094-3c5b-4b3f-9811-32b621b1288e" />
+   <img width="879" height="361" alt="image" src="https://github.com/user-attachments/assets/0f66c276-262f-4f41-8d22-c587ae3f169e" />
+</p>
+
+## 5.3. Motores
+### 5.3.1. Modelo de los Motores
+Los modelos de los motores se encuentran en distintos subsistemas teniendo como entrada el ángulo deseado y el actual en radianes y como salida los nodos ```C``` y ```R```.
+<p align="center">
+   <img width="1075" height="712" alt="image" src="https://github.com/user-attachments/assets/c77bdb6a-ad54-4ff1-894d-2676b516bcfa" />
+</p>
+
+Los subsitemas están formados por un controlador PI el cual devuelve un voltaje proporcional a los errores (integral y proporcional) entre el ángulo querido y el actual. Utilizando una resistencia de $1 \Omega$, una inductancia de $10^{-6} H$, una constante de proporcionalidad de $0.1 Vs/rad$ y una reductora de $1:50$ tenemos el modelo del motor creado.
+
+<p align="center">
+   <img width="971" height="302" alt="image" src="https://github.com/user-attachments/assets/086b1183-60be-4d91-829e-360462a4cf44" />
+</p>
+
+### 5.3.2. Control PI de los Motores
+
+## 5.4. Resultados
+
+## 5.5. Conclusiones
