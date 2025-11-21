@@ -25,6 +25,7 @@
    - [5.3. Generación de Trayectorias Cartesianas](#53-Generación-de-Trayectorias-Cartesianas)
    - [5.4. Selección de Puntos en Trayectorias Cartesianas](#54-Selección-de-Puntos-en-Trayectorias-Cartesianas)
    - [5.5. Inerpolación de Trayectorias](#55-Inerpolación-de-Trayectorias)
+   - [5.6. Práctica](#56-Práctica)
 
 
 # 1. Pose
@@ -559,3 +560,61 @@ Hay varias formas de generar trayectorias.
 Con el fin de obtener más puntos entre 2 puntos
 
 ## 5.5. Inerpolación de Trayectorias
+
+## 5.6. Práctica  
+### 5.6.1. Introducción
+Se utiliza el código de la práctica anterior el cual se conseguía la matriz jacobiana del manipulador para obtener tanto la posición como la velocidad de cada una de las articulaciones. 
+
+En esta práctica se pide realizar la interpolación de cada articulación entre los distintos instantes de tiempo. Con esto se obtendrá una mayor cantidad de puntos y se comprobará como funciona el manipulador entre dichos puntos.
+
+Finalmente se pide observar como funciona el efector final del manipulador y comprobar el error que existe entre la pose actual de este y la dada por referencia.
+
+### 5.6.2. Métodos de Interpolación
+```Matlab
+FUNCIONES DADAS 
+% CRAIG
+function qd = PointsVelCraig(q,t)
+% Computing joint velocities of via points using Craig criteria.
+% Input data size
+    num_joints=size(q,2); num_points=size(q,1);
+    % Zero initialization of joint velocities
+    qd=zeros(size(q));
+    for j=1:num_joints
+        for i=2:num_points-1
+            if (sign(q(i,j)-q(i-1,j))~=sign(q(i+1,j)-q(i,j))) && (q(i-1,j)==q(i,j)) && (q(i,j)==q(i+1,j))
+                qd(i,j)=0;
+            else
+                qd(i,j) = (1/2)*((q(i+1,j)-q(i,j))/(t(i+1)-t(i))+ (q(i,j)-q(i-1,j))/(t(i)-t(i-1)));
+            end
+        end
+    end
+end
+```
+
+```Matlab
+% SPLINE
+function [qs,time] = CubicSpline_Interp(q,qd,t,M)
+    % Interpolation using cubic spline
+    L=length(q);
+    time=0;
+    qs=q(1,:); % first joint configuration
+    for i=1:L-1
+        T=t(i+1)-t(i);
+        a=q(i,:);
+        b= qd(i,:);
+        c = (3/T^2)*(q(i+1,:)-q(i,:))-(1/T)*(qd(i+1,:)+2*qd(i,:));
+        d = (-2/T^3)*(q(i+1,:)-q(i,:))+(1/T^2)*(qd(i+1,:)+qd(i,:));
+        
+        temp=linspace(t(i),t(i+1),M);
+        temp=temp(2:M);
+        time=[time,temp];
+
+        for k=1:M-1
+            qtemp(k,:)=a+b*(temp(k)-t(i))+c*(temp(k)-t(i))^2+d*(temp(k)-t(i))^3;
+        end
+        qs=[qs;qtemp];
+    end
+end
+```
+### 5.6.3. Resultados de la Interpolación
+### 5.6.4. Resultados del Efector Final
