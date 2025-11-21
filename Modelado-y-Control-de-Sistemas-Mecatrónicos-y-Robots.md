@@ -5,6 +5,7 @@
 
 - [3. Inverse Kinematics](#3-Inverse-Kinematics)
    - [3.1. Práctica](#31-Práctica)
+
 - [4. Differential Kinematics](#4-Differential-Kinematics)
    - [4.1. Introducción](#41-Introducción)
    - [4.2. Jacobiano por Diferenciación Directa](#42-Jacobiano-por-Diferenciación-Directa)
@@ -16,6 +17,7 @@
         - [4.5.2. Redundancia](#452-Redundancia)
         - [4.5.3. Estática](#453-Estática)
    - [4.6. Inversa del Jacobiano](#46-Inversa-del-Jacobiano)
+   - [4.7. Práctica](#47-Práctica)
 
 - [5. Control Cinemático](#5-Control-Cinemático)
    - [5.1. Funciones del Control Cinemático](#51-Funciones-del-Control-Cinemático)
@@ -434,6 +436,77 @@ Tipos de Singularidades
 # 4.5.2. Redundancia
 # 4.5.3. Estática
 
+## 4.7. Práctica
+### 4.7.1. Introducción
+En esta práctica se nos pide calcular las velocidades de las articulaciones del manipulador [IRB 120](https://library.e.abb.com/public/f1b3a6bc1c6748998c6efaca9bb86101/3HAC035960%20PS%20IRB%20120-es.pdf?x-sign=MNT9NwE8VeumxBWHWxc1blkU+JihN+k3LWX0bFrYlOVv8YqgpyC2Uz3Ryknc2Vi/) dado parte del código y una función la cual calcula la cinemática inversa del manipulador.
+
+Se pide también saber una gráfica que muestre en que punto el manipulador se encuentra más cerca de una singularidad.
+
+### 4.7.2. Explicación Código Dado
+El código dado por la práctica da las matrices de transformación del MCD del manipulador (utilizando variables simbólicas para las articulaciones). 
+
+El Efector Final del manipulador viajará desde una pose $A$ hasta una pose $B$ dadas manteniendo una velocidad lineal de $0.1 m/s$ en el espacio cartesiano. El código devuelve las poses y las velocidades en el espacio cartesiano en cada uno de los instantes de tiempo. 
+Se utiliza la función del MCI del manipulador para obtener las posiciones angulares de cada articulación en cada instante de tiempo.
+
+Finalmente grafica las posiciones y las velocidades de cada articulación (en el espacio articular).
+
+### 4.7.3. Cálculo del Jacobiano
+Se utilizará el [método geométrico](#43-Jacobiano-por-Métodos-Geométricos) con el fin de obtener el Jacobiano del manipulador. Para ello es necesario las matrices de transformación del MCD del manipulador.
+
+```Matlab
+zL=[0 0 1]';
+z0=zL;
+z1 = T01(1:3,1:3) * zL;
+z2 = T02(1:3,1:3) * zL;
+z3 = T03(1:3,1:3) * zL;
+z4 = T04(1:3,1:3) * zL;
+z5 = T05(1:3,1:3) * zL;
+
+p0=[0 0 0]';
+p1 = T01(1:3, 4);
+p2 = T02(1:3, 4);
+p3 = T03(1:3, 4);
+p4 = T04(1:3, 4);
+p5 = T05(1:3, 4);
+p6 = T06(1:3, 4);
+
+J1=simplify([cross(z0,(p6-p0));z0]);
+J2=simplify([cross(z1,(p6-p1));z1]);
+J3=simplify([cross(z2,(p6-p2));z2]);
+J4=simplify([cross(z3,(p6-p3));z3]);
+J5=simplify([cross(z4,(p6-p4));z4]);
+J6=simplify([cross(z5,(p6-p5));z5]);
+
+JPO=simplify([J1 J2 J3 J4 J5 J6]);
+```
+
+### 4.7.4. Obtención de las Velocidades de las Articulaciones
+
+EL código dado por la práctica utiliza la función ```IRB120_IK``` (MCI) para obtener las posiciones angulares de cada articulación en cada intante de tiempo ```k```. Una vez obtenidas, las evaluamos en el jacobiano ```JPO``` compuesto por variables simbólicas.
+
+El código dado devuelve las velocidades en el espacio cartesiano del Efector Final. Se utilizará la ecuación $\dot{q} = J^{-1}* \dot(v)$ con el fin de obtener las velocidades de las articulaciones en cada instante de tiempo ```k```.
+
+Finalmente se obtendrá el determinante de dicho jacobiano en cada instante de tiempo con el fin de ver en qué momento se aproxima más a 0 (cuando el determinante del jacobiano es 0, el sistema se encuentra en una singularidad).
+
+```Matlab
+for k=1:length(trajTimePoints)
+
+   Jq=subs(JPO,{q1,q2,q3,q4,q5,q6},{q(k,1),q(k,2),q(k,3),q(k,4),q(k,5),q(k,6)});
+   qd(:,k) = Jq\ve(:,k);
+   dj(:,k) = det(Jq);
+
+end
+```
+
+### 4.7.5. Resultados
+
+[Grabación de pantalla desde 21-11-25 14:33:42.webm](https://github.com/user-attachments/assets/70a1d090-0b75-47f4-8a73-0088565217b0)
+
+<p align="center">
+   <img width="930" height="609" alt="image" src="https://github.com/user-attachments/assets/ce91211d-c855-4828-8d63-3d86bf4668ce" />
+   <img width="917" height="284" alt="image" src="https://github.com/user-attachments/assets/fb0a26b9-09fa-4412-b425-920f9bf5f19b" />
+   <img width="919" height="295" alt="image" src="https://github.com/user-attachments/assets/88953721-5f73-4068-b408-3bd447a83933" />
+</p>
 
 # 5. Control Cinemático
 ## 5.1. Funciones del Control Cinemático
