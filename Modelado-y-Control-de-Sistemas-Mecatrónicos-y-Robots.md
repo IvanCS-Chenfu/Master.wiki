@@ -27,6 +27,7 @@
    - [5.5. Inerpolación de Trayectorias](#55-Inerpolación-de-Trayectorias)
    - [5.6. Práctica](#56-Práctica)
 
+- [6. Modelo Cinemático de un Robot con Ruedas](#6-Modelo-Cinemático-de-un-Robot-con-Ruedas)
 
 # 1. Pose
 
@@ -723,4 +724,53 @@ a_vec = a_vec(1:end-1,:);
 ```
 <p align="center">
    <img width="554" height="403" alt="image" src="https://github.com/user-attachments/assets/7a06d60d-56ee-4e77-ac77-8f2f7cfbfdc1" />
+</p>
+
+
+# 6. Modelo Cinemático de un Robot con Ruedas
+## 6.1. Robot Diferencial
+
+<p align="center">
+   <img width="370" height="246" alt="image" src="https://github.com/user-attachments/assets/61b3e637-aa85-431d-baac-2527eb32f9f7" />
+</p>
+
+$$
+\Huge
+{{
+\rho = \frac{d (V_Ry_2 + V_Ry_1)}{V_Ry_2 - V_Ry_1} 
+}\tag{6.1.1}}
+$$
+
+$$
+\Huge
+{{
+w_c = \frac{V_Cy}{\rho} = \frac{V_Ry_1}{\rho - d} = \frac{V_Ry_2}{\rho + d}
+}\tag{6.1.2}}
+$$
+
+$$
+\Huge
+{{
+V_Cy = \frac{V_Ry_1 + V_Ry_2}{2}
+}\tag{6.1.3}}
+$$
+
+$$
+\Huge
+{{
+w_c * \rho = V_Cy
+}\tag{6.1.4}}
+$$
+
+$$
+\Huge
+{{
+w_c = \frac{V_Ry_2 - V_Ry_1}{2d}
+}\tag{6.1.5}}
+$$
+
+Aunque en cuanto a manipuladores, el Jacobiano relacione velocidades articulares con la velocidad de la herramienta y el MCD relacione las posiciones de las articulaciones con las posiciones de la herramienta, en cuanto a robots móviles llamaremos a lo primero (relación entre velocidades) el MCD.
+
+<p align="center">
+   <img width="855" height="514" alt="image" src="https://github.com/user-attachments/assets/a281a7e8-6c46-49fc-a0ac-adafa9294142" />
 </p>
