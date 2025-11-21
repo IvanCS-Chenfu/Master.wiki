@@ -570,8 +570,10 @@ En esta práctica se pide realizar la interpolación de cada articulación entre
 Finalmente se pide observar como funciona el efector final del manipulador y comprobar el error que existe entre la pose actual de este y la dada por referencia.
 
 ### 5.6.2. Métodos de Interpolación
+
+Se utilizan tres puntos consecutivos y se comprueba si la dirección del punto 1 al 2 ($q_2 - q_1$) es la misma que la del 2 al 3 ($q_3 - q_2$), o una de las direcciones es nula. Después calculo la velocidad del punto medio (2) como la media entre las velocidades entre el punto 1 y 2 ($\frac{q_2 - q_1}{t_2 - t_1}$), y el 2 y el 3 ($\frac{q_3 - q_2}{t_3 - t_2}$).
+
 ```Matlab
-FUNCIONES DADAS 
 % CRAIG
 function qd = PointsVelCraig(q,t)
 % Computing joint velocities of via points using Craig criteria.
@@ -590,6 +592,8 @@ function qd = PointsVelCraig(q,t)
     end
 end
 ```
+
+Se utilizarán dos puntos consecutivos de ```q``` (y sus velocidades ```qd```) para obtener los parámetros ```a```, ```b```, ```c``` y ```d``` del polinomio de tercer grado el cual será utilizado para obtener los ```M``` puntos interpolados entre los dos puntos del principio.
 
 ```Matlab
 % SPLINE
