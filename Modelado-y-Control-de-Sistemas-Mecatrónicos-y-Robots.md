@@ -4,7 +4,7 @@
 - [2. Direct Kinematics](#2-Direct-Kinematics)
 
 - [3. Inverse Kinematics](#3-Inverse-Kinematics)
-
+   - [3.1. Práctica](#31-Práctica)
 - [4. Differential Kinematics](#4-Differential-Kinematics)
    - [4.1. Introducción](#41-Introducción)
    - [4.2. Jacobiano por Diferenciación Directa](#42-Jacobiano-por-Diferenciación-Directa)
@@ -34,6 +34,183 @@ Todo está explicado [aquí](https://github.com/IvanCS-Chenfu/Manipulator-Robot/
 Todo está explicado [aquí](https://github.com/IvanCS-Chenfu/Manipulator-Robot/wiki/Modelo-Cinem%C3%A1tico-Directo)
 
 # 3. Inverse Kinematics
+## 3.1. Práctica
+### 3.1.1. Introducción
+En esta práctica se pide realizar el modelo cinemático inverso del siguiente manipulador. El código a presentar se encuentra en [este enlace](https://github.com/IvanCS-Chenfu/Master/blob/main/Modelado%20y%20Control%20de%20Sistemas%20Mecatr%C3%B3nicos/Primera%20Parte/Practica1/InvKinRRR.m)
+
+<p align="center">
+   <img width="516" height="380" alt="image" src="https://github.com/user-attachments/assets/cf448349-1157-418b-b61e-f8ad797be48e" />
+</p>
+
+Para ello se creará una función de matlab la cual se devolverá tanto un punto ```A``` (posiviones en $X$ e $Y$ y el ángulo $\varphi$) al que ir como un parámetro ```m``` (si es positivo codo abajo y si es negativo arriba) y devolverá un vector ```Q``` con las posiciones de cada una de las articulaciones.
+
+```Matlab
+function [Q] = InvKinRRR(P,m)
+
+# Cuerpo
+
+end
+```
+
+### 3.1.2. Parámetros
+Obtendremos tanto de los datos del enunciado como los dados por el usuario las longitudes de los eslabones y la matriz de rotación $^{0}R_{3}$
+
+```Matlab
+a1 = 20;
+a2 = 15;
+a3 = 10;
+
+X = P(1);
+Y = P(2);
+phi = P(3);
+
+PH = [X,Y];
+R03 = rotZ(phi);
+R03 = R03(1:3, 1:3);
+```
+
+### 3.1.3. Muñeca del Manipulador
+Con el fin de solucionar este problema, se utilizará la técnica de desacomplo cinemático (separando la articulación 3 de la 1 y la 2 mediante la muñeca). Esto implica saber en que posición se encuentra la muñeca. 
+
+Esto se consigue con la "ecuación 3.1.3.1." la cual resta a la posición del Efector Final la distancia del último eslabón. Como el eje $Z$ del Efector Final se encuentra en el eje $X$ del sistema global, solo obtenemos la culumna $X$ de la matriz de rotación $^{0}R_{3}$.
+
+$$
+\Huge{{
+P_{muneca} = P_{EfectorFinal} - a_3 * \ ^{0}R_{3} * \ ^{3}X_{3}
+}\tag{3.1.3.1}}
+$$
+
+```Matlab
+PW = [PH(1) ; PH(2) ; 0] - a3*R03*[1 0 0]';
+
+Xw = PW(1);
+Yw = PW(2);
+```
+
+### 3.1.4. Articulaciones 1 y 2
+Una vez realizado el desacoplo cinemático, calculamos los valores de las articulaciones 1 y 2 basándonos el el método gráfico.
+
+<p align="center">
+   <img width="510" height="532" alt="Captura desde 2025-11-14 19-05-38" src="https://github.com/user-attachments/assets/673bbf90-5fd1-4b06-abae-1a2313bc027d" />
+</p>
+
+- Lineas Grises: Eslabones $a_1$ y $a_2$
+- Línea Amarilla: ```R``` en el código.
+- Ángulos Verdes: Articulaciones $Q_1$ y $Q_2$
+- Ángulo Marrón: ```alpha``` en el código.
+- Ángulos Azules: ```beta``` en el código.
+- Ángulos Morados: ```gamma``` en el código.
+
+
+Utilizando el teorema de pitágoras y dadas las posiciones $X$ e $Y$ de la muñeca, podemos obtener el valor de la línea amarilla ```R```
+
+```Matlab
+R = sqrt(Yw^2 + Xw^2);
+```
+
+Utilizando la función ```atan2``` de Matlab y dadas las posiciones $X$ e $Y$ de la muñeca, podemos obtener el valor del ángulo marrón ```alpha```
+
+```Matlab
+alpha = atan2(Yw,Xw);
+```
+
+Utilizando el teorema del coseno, el valor de ```R``` y el valor de los eslabones $a_1$ y $a_2$ podemos obtener los ángulos morados ```gamma``` y azules ```beta```.
+
+```Matlab
+beta = acos((a1^2+a2^2-R^2)/(2*a1*a2));
+gamma = acos((R^2+a1^2-a2^2)/(2*R*a1));
+```
+
+Una vez conseguidos todos estos ángulos, podemos calcular el valor de las articulaciones $Q_1$ y $Q_2$. Este valor dependerá de si el manipulador se encuentra con el codo arriba o con el codo abajo. Por ello se utilizará la siguiente sentencia con el fin de separar ambos casos ```if m > 0```.
+
+En el casó verdadero (codo abajo), el valor de las articulaciones se obtendrá con las ecuaciones "3.1.4.1" y "3.1.4.2"
+
+$$
+\Huge{{
+\theta_1 = alpha - gamma
+}\tag{3.1.4.1}}
+$$
+
+$$
+\Huge{{
+\theta_2 = pi - beta
+}\tag{3.1.4.2}}
+$$
+
+```Matlab
+theta1 = alpha - gamma;
+Q(1) = theta1;
+theta2 = pi - beta;
+Q(2) = theta2;
+```
+
+En el casó falso (codo arriba), el valor de las articulaciones se obtendrá con las ecuaciones "3.1.4.3" y "3.1.4.4"
+
+$$
+\Huge{{
+\theta_1 = alpha + gamma
+}\tag{3.1.4.3}}
+$$
+
+$$
+\Huge{{
+\theta_2 = -(pi - beta)
+}\tag{3.1.4.4}}
+$$
+
+```Matlab
+theta1 = alpha + gamma;
+Q(1) = theta1;
+theta2 = -(pi - beta);
+Q(2) = theta2;
+```
+
+### 3.1.5. Articulación 3
+Finalmente se calculará el valor de la articualción 3 en cada uno de los 2 casos anteriores (codo arriba o abajo). Para ello se utilizará la matriz de rotación $^{2}R_{3}$ (la cual es un giro en $Z$) y la función de Matlab ```atan2``` (utilizaremos el seno y el coseno de la matriz $^{2}R_{3}$) 
+
+<p align="center">
+   <img width="330" height="118" alt="image" src="https://github.com/user-attachments/assets/d105d2e6-6794-4d48-91db-36e16ba3fef0" />
+</p>
+
+Para el cálculo de la matriz $^{2}R_{3}$ se utilizará la "ecuación 3.1.5.1.". 
+
+$$
+\Huge{{
+^{2}R_{3} = \ ^{0}R_{2}' * \ ^{0}R_{3}
+}\tag{3.1.5.1}}
+$$
+
+La matriz $^{0}R_{3}$ se obtuvo al principio del problema y la matriz de rotación $^{0}R_{2}$ está formada por los ángulos de las articulaciones 1 y 2. Esta útlima matriz dependerá del caso (codo arriba o codo abajo).
+
+```Matlab
+syms theta1 theta2 real
+R01 = rotZ(theta1);
+R01 = R01(1:3, 1:3);
+R12 = rotZ(theta2);
+R12 = R12(1:3, 1:3);
+
+% Dentro de cada caso del if
+
+R23 = eval(R02)'*R03;
+Q(3) = atan2(R23(2,1),R23(1,1));
+```
+
+### 3.1.6. Resultados
+Finalmente se comprueba el modelo cinemático inverso en los puntos $A = [30 25 0]$ y $B = [30 5 0]$ propuestos por el enunciado tanto utilizando el codo arriba como el codo abajo.
+
+- Punto A
+<p align="center">
+   <img width="162" height="95" alt="image" src="https://github.com/user-attachments/assets/f9f4bd8a-efb2-491f-82c4-d3c963fd0bf4" />
+   <img width="252" height="161" alt="image" src="https://github.com/user-attachments/assets/ab8c168a-274b-48a4-8f6d-3a357b4a0078" />
+   <img width="246" height="160" alt="image" src="https://github.com/user-attachments/assets/58e066d2-ca69-43d5-b59a-2bf0bd92f059" />
+</p>
+
+- Punto B 
+<p align="center">
+   <img width="159" height="87" alt="image" src="https://github.com/user-attachments/assets/b4af784e-cb1f-4730-8572-34ccec25cd26" />
+   <img width="252" height="158" alt="image" src="https://github.com/user-attachments/assets/9a715615-d82f-4380-8518-8e0c32dc6117" />
+   <img width="254" height="159" alt="image" src="https://github.com/user-attachments/assets/1aa21329-178c-4dd3-8be6-61e81ef6f665" />
+</p>
 
 # 4. Differential Kinematics
 ## 4.1. Introducción
