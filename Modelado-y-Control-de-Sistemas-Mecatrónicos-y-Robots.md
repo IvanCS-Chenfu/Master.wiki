@@ -616,5 +616,107 @@ function [qs,time] = CubicSpline_Interp(q,qd,t,M)
     end
 end
 ```
+
 ### 5.6.3. Resultados de la Interpolación
+
+Obtenemos los valores interpolados de cada una de las articulaciones dados unos 37 puntos iniciales.
+
+```Matlab
+M = 100; % Numero de puntos en la interpolación
+
+% Da una matriz QD(i_tiempo, :) en el que da las velocidades deseadas de las articulaciones en cada instante de tiempo.
+QD = PointsVelCraig(q, trajTimePoints);
+
+% Si había 37 puntos ahora habrá aproximadamente M veces más.
+% TIME es un vector que da los nuevos tiempos interpolados entre cada instante de tiempo anterior
+% QS[i_tiempo, :] son las posiciones nuevas de las articulaciones en cada instante de tiempo
+[QS, TIME] = CubicSpline_Interp(q, QD, trajTimePoints, M);
+```
+
+Tras realizar esto, la variable ```QS``` tiene los valores interpolados de cada una de las poses de articulaciones. En la siguiente imagen se mostrará los valores de las posiciones tanto antes (círculos) como después (líneas) de la interpolación.
+
+<p align="center">
+   <img width="561" height="415" alt="image" src="https://github.com/user-attachments/assets/08078960-6c48-4498-8286-c92959fee6f6" />
+</p>
+
+A continuación obtenemos las velocidades de los valores de posición interpolados derivando la variable ```QS``` de la siguiente manera.
+```Matlab
+D_QS = diff(QS);
+D_TIME = diff(TIME); % Es constante debido a que la deferencia entre cada instante de tiempo es la misma.
+D_QS = D_QS/D_TIME(1);
+D_QS = [D_QS;zeros(1,6)]; % Mismo tamaño que TIME. Vel = 0 al final
+```
+
+Mostraremos de nuevo la diferencia entre los valores de velocidad interpolados (líneas) y los obtenidos en la práctica anterior (círculos).
+<p align="center">
+   <img width="561" height="415" alt="image" src="https://github.com/user-attachments/assets/ca3fd2a4-4186-4852-a2b1-37d42e038701" />
+</p>
+
+Finalmente obtendremos las aceleraciones de las articulaciones derivando ```D_QS``` de nuevo.
+```Matlab
+DD_QS = diff(D_QS(1:end-1,:)); % Quito los ceros añadidos anteriormente
+DD_QS = DD_QS/D_TIME(1);
+DD_QS = [zeros(1,6); DD_QS]; % Tamaño menor a TIME. Accel = 0 al principio
+```
+
+<p align="center">
+  <img width="574" height="415" alt="image" src="https://github.com/user-attachments/assets/0fa4f7e4-5468-4d11-8f02-0e343420ee30" />
+</p>
+
 ### 5.6.4. Resultados del Efector Final
+Como último apartado de esta práctica es la comprobación de si movimiento del efector final es igual al querido. Se sabe que al pasar del espacio articualar al espacio de la tarea no existe una linealidad. Al realizar una interpolación lineal en el espacio articular esto no supone una linealidad en el espacio cartesiano, por lo que se observará el error realizado debido a la interpolación.
+
+Se obtendrá el valor de la posición del Efector Final (descritas con variables simbólicas) y se evaluarán los valores de las posiciones de las articulaciones en cada instante de tiempo.
+
+```Matlab
+% POSICIÓN
+X = p6(1);
+Y = p6(2);
+Z = p6(3);
+
+L = length(QS);
+x_vec = zeros(L,1);
+y_vec = ones(L,1);
+z_vec = zeros(L,1);
+y_ref = y_vec*0.302; % Y target
+
+% Evaluo las variables simbólicas y creo vectores "x(i_tiempo)", "y(i_tiempo)", y "z(i_tiempo)" que muestran 
+% la posición del efector final en cada instante de tiempo
+for k=1:L
+    x_vec(k) = subs(X,{q1,q2,q3,q4,q5,q6},{QS(k,1),QS(k,2),QS(k,3),QS(k,4),QS(k,5),QS(k,6)});
+    y_vec(k) = subs(Y,{q1,q2,q3,q4,q5,q6},{QS(k,1),QS(k,2),QS(k,3),QS(k,4),QS(k,5),QS(k,6)});
+    z_vec(k) = subs(Z,{q1,q2,q3,q4,q5,q6},{QS(k,1),QS(k,2),QS(k,3),QS(k,4),QS(k,5),QS(k,6)});
+end
+```
+
+El robot no se mueve en el eje $Y$ teniendo siempre el valor de $0.302 m$. Se graficará el valor de $Y$ respecto a los otros 2 ejes en cada instante de tiempo y se observará si se sigue esa referencia querida.
+
+<p align="center">
+   <img width="574" height="408" alt="image" src="https://github.com/user-attachments/assets/f6c4b7e9-da93-4179-8524-7b621c4f4158" />
+</p>
+
+Se puede observar que el error debido a la interpolación es de $0.00004 m$. Si se quisiese reducir se deberá aumentar el número de puntos de interpolación. 
+
+Utilizando el jacobiano se pueden obtener las velocidades del efector final en el espacio cartesiano.
+```Matlab
+v_vec = zeros(L,6);
+for k=1:L
+    J = subs(JPO,{q1,q2,q3,q4,q5,q6},{QS(k,1),QS(k,2),QS(k,3),QS(k,4),QS(k,5),QS(k,6)});
+    v_vec(k,:) = (J*D_QS(k,:)')';
+end
+```
+<p align="center">
+   <img width="574" height="408" alt="image" src="https://github.com/user-attachments/assets/f033f1d7-5b31-49ef-a70e-b0d49af8ccfe" />
+</p>
+
+Finalmente si derivamos ```v_vec``` obtenemos la aceleración del efector final.
+
+```Matlab
+a_vec = diff(v_vec);
+a_vec = a_vec/D_TIME(1);
+a_vec = [zeros(1,6);a_vec];
+a_vec = a_vec(1:end-1,:);
+```
+<p align="center">
+   <img width="554" height="403" alt="image" src="https://github.com/user-attachments/assets/7a06d60d-56ee-4e77-ac77-8f2f7cfbfdc1" />
+</p>
