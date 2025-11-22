@@ -919,3 +919,7 @@ El procedimiento es prácticamente igual:
 1. Comprobar si $\Omega(B) * A = 0$.
 2. Si la ecuación anterior es 0, es un sistema determinado (todas las ruedas son giratorias).
 3. Si la ecuación es distinta de 0, se calculará $\Omega(B) * A * V_C$ y se igualarán todos sus elementos a 0 para que el robot no deslice.
+
+
+
+```matlabFunction(DK, 'Vars', Q, 'File', 'DK.m');```
