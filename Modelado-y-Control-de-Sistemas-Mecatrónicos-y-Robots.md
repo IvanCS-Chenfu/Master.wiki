@@ -737,21 +737,21 @@ a_vec = a_vec(1:end-1,:);
 $$
 \Huge
 {{
-\rho = \frac{d (V_Ry_2 + V_Ry_1)}{V_Ry_2 - V_Ry_1} 
+\rho = \frac{d (V_{Ry_2} + V_{Ry_1})}{V_{Ry_2} - V_{Ry_1}} 
 }\tag{6.1.1}}
 $$
 
 $$
 \Huge
 {{
-w_c = \frac{V_Cy}{\rho} = \frac{V_Ry_1}{\rho - d} = \frac{V_Ry_2}{\rho + d}
+w_c = \frac{V_Cy}{\rho} = \frac{V_{Ry_1}}{\rho - d} = \frac{V_{Ry_2}}{\rho + d}
 }\tag{6.1.2}}
 $$
 
 $$
 \Huge
 {{
-V_Cy = \frac{V_Ry_1 + V_Ry_2}{2}
+V_Cy = \frac{V_{Ry_1} + V_{Ry_2}}{2}
 }\tag{6.1.3}}
 $$
 
@@ -765,7 +765,7 @@ $$
 $$
 \Huge
 {{
-w_c = \frac{V_Ry_2 - V_Ry_1}{2d}
+w_c = \frac{V_{Ry_2} - V_{Ry_1}}{2d}
 }\tag{6.1.5}}
 $$
 
@@ -774,3 +774,148 @@ Aunque en cuanto a manipuladores, el Jacobiano relacione velocidades articulares
 <p align="center">
    <img width="855" height="514" alt="image" src="https://github.com/user-attachments/assets/a281a7e8-6c46-49fc-a0ac-adafa9294142" />
 </p>
+
+
+## 6.2. Generalización Robots con Ruedas
+
+Supongamos un robot con $N$ número de ruedas. Este robot tendrá un sistema central {$C$}, el sistema de la junta entre el cuerpo y la pata {$F_i$} (desplazamiento), el sistema de la junta entre el cuerpo y la pata {$D_i$} (orientación), el sistema de la rueda {$R_i$}. Podemos suponer que tanto la junta cuerpo-pata puede tener una velocidad angular de $w_{D_i}$ y la junta pata-rueda otra de $w_{R_i}$.
+
+<p align="center">
+   <img width="473" height="424" alt="image" src="https://github.com/user-attachments/assets/6d70b3f8-46d1-4d8f-9d14-c48f969b26ee" />
+</p>
+
+En este ejemplo existen dos distancias: $d_{R_i}$ (distancia entre la junta cuerpo-pata y la rueda) y $d_{F_i}$ (distancia entre el centro y la junta cuerpo-pata).
+
+Existen también dos ángulos: $\theta_{D_i}$ (ángulo entre de la junta cuerpo-pata respecto al centro) y $\alpha_{R_i}$ (ángulo de la rueda respeto a la junta cuerpo-pata). La suma de estos ángulos será $^{C}\theta_{R_i}$.
+
+Sabiendo esto tenemos estas 3 ecuaciones.
+
+$$
+\Huge
+{{
+^{C}d_{R_i} = Rot (\theta_{D_i}) * d_{R_i} + d_{F_i}
+}\tag{6.2.1}}
+$$
+
+$$
+\Huge
+{{
+v_c = Rot (\^{C}\theta_{R_i}) * v_{R_i} - w_{R_i} \times \^{C}d_{R_i} + w_{D_i} \times \^{C}d_{F_i}
+}\tag{6.2.2}}
+$$
+
+$$
+\Huge
+{{
+w_c = w_{R_i} - W_{D_i}
+}\tag{6.2.3}}
+$$
+
+Pasandolo a matrices obtenemos lo siguiente
+
+$$
+\Huge
+{
+V_C =
+\begin{bmatrix} 
+v_{cx} \\ 
+v_{cy} \\ 
+w_c
+\end{bmatrix}=
+\begin{bmatrix} 
+cos(\^{C}\theta_{R_i}) & -sin(\^{C}\theta_{R_i}) & \^{C}d_{Ry_i} & -^{C}d_{Fy_i} \\ 
+sin(\^{C}\theta_{R_i}) & cos(\^{C}\theta_{R_i}) & -\^{C}d_{Rx_i} & ^{C}d_{Fx_i} \\ 
+0 & 0 & 1 & -1
+\end{bmatrix}*
+\begin{bmatrix} 
+v_{Rx_i} / Radio_i \\ 
+v_{Ry_i} / Radio_i \\ 
+w_{R_i} \\
+w_{D_i}
+\end{bmatrix}
+}\tag{6.2.4}}
+$$
+
+Separando las ruedas en fijas (la junta cuerpo-pata no gira) y rotativas (la junta cuerpo-pata si gira) y sabiendo que las ruedas no tienen velocidad en $Rx_i$, las matrices $J_i$ de ambas serán.
+
+- Ruedas Fijas (non-steering)
+$$
+\Huge
+{
+J_i =
+\begin{bmatrix} 
+-R_i * sin(\^{C}\theta_{R_i}) & \^{C}d_{Ry_i} \\ 
+R_i * cos(\^{C}\theta_{R_i}) & -\^{C}d_{Rx_i} \\ 
+0 & 1
+\end{bmatrix}
+}\tag{6.2.5}}
+$$
+
+- Ruedas Rotativas (steering)
+$$
+\Huge
+{
+J_i =
+\begin{bmatrix} 
+-R_i * sin(\^{C}\theta_{R_i}) & \^{C}d_{Ry_i} & -d_{Fy_i}\\ 
+R_i * cos(\^{C}\theta_{R_i}) & -\^{C}d_{Rx_i} & d_{Fx_i}\\ 
+0 & 1 & -1
+\end{bmatrix}
+}\tag{6.2.6}}
+$$
+
+Un ejemplo puede ser el siguiente
+<img width="413" height="375" alt="image" src="https://github.com/user-attachments/assets/26451d7a-abcf-4275-872e-4502ac543361" />
+<img width="347" height="184" alt="image" src="https://github.com/user-attachments/assets/eaae726a-0174-41f8-af84-a39c8ea125d7" />
+<img width="262" height="184" alt="image" src="https://github.com/user-attachments/assets/04c19096-c447-4bf8-98a1-58c76c23ea50" />
+<img width="566" height="363" alt="image" src="https://github.com/user-attachments/assets/b5fbf96b-e616-4ac2-91d2-32d176096643" />
+
+## 6.3. Composición y Condiciones de No Deslizamiento
+Utilizando el jacobiano calculado anteriomente tanto en el MCD como en el MCI, se pueden dar casos en el que se pidan ciertas velocidades que al efectuarse simultáneamente proboquen que el robot deslice. Para comprobar este error hay que realizar lo siguiente.
+
+- Modelo Cinemático Directo
+Creamos un vector con todas las velocidades de las articulaciones sobre las cuales podemos actuar y creamos una matriz jacobiana cuya diagonal esté compuesta por todas las jacobianas de cada rueda.
+
+$$
+\Huge
+{
+\begin{bmatrix} 
+I_1 \\ 
+I_2 \\ 
+\vdots \\
+I_N
+\end{bmatrix}*V_c=
+\begin{bmatrix} 
+J_1 & 0 & \ldots & 0 \\
+0 & J_2 & \ldots & 0 \\
+\vdots & \vdots & \ddots & \vdots \\
+0 & 0 & \ldots & J_N
+\end{bmatrix}*
+\begin{bmatrix} 
+\dot{q_1} \\ 
+\dot{q_2} \\ 
+\vdots \\
+\dot{q_N}
+\end{bmatrix}
+}\tag{6.3.1}}
+$$
+
+Llamaremos a cada matriz de la siguiente manera:
+
+$$
+\Huge
+{
+A * V_c = B * \dot{q}
+}\tag{6.3.2}}
+$$
+
+Para comprobar y/o evitar el deslizamiento deberemos seguir los siguientes pasos:
+1. Comprobar si $\Omega(A) * B = 0$ (Siendo $\Omega(U) = U*(U^T*U)^{-1}*U^T-I$).
+2. Si la ecuación anterior es 0, es un sistema determinado (una sola rueda).
+3. Si la ecuación es distinta de 0, se calculará $\Omega(A) * B * \dots{q}$ y se igualarán todos sus elementos a 0 para que el robot no deslice.
+
+- Modelo Cinemático Inverso
+El procedimiento es prácticamente igual:
+1. Comprobar si $\Omega(B) * A = 0$.
+2. Si la ecuación anterior es 0, es un sistema determinado (todas las ruedas son giratorias).
+3. Si la ecuación es distinta de 0, se calculará $\Omega(B) * A * V_C$ y se igualarán todos sus elementos a 0 para que el robot no deslice.
