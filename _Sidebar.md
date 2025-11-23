@@ -3,4 +3,5 @@
    - [Iniciación a la Transferencia de Conocimiento](https://github.com/IvanCS-Chenfu/Master/wiki/Iniciaci%C3%B3n-a-la-Transferencia-de-Conocimiento)
    - [Modelado y Control de Sistemas Mecatrónicos y Robots](https://github.com/IvanCS-Chenfu/Master/wiki/Modelado-y-Control-de-Sistemas-Mecatr%C3%B3nicos-y-Robots)
    - [Tiempo Real para Sistemas Mecatrónicos](https://github.com/IvanCS-Chenfu/Master/wiki/Tiempo-Real-para-Sistemas-Mecatr%C3%B3nicos)
+   - [Sistemas de Control Inteligente](https://github.com/IvanCS-Chenfu/Master/wiki/Sistemas-de-Control-Inteligente)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
