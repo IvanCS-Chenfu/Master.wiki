@@ -1,12 +1,26 @@
 # Índice
 - [1. Introducción al Control Borroso](#1-Introducción-al-Control-Borroso)
+
 - [2. Teoría de Conjuntos Borrosos](#2-Teoría-de-Conjuntos-Borrosos)
+
 - [3. Reglas e Inferencia Borrosa](#3-Reglas-e-Inferencia-Borrosa)
+
 - [4. Control Borroso](#4-Control-Borroso)
+
 - [5. Modelado NeuroBorroso](#5-Modelado-NeuroBorroso)
+
 - [6. Estabilidad de Sistemas de Control Borroso](#6-Estabilidad-de-Sistemas-de-Control-Borroso)
+
 - [8. Introducción a la Inteligencia Computacional](#8-Introducción-a-la-Inteligencia-Computacional)
+   - [8.1. La Inteligencia Artificial]
+   - [8.2. Enfoque Simbólico de la IA]
+   - [8.3. Inductivo de la IA: La inteligencia Computacional]
+
 - [9. Redes Neuronales Recurrentes](#9-Redes-Neuronales-Recurrentes)
+   - [9.1. Introducción a las Redes Neuronales Recurrentes](#91-Introducción-a-las-Redes-Neuronales-Recurrentes)
+   - [9.2 La Red de Hopfied Discreta](#92-La-Red-de-Hopfied-Discreta)
+   - [9.3. La Red de Hopfield como Memoria Asociativa Dinámica](#93-La-Red-de-Hopfield-como-Memoria-Asociativa-Dinámica)
+   - [9.4. La Red de Hopfield en Problemas de Optimización](#94-La-Red-de-Hopfield-en-Problemas-de-Optimización)
 
 # 1. Introducción al Control Borroso
 # 2. Teoría de Conjuntos Borrosos
@@ -332,10 +346,47 @@ $$
 \end{pmatrix}
 $$
 
-Sin embargo, si el patrón dado es exáctamente igual de parecido a varios patrones aprendidos, el sistema no es capaz de estabilizarse. Tras varias iteraciones volvería al mismo punto de partida.
+Sin embargo, si el patrón dado es exáctamente igual de parecido a varios patrones aprendidos, el sistema no es capaz de estabilizarse. Tras varias iteraciones volvería al mismo punto de partida. 
+
 <p align="center">
    <img width="275" height="220" alt="image" src="https://github.com/user-attachments/assets/4eb72e1b-962f-45fa-ade5-f3a3e0b57cfe" />
 </p>
 
+Los patrones a memorizar deben ser ortogonales, es decir, deben ser diferentes uno del otro en $\frac{N}{2}$ componentes (siendo $N$ el número de neuronas).
+
+Se pueden almacenar y recuperar
+- Con un error nulo: $<= \frac{N}{4ln(N)}$ patrones
+- Con un error mínimo: $< 0.15N$ patrones.
+
+
+## 7.12. Repaso
+[video](https://www.youtube.com/watch?v=G64rneL9BZI)
+
 # 8. Introducción a la Inteligencia Computacional
+## 8.1. La Inteligencia Artificial
+## 8.2. Enfoque Simbólico de la IA
+## 8.3. Inductivo de la IA: La inteligencia Computacional
+### 8.3.1. Sistemas Difusos
+### 8.3.2. Computación Evolutiva
+### 8.3.3. Sistemas Basados en Inteligencia Colectiva
+### 8.3.4. Redes Neuronales Artificiales
+
 # 9. Redes Neuronales Recurrentes
+## 9.1. Introducción a las Redes Neuronales Recurrentes
+Se caracterizan por crear bucles en las neuronas mediante conexiones recurrentes. Pueden existir neuronas que se conectan consigo mismas (autoconexiones), conexiones entre neuronas de una misma capa, e incluso conexiones de neuronas de una capa con neuronas de capas anteriores.
+
+La idea es evolucionar los datos de la red desde un estado inicial hasta que las activaciones de todas las neuronas no se modifiquen (punto estable).
+
+## 9.2 La red de Hopfied Discreta
+Al no comunicarse cada neurona consigo misma, la diagonal de la matriz es 0. Los valores que trata la red de Hopfield son 2: 1 y -1. El valor de los estados de las neuronas siguen la siguiente nomenclatura $s(t)$, siendo $t = 0$ el instante inicial.
+
+La actualización de los valores puede ser secuencial (asíncrona) o en paralelo (síncrona). En la secuencial, en cada iteración se elige aleatoriamente una neurona (que sea distinta a la anterior) y se actualiza su valor. En paralelo, se actualizan simultáneamente todas las unidades.
+
+Las salidas de la neurona devolverán un valor dependiendo si la suma neta de las entradas da un valor mayor o menor a un umbral $\theta_i$.
+
+Se pretende que cada elemento del sumatorio de la suma neta sea positivo. Por ello se intentará que $w_{ij} > 0$ si $s_i * s_j = 1$ (concordancia entre estados) y se intentará que $w_{ij} < 0$ si $s_i * s_j = -1$ (discordancia entre estados).
+
+La matriz es simétrica ya que $w_{ij} = w_{ji}$ por ello, como cada peso se cuenta doblemente, querremos minimizar: $ E(k) = \frac{1}{20} * \sum_{i=1}^N \sum_{j=1}^N (w_{ij}*s_i(k)*s_j(k)) - \sum_{i=1}^N \theta_i*s_i(k)$. El estado de la energía debe o decrecer o mantenerse igual $E(k+1) <= E(k)$. Con esto se consigue que en un número finito de pasos, el estado corresponada a un mínimo local de la función de energía.
+
+## 9.3. La red de Hopfield como Memoria Asociativa Dinámica
+## 9.4. La red de Hopfield en Problemas de Optimización
