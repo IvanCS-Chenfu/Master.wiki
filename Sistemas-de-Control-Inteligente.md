@@ -49,7 +49,7 @@
    - Si $w_ji > 0$: Excitadora.
    - Si $w_ji < =$: Inhibitoria.
    - Si $w_ji = 0$: Neutra.
-- Entrada Neta: Es la suma de lo que le llega finalmente a la neurona. Sigue la siguiente ecuación $\sum_{i=0}^{N}(w_ji * x_j)$.
+- Entrada Neta: Es la suma de lo que le llega finalmente a la neurona. Sigue la siguiente ecuación $\sum_{j=1}^{N}(w_ji * x_j)$.
 - Función de Activación: Regla matemática la cual tiene como entrada la entrada neta. Si el valor es mayor a un Umbral de Activación, la neurona se activa. Las funciones pueden ser escalón, identidad, lineal mixta, ReLU, etc.
 - Función de Salida: Tiene como entrada el valor de la función de activación y devuelve la salida de la neurona $y_i$. Este valor se puede multiplexar. Las funciones pueden ser escalón, mixta, sigmoidal, Gauss, etc.
 
@@ -156,5 +156,185 @@ Un valor de $\alpha$ hará que tarde más en aprender un patrón pero es más co
 
 [PDF Percepción.pdf](https://github.com/user-attachments/files/23696309/Tema.9.pdf)
 
+Ejemplo (Puerta XOR). Vamos a utilizar la función de activación sigmoidal.
+
+<p align="center">
+   <img width="609" height="258" alt="image" src="https://github.com/user-attachments/assets/c3ea5524-de50-434b-afe3-81932d9bb2a2" />
+</p>
+
+- La suma neta es igual a: $Net = \sum_{j=1}^{N}(w_ji * x_j) - \theta$
+- La función de Activación es igual a la identidad: $A(Net) = \frac{1}{1 + e^{-Net}}$
+- La función de Salida es igual al escalón desplazado: $S(A_6) = 0 si A_6 <= 0.5$ o $S(A_6) = 1 si A_6 > 0.5$.
+
+Empezaremos con estos valores ($N$ son los valores de $\theta$).
+
+<p align="center">
+   <img width="807" height="376" alt="image" src="https://github.com/user-attachments/assets/c89dc455-8bd4-4fb6-957b-98cb04537efb" />
+   <img width="295" height="444" alt="image" src="https://github.com/user-attachments/assets/f0aeaf1b-3a0b-4eba-8f70-d9af2621565a" />
+</p>
+
+Los primeros valores de entrada serán $x_1 = 1$ y $x_2 = 1$ (queriendo un resultado deseado de $y_d = 0$).
+
+<p align="center">
+   <img width="609" height="250" alt="image" src="https://github.com/user-attachments/assets/842e8d1a-d281-4871-8bfa-2f78d7d96975" />
+</p>
+
+Propagamos el error hacia atrás viendo cómo actúa cada peso sobre el error final. El gradiente de cada neurona se calcula como $\delta_K = F'(Net_k) * \sum (\delta_j * w_kj)$ siendo $F'(Net_k) = y_k * (1-y_k)$.
+
+Un ejemplo puede ser: $\delta_1 = F'(Net_1) * (\delta_3 * w_13 + \delta_4 * w_14 + \delta_5 * w_15)$.
+
+Con esto calculamos el nuevo peso $w_jk(t+1) = w_jk(t) + \alpha * \delta_K * y_j$
+
+<p align="center">
+   <img width="818" height="384" alt="image" src="https://github.com/user-attachments/assets/e849fe0d-c6cd-440f-946d-59b9ceae0e3e" />
+</p>
+
+Al igual que en el perceptrón, se ejecuta este proceso hasta que el error sea 0. Cuando esto ocurra se pasa a los siguientes valores de entrada para aprender un nuevo patrón. Esto provoca que se pueda olvidar patrones antiguos, por lo que hay que volver a empezar hasta que todo esté correcto.
+
+https://github.com/user-attachments/assets/8fabcf83-7b55-40c8-b90f-142710669b78
+
+La función sigmoidal es buena para valores de entrada y salida binarios. Sin emabrgo, para utilizar valores reales es mejor utilizar una función Gausiana o la Tangente Hiperbólica.
+
+Hay veces que la RNA puede estancarse en un mínimo de la función de coste/error sin que esa sea la solución. En este caso se debe probar:
+- Normalizar los datos de entrada/salida: Los rangos de presiones, temperatura y humedad son totalmente diferentes. Normalizar es reducir al promedio y dividir entre la varianza. $x_i' = \frac{x_i - x_{media}}{\sigma^2}$. Si una red se entrena con datos normalizados se le deben introducir datos normalizados.
+- Modificar los parámetros de Aprendizaje: $0.05 < \alpha < 0.3$ o un $\alpha$ adaptativo que según vaya bajando el error, $\alpha$ también disminuya ($\frac{1}{F''(x)}$. Se recomienda que los pesos iniciales se encuentren entre 0 y 0.5. Se tiene que tener en cuenta que si una red se entrena poco puede ser que el error sea mayor, sin embargo, si la red se entrena demasiado aprenderá demasiado sobre los ejemplo y no tendrá capacidad de generalizar en otros casos.
+- Utilizar otros pesos iniciales
+- Modificar el orden en que se ingresan los patrones.
+- Añadir neuronas ocultas y/o capas: No hay regla/método general para definir la cantidad de capas ni de neuronas a utilizar. Se suelen añadir si no se llega al resultado y eliminar si el tiempo es demasiado largo. Separar el número de neuronas en 2 capas ocultas el apredizaje tiende a ser un poco más rápido. Suele ser prueba y error, sin embargo, hay algoritmos que calculan las cantidades óptimas de neuronas como algoritmos genéticos, AutoMLP o Cota de Baum & Haussier ($N > \frac{32W}{\varepsilon} * ln(\frac{32M}{\varepsilon})$).
+
+## 7.10. Evaluación de una RNA
+Una vez entrenada la RNA comprobaremos si con patrones diferentes a los usados durante el entrenamiento, funciona correctamente. Utilizaremos la Matriz de Confusión. Esta matriz puede aumentar el tamaño si hay más salidas.
+
+<p align="center">
+   <img width="721" height="369" alt="image" src="https://github.com/user-attachments/assets/6bc5202b-9c3c-4956-b45a-a47d98df9051" />
+   <img width="479" height="236" alt="image" src="https://github.com/user-attachments/assets/150f6897-da5e-4ecb-ad20-569e21f35546" />
+</p>
+
+- Exactitud: $E = \frac{VP+VN}{VP+VN+FP+FN}$. Ejemplo anterior = 91%.
+- Precisión: $P = \frac{VP}{FP}$. Ejemplo anterior = 50%.
+- Recuperación: $R = \frac{VP}{VP+FN}$. Ejemplo anterior = 11%.
+- F1 Score: $F1 = 2 *  \frac{P*R}{P+R}$ o $F\beta = \frac{P*R}{\beta^2P+R}$. $\beta$ indica quien tiene más peso entre $P$ y $R$.
+
+## 7.11. Redes de Hopfield
+Es una RNA que utiliza el método Hebbiano (aprendizaje no supervisado y off-line) y monocapa. Las salidas de cada una de las neuronas de la capa son entradas de todas las demás neuronas menos la suya.
+
+<p align="center">
+   <img width="863" height="490" alt="image" src="https://github.com/user-attachments/assets/3b6682bd-7753-4ae5-b2b9-8bac714e5720" />
+</p>
+
+Estas neuronas son similares a las neuronas biológicas que tratan la meoria asociativa (acordarse de alguien por oler un perfume, acordarte de un temario por comer chicle de ese sabor...). En cuanto al sistema artificial, esto hará que teniendo un patrón perturbado o parecido a uno de los patrones aprendidos, el sistema devolverá el patrón que más se asemeje entre los aprendidos.
+
+Utilizaremos el ejemplo de 4 entradas (cuatro cuadrados) y queremos aprender 2 patrones (los cuadrados claros son -1 y los oscuros 1).
+
+<p align="center">
+   <img width="820" height="263" alt="image" src="https://github.com/user-attachments/assets/e92621ec-6b02-46b9-afa1-5283aed92a36" />
+</p>
+
+Para crear los pesos de cada una de las neuronas utilizaremos el siguiente producto vectorial $Patron_i^T\times Patron_i$. Obtendremos una matriz a la que le quitaremos la diagonal ya que las neuronas no tienen como entrada sus propias salidas. Si en el ejemplo $Patron_1 = [1, \ 1, -1, -1]$ y $Patron_2 = [-1, -1, \ 1, \ 1]$ obtenemos las siguientes matrice.
+
+$$
+\begin{pmatrix}
+1 \\
+1 \\
+-1 \\
+-1
+\end{pmatrix} \times
+\begin{pmatrix}
+1 & 1 & -1 & -1
+\end{pmatrix} =
+\begin{pmatrix}
+1 & 1 & -1 & -1 \\
+1 & 1 & -1 & -1 \\
+-1 & -1 & 1 & 1 \\
+-1 & -1 & 1 & 1
+\end{pmatrix} \rightarrow
+\begin{pmatrix}
+0 & 1 & -1 & -1 \\
+1 & 0 & -1 & -1 \\
+-1 & -1 & 0 & 1 \\
+-1 & -1 & 1 & 0
+\end{pmatrix}
+$$
+
+$$
+\begin{pmatrix}
+-1 \\
+-1 \\
+1 \\
+1
+\end{pmatrix} \times
+\begin{pmatrix}
+-1 & -1 & 1 & 1
+\end{pmatrix} =
+\begin{pmatrix}
+1 & 1 & -1 & -1 \\
+1 & 1 & -1 & -1 \\
+-1 & -1 & 1 & 1 \\
+-1 & -1 & 1 & 1
+\end{pmatrix} \rightarrow
+\begin{pmatrix}
+0 & 1 & -1 & -1 \\
+1 & 0 & -1 & -1 \\
+-1 & -1 & 0 & 1 \\
+-1 & -1 & 1 & 0
+\end{pmatrix}
+$$
+
+Para que mi red neuronal aprenda ambos patrones sumaremos las 2 matrices conseguidas anteriormente.
+
+$$
+\begin{pmatrix}
+0 & 1 & -1 & -1 \\
+1 & 0 & -1 & -1 \\
+-1 & -1 & 0 & 1 \\
+-1 & -1 & 1 & 0
+\end{pmatrix} +
+\begin{pmatrix}
+0 & 1 & -1 & -1 \\
+1 & 0 & -1 & -1 \\
+-1 & -1 & 0 & 1 \\
+-1 & -1 & 1 & 0
+\end{pmatrix} =
+\begin{pmatrix}
+0 & 2 & -2 & -2 \\
+2 & 0 & -2 & -2 \\
+-2 & -2 & 0 & 2 \\
+-2 & -2 & 2 & 0
+\end{pmatrix}
+$$
+
+Esta será la matriz de pesos.
+
+<p align="center">
+   <img width="766" height="431" alt="image" src="https://github.com/user-attachments/assets/9196e5e1-af73-4f21-ba01-dbc3614fd936" />
+</p>
+
+Dado ahora un patrón diferente a los 2 aprendidos, comprobamos que patrón de los aprendidos es el más parecido.
+<p align="center">
+   <img width="247" height="230" alt="image" src="https://github.com/user-attachments/assets/6679458b-9df2-4554-bb1f-107c008c8504" />
+</p>
+
+$$
+\begin{pmatrix}
+-1 & -1 & 1 & 1
+\end{pmatrix} \times
+\begin{pmatrix}
+0 & 2 & -2 & -2 \\
+2 & 0 & -2 & -2 \\
+-2 & -2 & 0 & 2 \\
+-2 & -2 & 2 & 0
+\end{pmatrix} = 
+\begin{pmatrix}
+2 & 6 & -2 & -2
+\end{pmatrix} \rightarrow
+\begin{pmatrix}
+1 & 1 & -1 & -1
+\end{pmatrix}
+$$
+
+Sin embargo, si el patrón dado es exáctamente igual de parecido a varios patrones aprendidos, el sistema no es capaz de estabilizarse. Tras varias iteraciones volvería al mismo punto de partida.
+<p align="center">
+   <img width="275" height="220" alt="image" src="https://github.com/user-attachments/assets/4eb72e1b-962f-45fa-ade5-f3a3e0b57cfe" />
+</p>
 # 8. Introducción a la Inteligencia Computacional
 # 9. Redes Neuronales Recurrentes
