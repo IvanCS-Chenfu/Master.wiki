@@ -152,7 +152,9 @@ Un valor de $\alpha$ hará que tarde más en aprender un patrón pero es más co
    - Conveniente usar un $\alpha$ entre 0.05 y 0.3.
    - Normalmente los valores de $w_i$ se encuentran entre -0.5 y 0.5.
 
-## 7.6. RNA Back Propagation
+## 7.6. RNA Back Propagation (MultiPerceptrón)
+
+[PDF Percepción.pdf](https://github.com/user-attachments/files/23696309/Tema.9.pdf)
 
 # 8. Introducción a la Inteligencia Computacional
 # 9. Redes Neuronales Recurrentes
