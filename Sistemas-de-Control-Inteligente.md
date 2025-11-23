@@ -1,1 +1,158 @@
 # Índice
+- [1. Introducción al Control Borroso](#1-Introducción-al-Control-Borroso)
+- [2. Teoría de Conjuntos Borrosos](#2-Teoría-de-Conjuntos-Borrosos)
+- [3. Reglas e Inferencia Borrosa](#3-Reglas-e-Inferencia-Borrosa)
+- [4. Control Borroso](#4-Control-Borroso)
+- [5. Modelado NeuroBorroso](#5-Modelado-NeuroBorroso)
+- [6. Estabilidad de Sistemas de Control Borroso](#6-Estabilidad-de-Sistemas-de-Control-Borroso)
+- [8. Introducción a la Inteligencia Computacional](#8-Introducción-a-la-Inteligencia-Computacional)
+- [9. Redes Neuronales Recurrentes](#9-Redes-Neuronales-Recurrentes)
+
+# 1. Introducción al Control Borroso
+# 2. Teoría de Conjuntos Borrosos
+# 3. Reglas e Inferencia Borrosa
+# 4. Control Borroso
+# 5. Modelado NeuroBorroso
+# 6. Estabilidad de Sistemas de Control Borroso
+# 7. Videos Youtube Redes Neuronales Artificiales
+[video](https://www.youtube.com/watch?v=HaSNxHCYyf0)
+## 7.1. Ventajas
+- Aprendizaje Adaptativo: Tiene un periodo de entrenamiento en el que obtiene los datos de la información dada por el usuario y obtiene un patrón.
+- Autoorganización: Durante su entrenamiento cambian las formas en las que las neuronas se conectan entre ellas.
+- Tolerancia a Fallos: Tiene cierta flexibilidad (presenta soluciones aunque no se le presenten todos los datos).
+- Operación en Tiempo Real: Una red neuronal ya entrenada tarda muy poco tiempo en ejecutarse.
+- Fácil Inserción en la Tecnología Existente: Es fácil de utilizar en cualquier tecnología existente.
+
+## 7.2. Neuronas Biológicas
+
+<p align="center">
+   <img width="604" height="377" alt="image" src="https://github.com/user-attachments/assets/98151c21-dc1a-4230-be68-55c98aa0906d" />
+</p>
+
+- Dendritas: La neurona obtiene información del exterior.
+- Axón: Las neuronas generan una salida al exterior (otra neurona o a un órgano).
+- Botones (pie): Multiplexan la salida para entregar la misma salida a varios elementos.
+- Sinópsis: Conexion entre varias neuronas (hay un espacio entre ellas por el que se envían neurotransmisores o descargas eléctricas). En el cerebro hay aproximadamente 10000 conexiones por cada neurona.
+   - Sinópsis Excitadora: Lo recibido hace que la neurona aumente su estado (se cargue).
+   - Sinópsis Inhibidora: Lo recibido hace que la neurona disminuya su estado (se descargue).
+   - Sinópsis Neutra: Lo recibido no afecta a la neurona.
+   - Cuando una neurona se carga hasta un umbral, envía una señal de activación por su axón.
+
+## 7.3. Neuronas Artificiales
+
+<p align="center">
+   <img width="592" height="281" alt="image" src="https://github.com/user-attachments/assets/14032912-5aed-4d68-8794-ad5183e4d9f5" />
+</p>
+
+- Conexiones de entrada ($x_j$): La neurona recibe $N$ valores de entrada. Este valor será un número que se encontrará en un intervalo (puede ser el intervalo $[-\infty, \infty]$.
+- Pesos de las Conexiones ($w_ji$): Cada valor de entrada entará multiplicada por un peso. El subíndice $ji$ significa que ese es el peso de la rama que va desde la neurona $j$ hasta la neurona $i$.
+   - Si $w_ji > 0$: Excitadora.
+   - Si $w_ji < =$: Inhibitoria.
+   - Si $w_ji = 0$: Neutra.
+- Entrada Neta: Es la suma de lo que le llega finalmente a la neurona. Sigue la siguiente ecuación $\sum_{i=0}^{N}(w_ji * x_j)$.
+- Función de Activación: Regla matemática la cual tiene como entrada la entrada neta. Si el valor es mayor a un Umbral de Activación, la neurona se activa. Las funciones pueden ser escalón, identidad, lineal mixta, ReLU, etc.
+- Función de Salida: Tiene como entrada el valor de la función de activación y devuelve la salida de la neurona $y_i$. Este valor se puede multiplexar. Las funciones pueden ser escalón, mixta, sigmoidal, Gauss, etc.
+
+Una Red Neuronal Artificial (RNA) común se ve así (siendo cada bloque negro una neurona).
+
+<p align="center">
+   <img width="608" height="371" alt="image" src="https://github.com/user-attachments/assets/af4791ad-565f-45fa-ba99-d154b21b99d1" />
+</p>
+
+Los componentes de una RNA son: 
+- La capa de Entrada tendrá tantas neuronas como entradas queremos darle al sistema.
+- La capa de Salida tendrá tantas neuronas como salidas queremos darle al sistema.
+- Las capas Ocultas tendrán tantos niveles y tantas neuronas por nivel como lo exija el problema (si el problema es complejo se necesitarán más). Existen distintos modelos de RNA los cuales dan una idea de como utilizarlos.
+
+## 7.4. Modelos de RNA
+El modelo de RNA a elegir depende de: 
+- El tipo de Información E/S: Pueden manejar valores binarios o valores continuos dentro de un rango. De esto dependerá la Función de Activación y la Función de Salida a elegir. Es importante saber el Tipo de Asociación de Información E/S.
+
+   - Heteroasociativa (Aprendizaje Supervisado): Se le dan a la RNA un conjunto de patrones de entrada y una salida deseada para cada patrón. Mi RNA tiene que aprender a asociar los datos de entrada con las salidas deseadas.
+
+<p align="center">
+   <img width="556" height="182" alt="image" src="https://github.com/user-attachments/assets/69b3bf46-ce19-44c5-a12e-d98a85a75094" />
+</p>
+
+   - Autoasociativa (Aprendizaje No Supervisado): Se le dan a la RNA un conjunto de patrones de entrada. Mi RNA tiene que aprender a diferenciar y a agrupar los patrones.
+
+<p align="center">
+   <img width="1071" height="319" alt="image" src="https://github.com/user-attachments/assets/75d4c5d2-1f3f-41e2-b84c-e92be93e2be2" />
+</p>
+
+- La topología de la red
+   - Cantidad de Capas: Multicapa, Bicapa o Monocapa
+
+<p align="center">
+   <img width="625" height="431" alt="image" src="https://github.com/user-attachments/assets/b4e9303a-538b-4c2c-94c2-978016b5ae1a" />
+</p>
+
+   - Cantidad de Neuronas por Capa.
+   - Tipo y Grado de Conectividad entre Neuronas: Es total si cada neurona de una capa anterior se conecta con todas las neuronas de la siguiente capa. Es parcial si no lo hace (esto se hace cuando en las capas ocultas hay tantas neuronas que la memoria RAM no puede tratar todos lo pesos).
+
+   - Formas de Conexión: Puede existir la propagación hacia alante o hacia atrás (neuronas de la misma capa, de la capa anterior o a sí misma).
+
+- La estrategia de entrenamiento a utilizar.
+   - Supervisado: Un agente externo suministra información extra al algoritmo para que pueda aprender.
+   - No Supervisado: Solo se suministran los datos de entrada y la RNA aprende a clasificar los datos.
+   - Off-line: Una vez aprendido, no olvida lo aprendido pero no aprende cuando va funcionando.
+   - On-line: Una vez aprendido, cuando esté siendo utilizado seguirá aprendiendo.
+
+<p align="center">
+   <img width="1328" height="596" alt="image" src="https://github.com/user-attachments/assets/fad4d723-32aa-4e13-a878-39e47cfdca15" />
+</p>
+
+   - Por Corrección de Error: Se ajustan los pesos de la red para minimizar el error entre una salida deseada y la dada por la RSA.
+   - Estocástico: Los pesos se cambian al azar.
+   - Por Refuerzo: Se busca minimizar el error pero utilizamos una función la cual da una valoración de la salida dada por la red (Es como el juego de frío, templado o caliente).
+   - Hebbiano: Se basa en las neuronas del gusto, el olfato y el oido.
+   - Competitivo / Cooperativo: Las neuronas hacen un trabajo conjunto para realizar una ordenación global y finalmente compiten entre ellas para realizar un ajuste fino.
+
+## 7.6. RNA Perceptrón
+El perceptrón es una RNA monocapa y neurona única.
+
+<p align="center">
+   <img width="961" height="333" alt="image" src="https://github.com/user-attachments/assets/bbc00dee-0b72-4cea-89aa-a1ade7dce0f6" />
+</p>
+
+Es una RNA de tipo Corrección de Error (Supervisado y Off-line). Se basa en aprendizaje por repetición hasta conseguir un error máximo querido.
+
+<p align="center">
+   <img width="335" height="344" alt="image" src="https://github.com/user-attachments/assets/93e77e66-833a-46dd-90d1-14d4ca6f3160" />
+</p>
+
+Lo que realiza este proceso es separar 2 patrones (naranja y azul). Ajustará los pesos de sus dos entradas con el fin de pasar de la linea de la primera imagen a la de la segunda.
+
+<p align="center">
+   <img width="318" height="287" alt="image" src="https://github.com/user-attachments/assets/c13f90bc-a9d7-4bdb-bf74-412708f4d5d0" />
+   <img width="644" height="556" alt="image" src="https://github.com/user-attachments/assets/030885e4-fda3-4161-a8e8-43b3c427d02e" />
+</p>
+
+En un principio la red neuronal obtiene un patrón, dice que es naranja, comprueba que en realidad debería ser azul y finalmente ajusta los pesos para intentar que la próxima vez ese patrón sea azul.
+
+Un ejemplo práctico sería el siguiente. Queremos realizar una puerta AND con una neurona. La neurona empezará así.
+
+<p align="center">
+   <img width="937" height="318" alt="image" src="https://github.com/user-attachments/assets/17b9eb61-1dfb-4a8d-a2ff-0ac19baeb6bb" />
+</p>
+
+- La suma neta es igual a: $Net = x_1 * w_1 + x_2 * w_2 - \theta$
+- La función de Activación es igual a la identidad: $A(Net) = Net$
+- La función de Salida es igual al escalón: $S(A) = 0 si A <= 0$ o $S(A) = 1 si A > 0$.
+
+Tenemos las entradas $x_1 = 1$ y $x_2 = 0$ (esto debería dar $y_d = 0$). Utilizando las funciones anteriores tenemos que: $1 * 0.5 + 0 * 0.5 - 0.2 = 0.3 > 0 \rightarrow y = 1$. 
+
+Como hay un error ajustamos el peso con la siguiente ecuación $\Delta W_i = (Y - Y_d) * X_i * \alpha$ (siendo $\alpha$ el coeficiente/tasa de entrenamiento). Ajustamos el peso con un valor de $\alpha = 0.3$: $\Delta W_1 = (1 - 0) * 1 * 0.3 = 0.3 \rightarro W_1 = 0.5 - 0.3 = 0.2$ y $\Delta W_2 = (1 - 0) * 0 * 0.3 = 0 \rightarro W_2 = 0.5 - 0 = 0.5$. Este proceso se repite hasta que con las entradas $x_1 = 1$ y $x_2 = 0$ obtengamos el valor querido. Cuando esto se obtenga, pasamos al siguiente patrón (por ejemplo $x_1 = 0$ y $x_2 = 1$). Finalmente se comprueban todos los patrones por si al modificar los últimos pesos se ha creado un error en patrones anteriores.
+
+Un valor de $\alpha$ hará que tarde más en aprender un patrón pero es más complicado que lo olvide al aprender patrones nuevos.
+
+- Recomendaciones de Perceptrón
+   - Utilizar el valor del umbral $\theta$ como un peso más que se pueda cambiar.
+   - Se suele trabajar solo con valores binarios.
+   - Conveniente usar un $\alpha$ entre 0.05 y 0.3.
+   - Normalmente los valores de $w_i$ se encuentran entre -0.5 y 0.5.
+
+## 7.6. RNA Back Propagation
+
+# 8. Introducción a la Inteligencia Computacional
+# 9. Redes Neuronales Recurrentes
