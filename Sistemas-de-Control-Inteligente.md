@@ -336,5 +336,6 @@ Sin embargo, si el patrón dado es exáctamente igual de parecido a varios patro
 <p align="center">
    <img width="275" height="220" alt="image" src="https://github.com/user-attachments/assets/4eb72e1b-962f-45fa-ade5-f3a3e0b57cfe" />
 </p>
+
 # 8. Introducción a la Inteligencia Computacional
 # 9. Redes Neuronales Recurrentes
