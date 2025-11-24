@@ -690,3 +690,9 @@ Ventajas:
 <p align="center">
    <img width="1156" height="354" alt="image" src="https://github.com/user-attachments/assets/5188e162-c886-453e-871c-ab325ee91c17" />
 </p>
+
+Necesitamos sacar el punto de máxima potencia
+
+<p align="center">
+   <img width="482" height="340" alt="image" src="https://github.com/user-attachments/assets/160a49eb-10e9-4656-bc4f-deb367693262" />
+</p>
