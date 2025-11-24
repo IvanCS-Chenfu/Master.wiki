@@ -30,6 +30,9 @@
    - [5.4. Resultados](#54-Resultados)
    - [5.5. Conclusiones](#55-Conclusiones)
 
+- [6. Electrónica](#6-Electrónica)
+
+- [7. Modelado de Sistemas Fotovoltaicos](#7-Modelado-de-Sistemas-Fotovoltaicos)
 
 # 0. Tutoriales
 Hablaremos de cosas importantes aprendidas en el tutorial.
@@ -666,3 +669,7 @@ A continuación se observarán las respuestas ante escalón de cada uno de los m
 [Grabación de pantalla desde 20-11-25 20:01:39.webm](https://github.com/user-attachments/assets/19dc6a43-e2f8-410f-901b-d39f984e8bab)
 
 ## 5.5. Conclusiones
+
+# 6. Electrónica
+
+# 7. Modelado de Sistemas Fotovoltaicos
