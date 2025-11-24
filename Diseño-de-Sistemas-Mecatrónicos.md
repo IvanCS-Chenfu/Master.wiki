@@ -673,3 +673,13 @@ A continuación se observarán las respuestas ante escalón de cada uno de los m
 # 6. Electrónica
 
 # 7. Modelado de Sistemas Fotovoltaicos
+
+Problemas:
+- Variabilidad instantánea: Pega un subidón o una bajada en un momento.
+- Drante un momento del día.
+- No todos los días da lo mismo.
+[fuente](https://demanda.ree.es/visiona/peninsula/demandaau/total/2025-08-15)
+
+<p align="center">
+   <img width="553" height="405" alt="image" src="https://github.com/user-attachments/assets/52b98779-6877-4e51-9cdf-1efcddfaaefa" />
+</p>
