@@ -683,3 +683,10 @@ Problemas:
 <p align="center">
    <img width="553" height="405" alt="image" src="https://github.com/user-attachments/assets/52b98779-6877-4e51-9cdf-1efcddfaaefa" />
 </p>
+
+Ventajas:
+- [Precio](https://www.omie.es/)
+
+<p align="center">
+   <img width="1156" height="354" alt="image" src="https://github.com/user-attachments/assets/5188e162-c886-453e-871c-ab325ee91c17" />
+</p>
