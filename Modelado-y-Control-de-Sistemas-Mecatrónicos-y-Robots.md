@@ -29,6 +29,9 @@
 
 - [6. Modelo Cinemático de un Robot con Ruedas](#6-Modelo-Cinemático-de-un-Robot-con-Ruedas)
 
+- [Trabajo Final](https://github.com/DiegoCaruanaMontes/MANIPULADOR-MOVIL/wiki)
+
+
 # 1. Pose
 
 Todo está explicado [aquí](https://github.com/IvanCS-Chenfu/Manipulator-Robot/wiki/Transformaciones)
@@ -923,3 +926,4 @@ El procedimiento es prácticamente igual:
 
 
 ```matlabFunction(DK, 'Vars', Q, 'File', 'DK.m');```
+
