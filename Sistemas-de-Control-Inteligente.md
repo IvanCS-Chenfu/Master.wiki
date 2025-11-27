@@ -22,6 +22,8 @@
    - [9.3. La Red de Hopfield como Memoria Asociativa Dinámica](#93-La-Red-de-Hopfield-como-Memoria-Asociativa-Dinámica)
    - [9.4. La Red de Hopfield en Problemas de Optimización](#94-La-Red-de-Hopfield-en-Problemas-de-Optimización)
 
+- [10. Redes Neuronales Competitivas y Autoorganizadas](#10-Redes-Neuronales-Competitivas-y-Autoorganizadas)
+
 # 1. Introducción al Control Borroso
 # 2. Teoría de Conjuntos Borrosos
 # 3. Reglas e Inferencia Borrosa
@@ -390,3 +392,52 @@ La matriz es simétrica ya que $w_{ij} = w_{ji}$ por ello, como cada peso se cue
 
 ## 9.3. La red de Hopfield como Memoria Asociativa Dinámica
 ## 9.4. La red de Hopfield en Problemas de Optimización
+
+# 10. Redes Neuronales Competitivas y Autoorganizada
+No supervisado: información en bruto sin saber nada más
+
+## 10.1. Redes Neuronales Competitivas no Supervisadas
+Parecidas a K-Medias
+Medidas de similitud -> Error cuadrático (la más tipica)
+- Competitiva: Proceso de competición (entre las neuronas ganará la que esté más cerca) (como el k-means)
+- Mapas Autoorganizados: No solo aprende la que gana sino también las vecinas
+
+En todo tipo de algoritmo de aprendizaje hay que tener en cuanta la topología de la red, la dinámica de la computación y el teorema
+
+En esta, las entradas son los parámetros (número de neuronas de entradas) y las salidas son los clusters (número de salidas). La salida será todo a 0 menos la que gana que estará a 1.
+
+<img width="650" height="548" alt="image" src="https://github.com/user-attachments/assets/fe6d3bc0-1c0c-4a3e-8a1b-4cba87ab52ce" />
+
+El valor inicial de las neuronas se suele utilizar el valor de los parámetros de N muestras
+
+Época: Cada vez que se introduce todo a la red neuronal.
+
+Potencial sináptico (no tengo que aprenderme la fórmula): Se calcula el potencial sináptico a cada neurona de salida. Gana el que tenga mayor valor. Solo se activa la mayor y las demas 0.
+
+Regla de aprendizaje: Agrupa los patrones de entrada en N clases. Los centroides serán los pesos sinápticos de la red.
+
+\eta es la tasa de aprendizaje: Si eta es 1, el peso sináptico es el nuevo valor más cercano. Si eta es 0, el peso sináptico es igual al anterior. Un valor medio coje un valor entre ambos. Es mejor que eta vaya cambiando de 1 a 0 respecto al tiempo.
+
+
+## 10.2. Teoria de la Resonancia Adaptativa
+No se dice a priori el número de grupos. A la red le dices: Vas a empezar por K y si necesitas más vas añadiendo. ART1: Solo para binarios. ART2: para todo.
+
+Gana la de mayor h.
+
+La topología es igual.
+
+Utiliza un patrón de vigilancia. Si la distancia es menor a una cantidad dicha, es de ese grupo. Si tenemos un radio grande, pocos grupos, si tenemos un radio pequeño, muchos grupos.
+
+## 10.3. Redes Neuronales Autoorganizadas
+
+En los anteriores las neuronas están aisladas. En este, hay un nexo de unión entre los pesos sinápticos. Si se mueve un centro se mueven algo los demás.
+
+Hay competición, gana una. Sin embargo hay una cooperación (tirando de las otras con una teoría de vecindad).
+
+La topología es rara, todas las entradas se conectan con todas las neuronas. Estas neuronas están conectadas. Sirve para bajar de dimensión a las entradas.
+
+Hay una relación de vecindad: 1 cuando están pegadas, 0.5 si es la siguiente y 0 si es la siguiente.
+
+Eta modifica tanto la que gana como a los vecinos mediante la funcion de vecindad.
+
+En todos los métodos tiene relación con los datos de entrada ¿?¿?¿?¿
