@@ -668,6 +668,18 @@ A continuación se observarán las respuestas ante escalón de cada uno de los m
 
 [Grabación de pantalla desde 20-11-25 20:01:39.webm](https://github.com/user-attachments/assets/19dc6a43-e2f8-410f-901b-d39f984e8bab)
 
+<p align="center">
+   <img width="558" height="368" alt="image" src="https://github.com/user-attachments/assets/40bd9f1e-703e-4cb0-8e11-41dad4f5f5c6" />
+</p>
+
+<p align="center">
+   <img width="558" height="368" alt="image" src="https://github.com/user-attachments/assets/0787113a-b8b5-4f8c-b2c8-dc4ad9996a5a" />
+</p>
+
+<p align="center">
+   <img width="558" height="368" alt="image" src="https://github.com/user-attachments/assets/e50be1a8-ca4f-40a0-8ab5-2f25e2b9c9e0" />
+</p>
+
 ## 5.5. Conclusiones
 
 # 6. Electrónica
