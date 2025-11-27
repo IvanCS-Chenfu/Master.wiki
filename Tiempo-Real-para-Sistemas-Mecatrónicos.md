@@ -1228,5 +1228,61 @@ paginación en la aplicaciones de TR.
 
 
 # 8. Modularidad y Concurrencia
+## 8.1. Módulos
+Definiciones: 
+- Módulo: La colección de objetos y operaciones relacioneadas a nivel lógico.
+- Encapsulación: Técnica de aislamiento de una función dntro de un módulo (ocultación de la información, compilación separada, tipos abstractos de datos).
+- El ingeniero de software decide como se descomponen los sitemas grandes en módulos.
 
+Ocultación de la Información:
+- Una estructura modular permite visibilidad reducida: permite que parte de la información quede oculta en el interior del módulo.
+- La especificación y el cuerpo del módulo se pueden suministrar por separado.
+- La especificación debería ser compilada sin que el cuerpo esté escrito.
+- En C, los módulos no están bien formalizados.
+- Los programadores utilizan un archivo ```.h``` para la interfaz y un archivo ```.c``` para el cuerpo.
+- Los móduos no son entidades de primer nivel en los lenguajes de programación.
+
+Tipos de datos abstractos
+- Un módulo puede definir tanto un tipo de dato como las operaciones sobre dicho tipo.
+- Los detalles sobre el tipo deben estar ocultas.
+- Hay que declarar los tipos. Las funciones reciben instancias de los tipos como parámetros.
+- En C, los parámetros se pasan como punteros para garantizar que el usuario no tiene conocimiento de los datos internos del tipo. En el archivo ```.h``` se proporciona una declaración incompleta del tipo.
+
+```c
+typedef struct queue_t *queue_ptr_t;
+queue_ptr_t create();
+
+int empty(queue_ptr_t Q);
+void insertE(queue_ptr_t Q, element E);
+void removeE(queue_ptr_t Q, element *E);
+```
+
+Resumen:
+- Los módulos soportan: ocultación de información, compilación separada y tipos de datos abstractos.
+- C tiene una estructura de módulos estática.
+- C no tiene un soporte formal de módulos.
+- La compilación separada permite la construcción de librerías de componentes precompilada.
+- La descomposición de un programa de gran tamaño en módulos es la esencia de la programación de sistemas grandes.
+- El uso de tipos abstractos de datos o programación orientada a objetos, ofrece una de las herramientas principales que los programadores pueden utilizar para gestionar grandes sistemas de software.
+
+## 8.2. Concurrencia
+La concurrencia es el nombre dado a las técnicas de programación para representar el paralelismo potencial y resolver los problemas de sincronización y comunicación.
+
+La programación concurrente es importante porque proporciona un marco en el que estudiar el paralelismo sin empantanarse en la implementación.
+
+La implementación del paralelismo es un tema de ingeniería del computador (HW y SW) que es independiente de la programación concurrente.
+
+<p align="center">
+   <img width="841" height="572" alt="image" src="https://github.com/user-attachments/assets/84e1f76d-8c2f-4158-b7f4-cc6e9252b087" />
+</p>
+
+Es necesario ya que permite poder usar más de un ordenador para resolver un problema (operando en paralelo). Se crea un programa secuencial que maneja las diferentes actividades concurrentes. Esto complica la descomposición del problema.
+
+Terminología:
+- Un programa concurrente es una agrupación de procesos autónomos que se ejecutan (lógicamente) en paralelo. Cada proceso tiene  una secuencia de ejecución.
+- Tipos de Implementación
+   - Multiprogramación:
+   - Multiprocesamiento:
+   - Procesamiento Distribuido:
+- 
 # 9. Temporización y Planificación
