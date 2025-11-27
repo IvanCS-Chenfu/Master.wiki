@@ -44,6 +44,12 @@
    - [6.4. Aspectos de la Implementación](#64-Aspectos-de-la-Implementación)
    - [6.5. Interrupciones en el ATmega328P](#65-Interrupciones-en-el-ATmega328P)
 
+- [7. Sistemas Operativos de Tiempo Real](#7-Sistemas-Operativos-de-Tiempo-Real)
+
+- [8. Modularidad y Concurrencia](#8-Modularidad-y-Concurrencia)
+
+- [9. Temporización y Planificación](#9-Temporización-y-Planificación)
+
 
 # 1. Introducción
 ## 1.1. Qué es un Sistema en Tiempo Real
@@ -1047,3 +1053,180 @@ Las flags de interrupciones pendientes están en ```EIFR```, ```TIFT*``` y ```AD
 Si queremos elegir si la interrupción es por nivel o por flanco ```EICRA```.
 
 Utilizando ```cli()``` y ```sei()``` habilitan y deshabilitan el i-bit.
+
+
+
+
+# 7. Sistemas Operativos de Tiempo Real
+## 7.1. Introducción
+El objetivo de esta parte es entender el diseño de sistemas informáticos para el control de sistemas mecatrónicos para tiempo real
+## 7.2. Sistemas en Tiempo Real (STR)
+Los componentes se relacionan entre sí de forma material (procesos físicos, mecanismos...) donde el paso del tiempo es significativo. Puede tener un modelo que prediga su futuro y puede incluir interacciones con personas.
+
+<p align="center">
+   <img width="527" height="248" alt="image" src="https://github.com/user-attachments/assets/56f0ab17-50f2-4876-8f4c-7b4542af1aaa" />
+</p>
+
+Si estos procesos están controlados por un procesador, entonces hablamos de Sistemas Informáticos de Tiempo Real (SITR).
+
+<p align="center">
+   <img width="656" height="255" alt="image" src="https://github.com/user-attachments/assets/40e1a5e2-4bfa-47aa-b166-7ef5db384dc3" />
+</p>
+
+Características de un SITR
+- Interfaz hombre-máquina: El operario usa los periféricos.
+- Monitorización y Parametrización.
+- Modelo Computacional del Sistema de Control.
+- Instrumentación: Tiempos de Respuesta acotados.
+- Sistema fisico de tiempo real.
+
+<p align="center">
+   <img width="917" height="440" alt="image" src="https://github.com/user-attachments/assets/6c07dbf3-cd30-46e2-9ab3-724293a3266f" />
+</p>
+
+Requisitos de un SITR
+- Selección del HW/SW para tener un coste razonable.
+- Representar el comportamiento temporal del sistema.
+- Considerar el tiempo de la traducción del lenguaje al código máquina.
+- Máximizar la flexibilidad y la tolerancia a fallos.
+- Diseñar los test y elegir los equipos de prueba.
+- Aplicar los sistemas abiertos disponibles.
+- Medir los tiempos de respuesta y analizar el rendimiento para que se cumplan los requisitos temporales.
+
+Tipos de STR
+- Soft-RT: El rendimiento del sistema se degrada cuando no se cumple el "deadline".
+- Hard-RT: El rendimiento es catastrófico cuando no se cumple el "deadline".
+
+Concéptos Erróneos de los STR
+- Sistema de tiempo real es igual a sistema rápido
+- En análisis [rate-monotonic](https://www.google.com/search?q=rate-monotonic&oq=rate-monotonic&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIJCAEQABgTGIAEMggIAhAAGBMYHjIICAMQABgTGB4yCAgEEAAYExgeMggIBRAAGBMYHjIICAYQABgTGB4yCAgHEAAYExgeMggICBAAGBMYHjIICAkQABgTGB7SAQgzNzMxajBqN6gCALACAA&sourceid=chrome&ie=UTF-8) ha resuelto el problema de los STR.
+- Hay metodologías universales para diseñar SITR.
+- No hay necesidad de desarrollar nuevos SOTR (Sistemas Operativos de Tiempo Real) porque hay muchos productos disponibles en el mercado.
+- El estudio de los SITR es teoría de planificación.
+
+## 7.3. Diseño y Programación de SITR
+- Secuenciales (PseudoKernels): Bucle de control por sondeo (poolled loop, super loop). Son los más sencillos y los más deterministas.
+   - Características:
+      - Recomendado para sistemas sencillos.
+      - Factible sobre un HW muy básico.
+      - No explota el paralelismo intrínseco de la aplicación.
+      - No aísla las diferentes actividades.
+      - Espera activa (consumo).
+   - Desventajas:
+      - Aunque se sincronice fácilmente con el temporizador del sistema: es dificil de implementar si un sistema necesita varios tiempos de ciclo diferentes, se deben dividir las funciones que excedan el tiempo de ciclo y complican el SW (dificil de entender).
+      - Un cambio simple puede tener efectos colaterales impredecibles, multiplicando el tiempo de análisis y depuración.
+
+- Dirigido por Interrupciones: Requieren soporte HW de interrupciones, pequeña sobrecarga por cambio de contexto, existen híbridos (incluyen una tarea de fondo) y tienen concurrencia sencilla sin SO.
+   - Características:
+      - Las rutinas de interrupción requieren soporte HW para gestionar interrupciones y aíslan unas actividades de otras.
+      - El bucle de espera (segundo plano) realiza una espera activa y pone al procesador en modo bajo consumo (realiza tareasque no requieran tiempo real).
+   - Desventajas:
+      - Las operaciones críticas se procesan dentro de una Rutina de Tratamiento de Interrupción (RTI): Las RTI se hacen complejas con largos tiempos de ejecución y el anidamiento de RTI puede dar lugar a tiempos impredecibles y un mayor requereminto de espacio en la pila.
+      - El intercambio de datos entre el bucle principal y las RTI es a través de variables globales compartidas.
+
+- Concurrentes: Para sistemas de media y gran escala, necesitan soporte para multiprogramación, conlleva una sobrecarga para la gestión de tareas y utiliza SOTR.
+   - La aplicación se divide en tareas autocontenidas.
+   - Utiliza políticas para la planificación de su ejecución.
+   - Se requiere un mecanismo para el intercambio de tareas: normalmente programado en ensamblador debido a que depende de la arquitectura del procesador.
+   - Es necesario proveer mecanismos de sincronicación y comunicación entre tareas.
+   - Las tareas deben poder acceder a temporizadores.
+   - Permite diseño modular.
+   - Multiprocesamiento: destion de procesos y threads (creación, terminación, prioridad...)
+   - Comunicación entre procesos y tareas (IPC): Señales, semáforos, memoria compartida, colas de mensajes...
+   - Dificultades con la sincronización: exclusión mutua, interbloqueo, inaniciń (inversión de prioridad)...
+   - Necesita un siporte para la ejecución de procesos o threads en tiempo real (SOTR)
+   - El componente que proporciona el SOTR es el planificador de tiempo real (scheduler): Elige qué proceso de la cola de listos se despacha, cuándo y en qué condiciones se expuñsa un proceso en ejecución (expropiación)...
+
+
+- Implementación de SITR
+   - En los SITR embebidos sencillos: la aplicación ejecuta las funciones en orden fijo, las RTI se usan para respuestas críticas en tiempo del programa y es buena solución para sistemas pequeños (liitaciones para aplicaciones más complejas).
+   - Es posible crear un SITR sin un SOTR mediante ejecución de una o más funciones en un bucle de control (pseudokernel + RTI). Sin embargo, hay muchos asuntos relacionados con la planificación, la temporización y el mantenimiento y el SOTR se encarga de ello (liberando al programador).
+
+
+## 7.4. Sistemas Operativos (SO)
+El SO es un programa que controla la ejecución de los programas de aplicación. Actúa como interfaz etre las aplicaciones y el hardware.
+
+<p align="center">
+   <img width="438" height="447" alt="image" src="https://github.com/user-attachments/assets/d194d13d-d23c-419e-9e4b-a6e300787128" />
+</p>
+
+Los objetivos del SO son hacer que el ordenador sea más cómodo de usar, usar los recursos del sistema de forma eficiente y conseguir que el desarrollo efectivo, testeo e introducción de nuevas funcionalidades no interfiera con el servicio.
+
+El SO proporciona:
+- Acceso al sistema: Usuarios, grupos, permisos...
+- Ejecución de programas: Colas de batch, planificación, privilegios
+- Acceso a dispositivos de entrada/salida: interfaces red, discos, periféricos...
+- Controlar el acceso a los ficheros: permisos, accesos concurrentes...
+- Herramientas para el desarrollo de programas: editores, compiladores y depuradores (debuggers).
+- Contabilidad: realizar estadísticas, monitorizar el rendimiento, anticipar futuras mejoras, usado para cobrarle a los usuarios.
+- Detección y respuesta a errores: Errores HW interos y externos (errores de memoria, fallo en un dispositivo...), errores SW (overflow, acceso prohibido a direcciones de memoria...) y el SO puede no conceder la petición de una aplicación.
+
+Gesión de Recursos del SO:
+- Funciona igual que cualquier otro programa del ordenador.
+- Renuncia al control del procesador para que lo usen otros programas (depende del procesador para volver a tomar el control)
+- No realiza trabajo neto, solo dirige al procesador en el uso de recursos y en la temporización de otros trabajos.
+- Gestiona procesos, recursos y memoria, y proteje la información.
+
+Procesos:
+- Es un programa en ejecución.
+- Una instancia de un programa ejecutando en un procesador.
+- La entidad que puede ser "asignada a" o "ejecutada en" un procesador.
+- Una unidad de actividad caracterizada por un hilo secuencial de ejecución, un estado actual y un conjunto de recursos asociados.
+
+Gestión de la Memoria:
+- Aislar procesos.
+- Gestión y asignación automática.
+- Soporte para programación modular.
+- Protección y control de acceso.
+- Almacenamientod de larga duración.
+
+Memoria Virtual:
+- Permite al programador direccional la memoria desde un punto de vista lógico.
+- Evita que haya un vacío entre el desalojo de un proceso y la carga del siguiente.
+- Necesita soporte HW.
+- El HW y el SO proporcionan al usuario un "procesador virtual".
+- En procesos de TR se puede evitar que sus páginas abandonen la memoria física.
+
+Sistema de Ficheros:
+- Sistema de memoria persistente: permanece aunque se apague el sistema.
+- La información se almacena en objetos con nombres llamados ficheros.
+- Implementa el almacenamiento de larga duración (long-term).
+
+Planificación y Gestión de Recursos:
+- Justicia: Proporcionar un acceso igual y justo a todos los procesos de la misma clase (prioridad)
+- Respuesta Diferencial: discriminar entre diferentes clases de trabajos (prioridad)
+- Eficiencia: Maximizar la productividad, minimizar el tiempo de respuesta y acomodar al mayor número de usuarios posible.
+
+Sistemas Operativos de Tiempo Real (SOTR):
+- Es de TR si es capaz de dar un soporte a tiempo (tiene que sear reactivo, tener consciencia del tiempo...): Son creados explícitamente para ser SOTR o son SO modificados.
+- Puede dar soporte de Hard-RT o de Soft-RT.
+- Incluye características nuevas a los SO y propias de SITR.
+- Excluye facilidades innecesarias en estos sistemas para hacerlos más pequeños simples y rápidos disminuyendo los requerminientos (CPU, memoria, consumo...).
+- Cambios rápidos de procesos/threads (context switch).
+- Pequeño tamaño (funcionalidad mínima y suficiente).
+- Respuesta rápida a interrupciones externas (interrupt delay).
+- Multitarea y soporte IPC, sincronización, señales...
+- Planificación expropiativa basada en prioridades.
+- Reducción de los intervalos en los que están inhabilitadas las insterrupciones.
+- Primitivas para detener, reanudar y demorar tareas.
+- Alarmas especiales y temporizadores.
+- Archivos secuenciales para acumular datos a alta velocidad.
+
+Respuesta a un Evento en un SO:
+- Ocurre la interrupción externa (hay posibles retrasos por prioridad o ISRs deshabilitadas...)
+- Cambio de modo/contexto.
+- Ejecución de la RTI del kernel.
+- Ejecución del manejador de interrupción del driver: el manejador debe hacer su trabajo y retornar tan pronto como sea posible. Si hay mucho trabajo no se puede hacer aquí dentro.
+- Si el proceso debe despertar a un proceso bloqueado: Tras la ejecución de la RTI el SO debe ejecutar el planificador. Se cambia el modo/contexto (proceso activado) y el proceso se bloquea dentro de una llamada al sistema (ésta debe finalizar y retornar)
+- Es dificil para un SO cumplir con el estándar POSIX y dar con una respuesta a un evento en TR.
+
+Qué queda fuera del SO:
+- Soporte para multitud de periféricos, tarjetas exp...: Tarjetas de sonido, gráficas y lectores de CD/DVD, manejo de controladores más sencillo (drivers)...
+- Soporte para gestión de usuarios/multiusuario: En dispositivos embebidos, control de acceso, encriptación...
+- Soporte para memoria virtual: En sistemas que pueden carecer de disco duro, en SOTR con memoria virtual, capacidad para desactivar la
+paginación en la aplicaciones de TR.
+
+
+# 8. Modularidad y Concurrencia
+
+# 9. Temporización y Planificación
