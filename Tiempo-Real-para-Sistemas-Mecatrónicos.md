@@ -1420,4 +1420,8 @@ int main()
 }
 ```
 
+- Debe la concurrencia están en el SO o en el lenguaje
+   - A favor de estar en el SO: Es más facil componer aplicaciones multiproceso desarrollando en el lenguaje que mejor se adapte a sus requerimientos, hay estándares de concurrencia (POSIX) que cumplen muchos SO.
+   - A davor de estar en el lenguaje: Los programas son más legibles y mantenibles, un sistema embebido puede no tener SO, para SOs diferentes puedes llevar el mismo programa.
+
 # 9. Temporización y Planificación
