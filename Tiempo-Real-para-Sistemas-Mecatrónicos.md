@@ -1281,8 +1281,143 @@ Es necesario ya que permite poder usar más de un ordenador para resolver un pro
 Terminología:
 - Un programa concurrente es una agrupación de procesos autónomos que se ejecutan (lógicamente) en paralelo. Cada proceso tiene  una secuencia de ejecución.
 - Tipos de Implementación
-   - Multiprogramación:
-   - Multiprocesamiento:
-   - Procesamiento Distribuido:
-- 
+   - Multiprogramación: Un unico procesador realiza varios procesos (se multiplexan los procesos)
+   - Multiprocesamiento: Se utiliza un multiprocesador que tiene acceso a memoria distribuida.
+   - Procesamiento Distribuido: Hay varios procesadores que no comparten memoria.
+
+Procesos y Threads:
+
+- Un proceso es un programa en ejecución. Todos los SO pueden crear procesos.
+- Cada proceso tiene su memoria aislada (memoria virtual). Un proceso A no puede leer ni cambiar la memoria de un proceso B.
+- Un thread (hilo) es una subtarea dentro de un proceso (al abrir chrome, un hilo muestra la página, otro descarga el archivo, otro reproduce un video...). Todos los hulos comparten la misma memoria (no tienen memoria aislada). Los KLT (Kernel Level Threads) los administra el SO y los ULT (User Level Threads) el SO ni siquiera saben que existen y se gestionan desde una librería de lenguaje.
+- Un thread puede leer o modificar cualquier dato del proceso (tienen acceso ilimitado a la memoria virtual del proceso).
+- Como dos threads pueden cambiar la misma variable a la vez, hay que proteger el acceso a los datos compartidos. Esto se hace con mecanismos como "mutex", "semáforos", "variables de condición", "monitores"...
+- Hay un debate si el lenguaje (C, Java...) debe incluir herramientas de concurrencia o es mejor dejárselo al SO.
+
+Programación:
+
+Cuando ejecutamos un programa este programa se convierte en un proceso. Este proceso inicial se llama "proceso padre". 
+
+- Fork: El "proceso padre" puede crear otros procesos ("procesos hijos") utilizando dicho comando. El "proceso hijo" tiene el mismo código que el proceso padre y se empieza a ejecutar a partir del comando ```fork()``` en paralelo al "proceso padre". El hijo copia el valor de las variables del padre, aunque a partir de su creación, la memoria de cada proceso es aislada.
+
+```c
+printf("A\n");
+fork();
+printf("B\n");
+/*El resultado será A B B (siendo el segundo "B" impreso por el "proceso hijo")*/
+```
+
+Si el "proceso padre" realiza el comando ```pid_t pid_hijo = fork();``` obtiene el ID del "proceso hijo" que acaba de crear. Si un hijo realiza el comando, el ID obtenido será ```0```. Cuando se realiza el ```fork()``` primero se copian todas las variables del padre al hijo, se crea el hijo y después se le asigna el valor a la variable ```pid_hijo```. Esto quiere decir que aunque el hijo copie todas las variables del padre, la variable ```pid_hijo``` no tendrá el mismo valor que el padre porque primero se han copiado, luego se ha creado el hijo y después se ha asignado el valor de esa variable.
+
+Un proceso puede conocer su ID con el comando ```pid_t mypid = getpid();```.
+
+El comando ```exit(0)``` termina inmediatamente el proceso que lo ejecuta.
+
+Para que un hijo realice un proceso hay varias opciones.
+```c
+for (int i = 0; i < 3; i++) {
+    pid_t pid = fork();
+
+    if (pid == 0) {
+        // ESTO lo ejecuta CADA hijo según su valor de i
+        printf("Soy el hijo %d con PID %d\n", i, getpid());
+
+        if (i == 0) { tarea_del_hijo_0(); }
+        if (i == 1) { tarea_del_hijo_1(); }
+        if (i == 2) { tarea_del_hijo_2(); }
+
+        exit(0);   // IMPORTANTE para evitar que el hijo siga creando hijos
+    }
+}
+```
+```c
+pid_t pid = fork();
+if (pid == 0) {
+    pid_t yo = getpid();
+
+    if (yo % 2 == 0) {
+        tarea_par();
+    } else {
+        tarea_impar();
+    }
+}
+```
+```c
+pid_t hijos[3];
+
+for (int i = 0; i < 3; i++) {
+    hijos[i] = fork();
+
+    if (hijos[i] == 0) {
+        ejecutar_tarea(i);
+        exit(0);
+    }
+}
+```
+```c
+pid_t pid1 = fork();
+if (pid1 == 0) {
+    tarea1();
+    exit(0);
+}
+
+pid_t pid2 = fork();
+if (pid2 == 0) {
+    tarea2();
+    exit(0);
+}
+
+pid_t pid3 = fork();
+if (pid3 == 0) {
+    tarea3();
+    exit(0);
+}
+```
+```c
+pid_t pid = fork();
+
+if (pid == 0) {
+    execl("/bin/ls", "ls", "-l", NULL);  // hijo ejecuta ls
+}
+```
+
+- Pthread_Create: Este comando crea threads dentro de un proceso que comparten todos la misma memoria (son más ligeros que la creación de un proceso). Cada thread tiene atributos, datos que controlan como se controla el thread (tamaño de pila, política de planificación, prioridades...). En POSIX estos atributos se guardan en una estructura especial.
+
+Los threads se crean dandole el ID del thread, los atributos, una función creada en el programa y los parámetros de dicha función. Estos parámetros son variables las cuales el thread va a poder observar sus cambios en todo momento al compartir la misma memoria que el proceso.
+
+```c
+#include <pthread.h>         /* Librería POSIX Necesaria */
+pthread_attr_t attributes;   /* Estructura de Atributos */
+pthread_t xp, yp, zp;        /* Variables que guardan los IDs*/
+
+
+void controller(int *dim)
+{
+   while (1) 
+   {
+       move_arm(*dim);
+   }
+}
+
+}
+
+int main() 
+{
+   PTHREAD_ATTR_INIT(&attributes);   /* Valores default de los atributos*/
+
+   int X = obtenerX();
+   int Y = obtenerY();
+   int Z = obtenerZ();
+
+   /* Creación de 3 threads que utilizan la misma función */
+   PTHREAD_CREATE(&xp, &attributes, (void *)controller, &X);
+   PTHREAD_CREATE(&yp, &attributes, (void *)controller, &Y);
+   PTHREAD_CREATE(&zp, &attributes, (void *)controller, &Z);
+   
+   PTHREAD_JOIN(xp, &result);       /* Bloquea el proceso hasta que se terminen los threads*/
+
+   exit(-1)       /* Devolvería un error ya que la función "controller" es un bucle y los threads no deberían terminar*/
+}
+```
+
 # 9. Temporización y Planificación
