@@ -1424,4 +1424,245 @@ int main()
    - A favor de estar en el SO: Es más facil componer aplicaciones multiproceso desarrollando en el lenguaje que mejor se adapte a sus requerimientos, hay estándares de concurrencia (POSIX) que cumplen muchos SO.
    - A davor de estar en el lenguaje: Los programas son más legibles y mantenibles, un sistema embebido puede no tener SO, para SOs diferentes puedes llevar el mismo programa.
 
+## 8.3. Práctica Concurrencia
+
+- [Concurrencia con Procesos](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%201/dividing-server/dividing-server-1_fork.c)
+
+Explicación del código:
+1. El proceso padre obtiene un número
+```c
+printf("[PARENT SERVER] Give me a number: ");
+fflush(stdout);
+n = scanf("%d", &number);
+```
+2. El padre crea un hijo
+```c
+pid = fork();
+```
+3. El hijo hace calculos con el número y termina.
+```c
+switch (pid)
+{
+   case 0: // CHILD PROCESS on successful fork()
+   {
+     /* CUERPO */
+     return (EXIT_SUCCESS);
+     break;
+   }
+}
+```
+4. El padre espera a que el hijo termine y se repite el bucle.
+```c
+switch (pid)
+{
+   default: // PARENT PROCESS on successful fork()
+   {
+       pid2 = waitpid(pid, &status, 0);
+       /* CUERPO */
+   }
+}
+```
+
+Posibles Casos de Error: En este caso si el proceso hijo tiene un error, el hijo muere pero el padre sobrevive obteniendo una señal de ```WIFSIGNALED```.
+
+Si el número es 0, el hijo no puede dividir.
+```c
+result = N / number;
+```
+
+Si el número es -1, el hijo devuelve un error.
+```c
+if (ZERO_PAGE_KEY == number)
+{
+  printf("\n[CHILD PROCESS %d] accesing through NULL pointer\n", pid);
+  *c = 0;
+}
+```
+
+Si el número a introducir es una letra (```n = 0```), el padre no crea al hijo y repite el bucle.
+n = scanf("%d", &number);
+if (1 == n)
+{
+   pid = fork();
+   /* CUERPO */
+}
+else
+{
+   scanf("%*[^\n]%*c"); // clear stdin
+   fprintf(stderr, "[PARENT SERVER] Not a valid number!\n");
+}
+
+- [Concurrencia con Threads](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%201/dividing-server/dividing-server-2_mt.c)
+
+Explicación del código:
+1. El thread principal obtiene un número
+```c
+printf("[main thread]: Give me a number: ");
+fflush(stdout);
+n = scanf("%d", &number);
+```
+2. El hilo principal crea un thread (función ```void *worker(void *argv)```) con atributos nulos y el número como parámetro.
+```c
+status = pthread_create(&th1, NULL, worker, (void *) &number);
+```
+3. El thread "worker" obtiene el número hace cálculos con el número y termina
+```c
+void *worker(void *argv)
+{
+  int local_number = *((int *) argv);
+  /* CUERPO*/
+  pthread_exit(NULL);
+}
+```
+4. El thread principal espera a que el thread "worker" termine y se repite el bucle
+```c
+pthread_join(th1, NULL);
+```
+
+Posibles Casos de Error: En este caso si el thread "worker" tiene un error, el proceso completo muere.
+
+Si el número es 0, el thread "worker" no puede dividir.
+```c
+local_result = N / local_number;
+```
+
+Si el número es -1, el thread "worker" devuelve un error.
+```c
+if (ZERO_PAGE_KEY == local_number)
+{
+  printf("\t\t\t[Worker 0x%08lx]: accesing through NULL pointer\n", (long) tid);
+  *c = 0; // c points to NULL, trying to write into invalid page!
+}
+```
+
+Si el número a introducir es una letra (```n = 0```), el thread principal no crea al thread "worker" y repite el bucle.
+n = scanf("%d", &number);
+if (1 == n)
+{
+   status = pthread_create(&th1, NULL, worker, (void *) &number);
+   /* CUERPO */
+}
+else
+{
+   scanf("%*[^\n]%*c"); // clear stdin
+   fprintf(stderr, "[main thread]: Not a valid number!\n");
+}
+
+
+- [Concurrencia con Threads (2)](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%201/dividing-server/dividing-server-3_mt_corruptstack.c)
+
+Explicación del código:
+1. El thread principal obtiene un número
+```c
+printf("[main thread]: Give me a number: ");
+fflush(stdout);
+n = scanf("%d", &number);
+```
+2. El thread principal crea un thread (función ```void *worker(void *argv)```) con atributos nulos y el número como parámetro.
+```c
+status = pthread_create(&th1, NULL, worker, (void *) &number);
+```
+3. El thread "worker" obtiene el número hace cálculos con el número y termina
+```c
+void *worker(void *argv)
+{
+  int local_number = *((int *) argv);
+  if (-1 == local_number)
+  {
+     /* CUERPO*/
+  }
+  else if (CORRUPT_KEY == local_number)
+  {
+     /* CUERPO*/
+  }
+  else
+  {
+     /* CUERPO*/
+  }
+
+  pthread_exit(NULL);
+}
+```
+4. El thread principal llama a la función ```void calling_something(int *b)```  y espera a que el thread "worker" termine y se repite el bucle
+```c
+calling_something(&number);
+printf("[main thread]: returned from subroutine\n");
+pthread_join(th1, NULL);
+```
+
+5. La función ```void calling_something(int *b)``` cmabia los valores de las variables globales ```globalp1``` y ```globalp2```.
+```c
+void calling_something(int *b)
+{
+  int a;
+  /* Get memory addresses surrounding the return stack of this call */
+  globalp1 = &a; /* First local variable (on stack, *below* return addrress) */
+  globalp2 = b; /* Argument (&number) points on the stack *above* the return address */
+  
+  /* CUERPO */
+}
+```
+
+6. En el caso de que en el thread "worker" tengamos la condición ```else if (CORRUPT_KEY == local_number)```, se cambiarán todos los valores de la memoria entre ```globalp1``` y ```globalp2```. Esto nos muestra como distintos threads atúan sobre la misma memoria.
+
+```c
+printf("\t\t[Worker 0x%08lx]: overwriting stack of main thread\n", (long) tid);
+for (stackp = globalp1; stackp < globalp2; stackp++)
+      *stackp = 0;
+```
+
+Posibles Casos de Error: En este caso si el thread "worker" tiene un error, el proceso completo muere.
+
+Si el número es 0, el thread "worker" no puede dividir.
+```c
+local_result = N / local_number;
+```
+
+Si el número es -1, el thread "worker" devuelve un error.
+```c
+if (ZERO_PAGE_KEY == local_number)
+{
+  printf("\t\t\t[Worker 0x%08lx]: accesing through NULL pointer\n", (long) tid);
+  *c = 0; // c points to NULL, trying to write into invalid page!
+}
+```
+
+Si el número a introducir es una letra (```n = 0```), el thread principal no crea al thread "worker" y repite el bucle.
+n = scanf("%d", &number);
+if (1 == n)
+{
+   status = pthread_create(&th1, NULL, worker, (void *) &number);
+   /* CUERPO */
+}
+else
+{
+   scanf("%*[^\n]%*c"); // clear stdin
+   fprintf(stderr, "[main thread]: Not a valid number!\n");
+}
+
+Si el número es -2, el thread "worker" elimina de la memoria la dirección de retorno de la función ```void calling_something(int *b)```. Por eso la función no puede realizar el ```return``` y da error.
+
+```c
+void calling_something(int *b)
+{
+  globalp1 = &a; /* First local variable (on stack, *below* return addrress) */
+  globalp2 = b; /* Argument (&number) points on the stack *above* the return address */
+  /* CUERPO */
+  return; // access to return address on stack (if still available)
+}
+```
+
+- Tiempo entre [Procesos](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%201/dividing-server/dividing-server-4_forkrate.c) y [Threads](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%201/dividing-server/dividing-server-5_threadrate.c):
+
+10000 Procesos: ```2.028806 seconds```
+<p align="center">
+   <img width="727" height="75" alt="image" src="https://github.com/user-attachments/assets/1eb9e550-6bd8-4b2d-9cc7-d52c35280090" />
+</p>
+
+10000 Threads: ```0.284165 seconds```
+<p align="center">
+   <img width="727" height="75" alt="image" src="https://github.com/user-attachments/assets/3310d46e-355b-4cd8-89a2-14bc14a1637e" />
+</p>
+
+
 # 9. Temporización y Planificación
