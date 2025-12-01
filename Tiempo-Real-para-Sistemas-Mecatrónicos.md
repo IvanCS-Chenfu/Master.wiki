@@ -1546,6 +1546,8 @@ if (ZERO_PAGE_KEY == local_number)
 ```
 
 Si el número a introducir es una letra (```n = 0```), el thread principal no crea al thread "worker" y repite el bucle.
+
+```c
 n = scanf("%d", &number);
 if (1 == n)
 {
@@ -1557,7 +1559,7 @@ else
    scanf("%*[^\n]%*c"); // clear stdin
    fprintf(stderr, "[main thread]: Not a valid number!\n");
 }
-
+```
 
 - [Concurrencia con Threads (2)](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%201/dividing-server/dividing-server-3_mt_corruptstack.c)
 
