@@ -45,8 +45,15 @@
    - [6.5. Interrupciones en el ATmega328P](#65-Interrupciones-en-el-ATmega328P)
 
 - [7. Sistemas Operativos de Tiempo Real](#7-Sistemas-Operativos-de-Tiempo-Real)
+   - [7.1. Introducción](#71-Introducción)
+   - [7.2. Sistemas en Tiempo Real (STR)](#72-Sistemas-en-Tiempo-Real-STR)
+   - [7.3. Diseño y Programación de SITR](#73-Diseño-y-Programación-de-SITR)
+   - [7.4. Sistemas Operativos (SO)](#74-Sistemas-Operativos-SO)
 
 - [8. Modularidad y Concurrencia](#8-Modularidad-y-Concurrencia)
+   - [8.1. Módulos](#81-Módulos)
+   - [8.2. Concurrencia](#82-Concurrencia)
+   - [8.3. Práctica Concurrencia](#83-Práctica-Concurrencia)
 
 - [9. Temporización y Planificación](#9-Temporización-y-Planificación)
 
