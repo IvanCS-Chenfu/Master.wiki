@@ -1487,6 +1487,8 @@ if (ZERO_PAGE_KEY == number)
 ```
 
 Si el número a introducir es una letra (```n = 0```), el padre no crea al hijo y repite el bucle.
+
+```c
 n = scanf("%d", &number);
 if (1 == n)
 {
@@ -1498,6 +1500,7 @@ else
    scanf("%*[^\n]%*c"); // clear stdin
    fprintf(stderr, "[PARENT SERVER] Not a valid number!\n");
 }
+```
 
 - [Concurrencia con Threads](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%201/dividing-server/dividing-server-2_mt.c)
 
