@@ -1640,6 +1640,7 @@ if (ZERO_PAGE_KEY == local_number)
 ```
 
 Si el número a introducir es una letra (```n = 0```), el thread principal no crea al thread "worker" y repite el bucle.
+```c
 n = scanf("%d", &number);
 if (1 == n)
 {
@@ -1651,6 +1652,7 @@ else
    scanf("%*[^\n]%*c"); // clear stdin
    fprintf(stderr, "[main thread]: Not a valid number!\n");
 }
+```
 
 Si el número es -2, el thread "worker" elimina de la memoria la dirección de retorno de la función ```void calling_something(int *b)```. Por eso la función no puede realizar el ```return``` y da error.
 
