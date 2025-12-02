@@ -9,6 +9,10 @@
 - [3. Búsqueda de Patentes](#3-Búsqueda-de-Patentes)
    - [3.1. Búsqueda de Patentes](#31-Búsqueda-de-Patentes)
 
+- [4. Reivindicaciones](#4-Reivindicaciones)
+
+- [5. Proyectos](#5-Proyectos)
+
 # 1. Introducción
 # 2. Patentes
 ## 2.1. Curiosidad y Utilidad
@@ -226,3 +230,149 @@ Patentes: Aunque la directiva europea 11979/1/04 del 7 de marzo de 2005 diga: "n
 
 # 3. Búsqueda de Patentes
 ## 3.1. Búsqueda de Patentes
+
+
+# 4. Reivindicaciones
+
+# 5. Proyectos
+## 5.2. Ejemplo Proyecto de [Prótesis](https://mop.cv.uma.es/pluginfile.php/1481993/mod_resource/content/0/Trabajo_dirigido/04624583.pdf)
+
+### 5.2.1. Título del Proyecto
+
+El título será:
+```txt
+DESPROMA: Desarrollo de una prótesis de tobillo-pie motorizada con elasticidad en serie y paralelo para mejorar la marcha de amputados.
+```
+
+Siguiendo el pdf [Redacción proyectos I+D+i](https://mop.cv.uma.es/pluginfile.php/1482021/mod_resource/content/2/Redaccio%CC%81n%20proyectos%20I%2BD%2Bi.pdf), nos dice que el título debe de ser de unas 15 o 20 palabras. Dice que no se usen abreviaturas, pero en los ejemplos las usan.
+
+La idea central es la prótesis de tobillo-pie motorizada con elasticidad serie y paralelo descrita en todo el artículo, por ello en el título se muestra:
+- Qué: prótesis de tobillo-pie motorizada
+- Rasgo Diferenciador: Elasticidad en Serie y Paralelo
+- Para qué: Mejorar la Marcha de Amputados.
+
+### 5.2.2. Resumen del Proyecto
+
+El resumen será:
+```txt
+El presente proyecto propone el desarrollo y evaluación de una prótesis de tobillo-pie motorizada con elasticidad en serie y paralelo, diseñada para reproducir de forma biomimética la dinámica del tobillo humano durante la marcha.
+
+Los amputados transtibiales presentan incrementos del 10$-60 % en el consumo metabólico y reducciones del 11$-40% en la velocidad de marcha respecto a sujetos sanos, en parte por las limitaciones de las prótesis pasivas actuales, incapaces de generar trabajo neto positivo en la fase de apoyo. Esta situación se traduce en menor funcionalidad, mayor fatiga y peor calidad de vida.
+
+Partiendo del diseño descrito por "Au" y "Herr", se plantea la optimización de los parámetros de elasticidad en serie y paralelo y de la arquitectura de control, así como la validación funcional y metabólica en amputados transtibiales.
+
+El estudio se estructurará como un proyecto de I+D de desarrollo tecnológico, con una fase de diseño y simulación, prototipado, pruebas de laboratorio y evaluación clínica en un grupo piloto de usuarios. Se medirán variables biomecánicas (par y potencia de tobillo, trabajo neto, rigidez en dorsiflexión), de rendimiento (autonomía energética, coste de transporte de la prótesis) y clínicas (consumo metabólico, velocidad de marcha y confort percibido).
+
+Se espera lograr una prótesis energéticamente autónoma, de masa y dimensiones comparables al tobillo-pie humano, capaz de proporcionar trabajo neto positivo y reducir al menos un 10%-15% el coste metabólico de la marcha frente a prótesis pasivas comerciales.
+```
+
+Siguiendo el pdf [Redacción proyectos I+D+i](https://mop.cv.uma.es/pluginfile.php/1482021/mod_resource/content/2/Redaccio%CC%81n%20proyectos%20I%2BD%2Bi.pdf), nos dice que el resumen no debe exceder las 250 palabras. Su estructura es:
+- Breve referencia al problema a investigar: Definición, motivación e interés.
+- Explica de manera resumida y estructurada: El planteamiento del problema, los objetos del estudio y el método que se utilizará para responder a los objetos de la investigación.
+- Presentación de los Resultados que se prevén obtener con su impacto científico o tecnológico.
+
+En el resumen se muestra:
+- Problema: Datos de aumento de consumo metabólico, reducción de velocidad de marcha en amputados y limitaciones en las prótesis pasivas actuales (introducción, 1ª página).
+- Objetivos: Desarrollar una prótesis de tobillo-pie accionada (final de la introducción, 1ª página) y revisar y desarrollar el diseño (antes de "Biomimetic Design Goals", 2ª página) y diseño biomimético ("Biomimetic Design Goals", 2ª página).
+- Metodología: Diseño y modelado de la prótesis (2ª página y siguientes) y evaluación experimental y clínica (Sección "Prosthesis Implementation and Assessment", 7ª página).
+- Resultados Esperados: Resultados mecánicos (par, potencia, trabajo, rigidez...), energéticos y de mejora de economía metabólica del 14% con prótesis motorizada frente a pasivas (sección "Prosthesis Implementation and Assessment", 7ª página).
+
+
+### 5.2.3. Introducción del Proyecto
+
+La introducción será:
+
+```txt
+La marcha humana constituye una función esencial para la autonomía personal y la participación social. En los casos de amputación transtibial, la pérdida del complejo tobillo-pie supone una alteración biomecánica significativa que afecta directamente al control de la marcha, al gasto energético y a la capacidad funcional. Los estudios muestran que los amputados transtibiales necesitan entre un 10 % y un 60 % más de energía metabólica para caminar y lo hacen a velocidades entre un 11 % y un 40 % inferiores a las de personas sin amputación, incluso cuando emplean prótesis modernas de pie-tobillo pasivas. Estas limitaciones repercuten directamente en la autonomía y calidad de vida de los usuarios.
+
+Las prótesis pasivas actuales están basadas en estructuras elásticas que almacenan y liberan energía durante el ciclo de la marcha, pero no son capaces de generar trabajo neto positivo, a diferencia del tobillo humano, que produce potencia mecánica significativa en la fase final del apoyo. Esta carencia limita de forma estructural el potencial de las prótesis pasivas para reducir el coste metabólico de la marcha.
+
+En la última década se han desarrollado diferentes enfoques de prótesis motorizadas o cuasi-pasivas, pero estos dispositivos afrontan retos técnicos relevantes, como la masa, la autonomía energética, la tolerancia a impactos, la banda ancha de par y la complejidad de control. Como consecuencia, la evidencia clínica disponible sigue siendo escasa y las mejoras sobre la marcha humana son aún limitadas.
+
+El diseño propuesto por Au y Herr introduce un enfoque innovador basado en la combinación de elasticidad en serie y en paralelo integrada con un actuador motorizado. Este enfoque busca reproducir los objetivos biomiméticos de la dinámica del tobillo humano (incluyendo rigidez en dorsiflexión, producción de trabajo neto y picos de potencia) dentro de una prótesis de masa y dimensiones comparables a las de un tobillo biológico.
+
+En este proyecto se plantea continuar esta línea de trabajo mediante el desarrollo y optimización de una prótesis de tobillo-pie motorizada con elasticidad combinada en serie y en paralelo. Se pretende analizar su comportamiento mecánico, energético y clínico, y estudiar hasta qué punto esta tecnología es capaz de mejorar la economía metabólica de la marcha y la funcionalidad de los amputados transtibiales frente al uso de prótesis pasivas comerciales.
+```
+
+Siguiendo el pdf [Redacción proyectos I+D+i](https://mop.cv.uma.es/pluginfile.php/1482021/mod_resource/content/2/Redaccio%CC%81n%20proyectos%20I%2BD%2Bi.pdf), su estructura es:
+- Problemática General del Estudio: importancia del problema y las aplicaciones.
+- Justificación o Motivación: Argumentación de por qué es importante la investigación.
+- Antecedentes Históricos (bibliografía, estado de la técnica...): Investigaciones preias relevantes.
+- Avance, alcance y aportes de la investigación
+- Formulación del Problema de Investigación: Factibilidad, utilizad y conveniencia del problema.
+- Conclusión final y resumen de la introducción.
+- Referencias bibliográficas.
+
+En la introducción se muestra:
+- Problema Clínico: Coste metabólico y velocidad reducida (1ª página).
+- Limitaciones de las prótesis pasivas y necesidad del diseño biomimético (Justificación y Motivación): No puede producir trabajo neto positivo (2ª página).
+- Retos de Prótesis Motorizadas existentes (antecedentes históricos): Limitaciones técnicas (1ª página y 2ª página) ```Several engineering challenges hinder the development of a powered ankle-foot prosthesis...```.
+- Justificación del diseño serie y paralelo y presentación del prototipo (Formulación del Problema de Investigación: Factibilidad, utilizad y conveniencia del problema): Importancia del serie + paralelo ("Shock Tolerance", "Force Bandwidth" y "Energy Economy" entre la 2ª y la 6ª página) y el prototipo usado ("Prothesis Implementation and Assessment", 7ª página).
+
+### 5.2.4. Hipótesis del Proyecto
+
+### 5.2.5. Objetivo del Proyecto
+
+El objetivo será:
+```txt
+Diseñar, desarrollar y evaluar una prótesis de tobillo-pie motorizada con elasticidad en serie y en paralelo que sea capaz de reproducir la dinámica biomimética del tobillo humano y de mejorar la economía metabólica de la marcha en amputados transtibiales respecto a una prótesis pasiva comercial.
+
+1. Determinar las especificaciones biomiméticas de par, velocidad angular, potencia, trabajo neto y rigidez en dorsiflexión necesarias para imitar la dinámica del tobillo humano durante la marcha.
+
+2. Diseñar y optimizar la arquitectura mecánica de la prótesis, incluyendo la selección del actuador, la transmisión y los elementos elásticos en serie y paralelo, asegurando tolerancia a impactos, ancho de banda de par adecuado y eficiencia energética.
+
+3. Desarrollar el sistema de control del actuador (control de par/impedancia) para generar una función de tobillo que se aproxime a la del tobillo biológico en fase de apoyo y oscilación.
+
+4. Fabricar y caracterizar un prototipo funcional, evaluando su comportamiento mecánico y energético (par, potencia, rigidez, trabajo neto, coste de transporte energético).
+
+5. Evaluar clínicamente el prototipo en amputados transtibiales, analizando su efecto sobre la cinemática, cinética y el coste metabólico de la marcha, comparado con su prótesis pasiva habitual.
+```
+
+Siguiendo el pdf [Redacción proyectos I+D+i](https://mop.cv.uma.es/pluginfile.php/1482021/mod_resource/content/2/Redaccio%CC%81n%20proyectos%20I%2BD%2Bi.pdf), tenemos que tener lo siguiente en cuenta:
+- Redacción:
+   - Comenzar con verbos en infinitivo
+   - Utilizar: Determinar, identificar, describir, establecer, demostrar, comprobar, valorar, evaluar, verificar...
+   - No utilizar (la acción está implícita en el acto de investigación): conocer, estudiar, comprender...
+
+- Características:
+   - Precisos: Expresiones claras, lenguaje sencillo, sin ambigüedades.
+   - Concisos: Lo más resumido posible y sin rodeos.
+   - Medibles: Deben permitir conocer su grado de consecucción.
+   - Alcanzables: Deben existir posibilidades reales de lograr los objetivos planteados.
+- Clasificación:
+   - Genérico o Principal: Abarcan todo el problema e informan para qué se hace la investigación.
+   - Específicos: Pasos para alcanzar el objetivo general. Son más exactos y delimitan los métodos empleados para conseguirlos.
+
+Los objetivos se han obtenido:
+- 1. Especificaciones biomiméticas: Sección "Biomimetic Design Goals" (2ª página)
+- 2. Arquitectura mecánica: (desde la 2ª hasta la 6ª página).
+- 3. Sistema de control: (2ª página)
+- 4. Fabricación y Evaluación mecánica del Prototipo: Sección "Prothesis Implemeentation and Assessment" (7ª página).
+- 5. Evaluación Clínica: Sección "Prothesis Implemeentation and Assessment" (7ª página).
+
+### 5.2.6. Metodología del Proyecto
+
+La metodología será:
+```txt
+Diseño y modelado:
+Inicialmente se definirán y cuantificarán las especificaciones biomiméticas del tobillo humano, incluyendo par máximo, potencia pico, trabajo neto positivo, rigidez en dorsiflexión, rango de movimiento y velocidad angular. A partir de estas especificaciones se desarrollarán los modelos dinámicos del actuador elástico en serie y del muelle paralelo, analizando la influencia de sus parámetros sobre la tolerancia a impactos, la banda ancha de par y la eficiencia energética. Para ello se emplearán las ecuaciones dinámicas del sistema motor-transmisión-elasticidad descritas en la literatura.
+
+Diseño mecánico y sistema de control:
+Con los modelos establecidos se realizará el diseño de la arquitectura mecánica de la prótesis, seleccionando el actuador, la transmisión, los muelles en serie y en paralelo, y dimensionando la estructura para obtener un comportamiento próximo al del tobillo biológico. Paralelamente se desarrollará el sistema de control de par/impedancia del actuador, con el fin de reproducir el comportamiento del tobillo humano tanto en la fase de apoyo como en la fase de oscilación.
+
+Prototipado y ensayos en laboratorio:
+Se fabricará un prototipo funcional con los componentes seleccionados, integrando motor, transmisión, muelles, batería y electrónica de control. El prototipo se caracterizará en banco de ensayos para medir par máximo, potencia, rigidez aparente, trabajo neto y coste energético de funcionamiento, comparando los resultados con los valores biomiméticos definidos en la primera fase.
+
+Evaluación clínica:
+Finalmente, se llevará a cabo un estudio piloto con amputados transtibiales unilaterales. Cada participante realizará pruebas de marcha con su prótesis pasiva habitual y con la prótesis motorizada desarrollada. Se recogerán variables cinemáticas, cinéticas y fisiológicas como el consumo de oxígeno y la producción de CO2 para estimar la economía metabólica de la marcha. Estos datos permitirán evaluar si la prótesis motorizada con elasticidad combinada en serie y paralelo proporciona mejoras clínicas significativas respecto a dispositivos pasivos convencionales.
+```
+
+Siguiendo el pdf [Redacción proyectos I+D+i](https://mop.cv.uma.es/pluginfile.php/1482021/mod_resource/content/2/Redaccio%CC%81n%20proyectos%20I%2BD%2Bi.pdf), tenemos que tener lo siguiente en cuenta:
+- Para caso de Estudios Estadísticos
+
+
+La metodología se ha obtenido:
+- Muestra: Un grupo piloto de 3 a 10 amputados transtibiales unilaterales, seleccionados por conveniencia, que participarán en las pruebas de marcha comparando su prótesis pasiva habitual con la prótesis motorizada desarrollada (En la Sección "Prosthesis Implementation and Assessment", 7ª página).
+- Diseño General de la investigación: El estudio adopta un diseño cuasi-experimental con comparación intra-sujeto, donde cada participante actúa como su propio control (En la Sección "Prosthesis Implementation and Assessment", 7ª página).
+- Definición de Variables: Par del tobillo (Nm), Potencia del tobillo (W), Trabajo neto positivo en fase de apoyo (J), Rigidez aparente en dorsiflexión (Nm/rad), Consumo de oxígeno (VO2), Producción de CO2, Coste metabólico de la marcha (J/kg/m).
+- Opeacionalización de las Variables: 
