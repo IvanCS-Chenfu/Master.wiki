@@ -708,3 +708,176 @@ Necesitamos sacar el punto de máxima potencia
 <p align="center">
    <img width="482" height="340" alt="image" src="https://github.com/user-attachments/assets/160a49eb-10e9-4656-bc4f-deb367693262" />
 </p>
+
+
+## 7.1. Práctica 
+[Enlace](https://es.mathworks.com/matlabcentral/fileexchange/93235-microgrid-dynamic-operation?s_tid=FX_rc3_behav)
+
+### 7.1.1. De 0s a 1s
+#### 7.1.1.1. Planta Fotovoltaica
+<p align="center">
+   <img width="938" height="259" alt="image" src="https://github.com/user-attachments/assets/4dcc5909-5e90-418c-84a8-d5a822e3b667" />
+   <img width="335" height="138" alt="image" src="https://github.com/user-attachments/assets/cdcff7dd-27e7-4789-a29c-8d01ab85d23b" />
+</p>
+
+En el primer segundo se observa como la irradianza ejercida sobre la planta fotovoltaica es de $500 W/m^2$. Se observa como dicha irradiancia provoca que la planta de unos $800A$ y unos $650V$ (aproximadamente $500kW$). El conversor Boost utiliza un DC de 0.36 para elevar la tensión a unos $1000V$. Se utilizará un inversosr para introducir dicha pontencia en la red.
+
+<p align="center">
+   <img width="638" height="690" alt="image" src="https://github.com/user-attachments/assets/1943c95a-8cb6-45b3-aa14-b238f1353ba5" />
+   <img width="638" height="690" alt="image" src="https://github.com/user-attachments/assets/7a0ffd96-9213-43e3-8d84-7d66f575f951" />
+</p>
+
+#### 7.1.1.2. BEES
+
+<p align="center">
+   <img width="628" height="196" alt="image" src="https://github.com/user-attachments/assets/3c61e250-b7aa-4167-8b97-40e4b082dc26" />
+   <img width="164" height="100" alt="image" src="https://github.com/user-attachments/assets/5ee2ba13-267d-474c-9a70-e63e5452126d" />
+</p>
+
+Se observa como la potencia (activa y reactiva) emitida en la red por la batería es aproximadamente de $0kW$ y $0kvar$. Se puede comprobar ya que la intensidad emitida por la batería es aproximadamente $0A$. El SOC de la batería desciende lentamente debido a pérdidas internas.
+
+<p align="center">
+   <img width="633" height="683" alt="image" src="https://github.com/user-attachments/assets/ab1f7936-9272-460b-b56c-39446768ea64" />
+   <img width="633" height="683" alt="image" src="https://github.com/user-attachments/assets/8bed1f10-a997-4464-99ae-b60f7c9c859b" />
+</p>
+
+#### 7.1.1.3. Red y Carga
+
+<p align="center">
+   <img width="240" height="155" alt="image" src="https://github.com/user-attachments/assets/bb826e51-41b8-470e-a816-c456a8483f7f" />
+   <img width="154" height="126" alt="image" src="https://github.com/user-attachments/assets/883cc962-a23d-4f5e-93bf-68b80caecba5" />
+</p>
+
+Como la carga requiere una potencia de aproximadamente $750kW$ y la planta fotovoltaica suministra $500kW$, la red debe suministrar otros $250kW$.
+
+<p align="center">
+   <img width="633" height="683" alt="image" src="https://github.com/user-attachments/assets/ec73e08c-e68e-4f9e-9d82-88fa71b01fa7" />
+</p>
+
+### 7.1.2. De 1s a 2s
+#### 7.1.2.1. Planta Fotovoltaica
+<p align="center">
+   <img width="938" height="259" alt="image" src="https://github.com/user-attachments/assets/4dcc5909-5e90-418c-84a8-d5a822e3b667" />
+   <img width="335" height="138" alt="image" src="https://github.com/user-attachments/assets/cdcff7dd-27e7-4789-a29c-8d01ab85d23b" />
+</p>
+
+Durante esta parte se observa como la irradianza ejercida sobre la planta fotovoltaica baja hasta $100 W/m^2$. Esto provoca que la planta de unos $150A$ y unos $600V$ (aproximadamente $90kW$). El conversor Boost utiliza un DC de 0.39 para elevar la tensión a unos $1000V$. Se utilizará un inversosr para introducir dicha pontencia en la red.
+
+<p align="center">
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/1ee789f0-e5f4-45f1-9f3a-6cf43df63122" />
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/c4b2490c-c892-4a65-871d-e722aca6eeae" />
+</p>
+
+#### 7.1.2.2. BEES
+
+En el BEES no se observa ningún cambio.
+
+#### 7.1.2.3. Red y Carga
+
+<p align="center">
+   <img width="240" height="155" alt="image" src="https://github.com/user-attachments/assets/bb826e51-41b8-470e-a816-c456a8483f7f" />
+   <img width="154" height="126" alt="image" src="https://github.com/user-attachments/assets/883cc962-a23d-4f5e-93bf-68b80caecba5" />
+</p>
+
+Al disminuir la potencia suministrada por la planta fotovoltaica (a aproximadamente $90kW$), la red debe suministrar más potencia para poder conseguir suministrar la potencia necesaria ($640kW$ para llegar a los $750kW$ queridos).
+
+<p align="center">
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/83be9830-e1a7-4345-b525-25bb004cdcbd" />
+</p>
+
+### 7.1.3. De 2s a 3s
+#### 7.1.3.1. Planta Fotovoltaica
+
+La planta fotovoltaica no presenta ningún cambio.
+
+#### 7.1.3.2. Red y Carga
+
+<p align="center">
+   <img width="240" height="155" alt="image" src="https://github.com/user-attachments/assets/bb826e51-41b8-470e-a816-c456a8483f7f" />
+   <img width="154" height="126" alt="image" src="https://github.com/user-attachments/assets/883cc962-a23d-4f5e-93bf-68b80caecba5" />
+</p>
+
+En esta parte de la práctica se activa una carga mayor a la anterior ascendiendo la potencia activa y la reactiva requerida. La red se encarga de suministrar el déficit de potencia activa.
+
+<p align="center">
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/fed7c0fd-ceab-4e95-b3f7-5ff73c834b76" />
+</p>
+
+#### 7.1.3.3. BEES
+
+<p align="center">
+   <img width="628" height="196" alt="image" src="https://github.com/user-attachments/assets/3c61e250-b7aa-4167-8b97-40e4b082dc26" />
+   <img width="164" height="100" alt="image" src="https://github.com/user-attachments/assets/5ee2ba13-267d-474c-9a70-e63e5452126d" />
+</p>
+
+Se observa como la potencia reactiva que la carga necesita es suministrada por la batería. Como la potencia reactiva no implica transferencia neta de energía real (el balance medio es 0), la batería no se descarga (quitando las pérdidas internas).
+
+<p align="center">
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/ef894feb-bec0-447c-a7d6-f97a199a693f" />
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/8775edf5-9039-4b55-80a2-1efbdbbf609d" />
+</p>
+
+
+### 7.1.4. De 3s a 4s
+#### 7.1.4.1. Planta Fotovoltaica
+<p align="center">
+   <img width="938" height="259" alt="image" src="https://github.com/user-attachments/assets/4dcc5909-5e90-418c-84a8-d5a822e3b667" />
+   <img width="335" height="138" alt="image" src="https://github.com/user-attachments/assets/cdcff7dd-27e7-4789-a29c-8d01ab85d23b" />
+</p>
+
+Se observa como la irradianza ejercida sobre la planta fotovoltaica es de $900 W/m^2$. Se observa como dicha irradiancia provoca que la planta ascienda a unos $1400A$ y unos $650V$ (aproximadamente $900kW$). El conversor Boost utiliza un DC de entre 0.3 y 0.4 para elevar la tensión a los $1000V$ de la red. Se utilizará un inversosr para introducir dicha pontencia en la red.
+
+<p align="center">
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/bad91c81-eab7-4de6-9ac4-62db76b358ee" />
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/850e6885-0720-495b-8f86-1c97a8ea4a5a" />
+</p>
+
+#### 7.1.4.2. BEES
+
+No aplica
+
+#### 7.1.4.3. Red y Carga
+
+<p align="center">
+   <img width="240" height="155" alt="image" src="https://github.com/user-attachments/assets/bb826e51-41b8-470e-a816-c456a8483f7f" />
+   <img width="154" height="126" alt="image" src="https://github.com/user-attachments/assets/883cc962-a23d-4f5e-93bf-68b80caecba5" />
+</p>
+
+Como la potencia suministrada por la planta fotovoltaica ($900kW$) es superior a la requerida por la carga ($800kW$) la diferencia será suministrada a la red ($100kW), por ello el signo negativo de la potencia amarilla.
+
+<p align="center">
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/fb89ac7f-4a9c-4406-a8d7-7aa5a93e91b7" />
+</p>
+
+
+### 7.1.5. De 4s a 5s
+#### 7.1.5.1. Planta Fotovoltaica
+
+Igual que la anterior
+
+#### 7.1.5.2. BEES
+
+<p align="center">
+   <img width="628" height="196" alt="image" src="https://github.com/user-attachments/assets/3c61e250-b7aa-4167-8b97-40e4b082dc26" />
+   <img width="164" height="100" alt="image" src="https://github.com/user-attachments/assets/5ee2ba13-267d-474c-9a70-e63e5452126d" />
+</p>
+
+Se observa como la potencia activa es negativa ($500kW$), esto quiere decir que la batería se está cargando. Se puede comprobar ya que la intensidad emitida por la batería es también negativa (aproximadamente $500A$) y El SOC de la batería asciende.
+
+<p align="center">
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/729f55ea-4737-42da-89d3-2c1090ed705c" />
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/d0cd32f9-368b-455b-89d2-ba1801515725" />
+</p>
+
+#### 7.1.5.3. Red y Carga
+
+<p align="center">
+   <img width="240" height="155" alt="image" src="https://github.com/user-attachments/assets/bb826e51-41b8-470e-a816-c456a8483f7f" />
+   <img width="154" height="126" alt="image" src="https://github.com/user-attachments/assets/883cc962-a23d-4f5e-93bf-68b80caecba5" />
+</p>
+
+Se observa que se está suministrando en la red potencia tanto de las placas fotovoltaicas como de la propia red. Esta potencia se está emplenado tanto en actuar en la carga como en cargar la batería.
+
+<p align="center">
+   <img width="637" height="691" alt="image" src="https://github.com/user-attachments/assets/07f31878-9d7a-4ac6-81a4-215004d82af1" />
+</p>
