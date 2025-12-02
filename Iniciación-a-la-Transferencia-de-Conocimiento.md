@@ -255,9 +255,9 @@ La idea central es la prótesis de tobillo-pie motorizada con elasticidad serie 
 
 El resumen será:
 ```txt
-El presente proyecto propone el desarrollo y evaluación de una prótesis de tobillo-pie motorizada con elasticidad en serie y paralelo, diseñada para reproducir de forma biomimética la dinámica del tobillo humano durante la marcha.
+El presente proyecto propone el desarrollo y evaluación de una prótesis de tobillo-pie motorizada con elasticidad en serie y paralelo, diseñada para reproducir de forma biomimética la dinámica del tobillo humano durante la marcha. (FALTA MOTIVACIÓN)
 
-Los amputados transtibiales presentan incrementos del 10$-60 % en el consumo metabólico y reducciones del 11$-40% en la velocidad de marcha respecto a sujetos sanos, en parte por las limitaciones de las prótesis pasivas actuales, incapaces de generar trabajo neto positivo en la fase de apoyo. Esta situación se traduce en menor funcionalidad, mayor fatiga y peor calidad de vida.
+Los amputados transtibiales presentan incrementos del 10$-60 % en el consumo metabólico y reducciones del 11$-40% en la velocidad de marcha respecto a sujetos sanos, en parte por las limitaciones de las prótesis pasivas actuales, incapaces de generar trabajo neto positivo en la fase de apoyo. Esta situación se traduce en menor funcionalidad, mayor fatiga y peor calidad de vida. (DEMASIADO). 
 
 Partiendo del diseño descrito por "Au" y "Herr", se plantea la optimización de los parámetros de elasticidad en serie y paralelo y de la arquitectura de control, así como la validación funcional y metabólica en amputados transtibiales.
 
@@ -317,6 +317,8 @@ El objetivo será:
 ```txt
 Diseñar, desarrollar y evaluar una prótesis de tobillo-pie motorizada con elasticidad en serie y en paralelo que sea capaz de reproducir la dinámica biomimética del tobillo humano y de mejorar la economía metabólica de la marcha en amputados transtibiales respecto a una prótesis pasiva comercial.
 
+(Obtengo valores, diseño, control, fabricar y comprobar).
+
 1. Determinar las especificaciones biomiméticas de par, velocidad angular, potencia, trabajo neto y rigidez en dorsiflexión necesarias para imitar la dinámica del tobillo humano durante la marcha.
 
 2. Diseñar y optimizar la arquitectura mecánica de la prótesis, incluyendo la selección del actuador, la transmisión y los elementos elásticos en serie y paralelo, asegurando tolerancia a impactos, ancho de banda de par adecuado y eficiencia energética.
@@ -350,7 +352,9 @@ Los objetivos se han obtenido:
 - 4. Fabricación y Evaluación mecánica del Prototipo: Sección "Prothesis Implemeentation and Assessment" (7ª página).
 - 5. Evaluación Clínica: Sección "Prothesis Implemeentation and Assessment" (7ª página).
 
-### 5.2.6. Metodología del Proyecto
+### 5.2.6. Metodología (estrategia) del Proyecto
+
+Objetivos (que quiero) -> Metodología (cómo lo voy a hacer de forma genérica) -> Plan de trabajo (como lo voy a hacer tarea a tarea).
 
 La metodología será:
 ```txt
