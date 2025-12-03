@@ -1226,3 +1226,5 @@ sin(\phi) & 0 \\
 \end{bmatrix}
 }
 $$
+
+Su aplicación es pasar de torques a torques pero teniendo las restricciones pertinentes.
