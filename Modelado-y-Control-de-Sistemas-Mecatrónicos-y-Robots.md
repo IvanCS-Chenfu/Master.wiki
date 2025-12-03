@@ -28,6 +28,11 @@
    - [5.6. Práctica](#56-Práctica)
 
 - [6. Modelo Cinemático de un Robot con Ruedas](#6-Modelo-Cinemático-de-un-Robot-con-Ruedas)
+   - [6.1. Robot Diferencial](#61-Robot-Diferencial)
+   - [6.2. Generalización Robots con Ruedas](#62-Generalización-Robots-con-Ruedas)
+   - [6.3. Composición y Condiciones de No Deslizamiento](#63-Composición-y-Condiciones-de-No-Deslizamiento)
+
+- [7. Modelo Dinámico de los Robots](#7-Modelo-Dinámico-de-los-Robots)
 
 - [Trabajo Final](https://github.com/DiegoCaruanaMontes/MANIPULADOR-MOVIL/wiki)
 
@@ -927,3 +932,297 @@ El procedimiento es prácticamente igual:
 
 ```matlabFunction(DK, 'Vars', Q, 'File', 'DK.m');```
 
+# 7. Modelo Dinámico de los Robots
+## 7.1. Introducción
+Queremos una relación entre las fuerzas del robot (ejercicdas por actuadores o externas) y su movimiento.
+
+Sabiendo que las variables articulares de los robots son:
+
+- Robot Móvil: $q_{móvil} = [W_x, W_y, W_{\phi}]$
+- Robot Manipulador: $q_{manipulador} = [\theta_1, \theta_2, \ldots, \theta_n]$
+
+Modelo Dinámico Directo:
+
+$$
+\Huge{{
+\ddot{q} = B^{-1}(q) * \big(D(q)\tau -  A^T(q)\lambda - C(q,\dot{q})\dot{q} -G(q) - \tau_d \big)
+}\tag{7.1.1}}
+$$
+
+Modelo Dinámico Inverso:
+
+$$
+\Huge{{
+B(q)\ddot{q} + C(q,\dot{q})\dot{q} + G(q) + \tau_d = D(q)\tau - A^T(q)\lambda
+}\tag{7.1.2}}
+$$
+
+Matrices:
+
+<p align="center">
+   <img width="770" height="361" alt="image" src="https://github.com/user-attachments/assets/303bbd42-b305-4c3c-8f41-7b3f97c7e184" />
+</p>
+
+## 7.2. Ecuaciones Lagrange-Euler
+Cada robot es considerado como un conjunto de $N$ cuerpos rígidos con:
+
+- Masa: $m_i$
+- Tensor de Inercia: $I_i$
+- Posición del Centro de Masas: $p_i$
+- Velocidad Lineal del Centro de Masas: $v_i$
+- Velocidad Angular del Centro de Masas: $w_i$
+- Grados de Libertad: $q_i$
+
+Energía Cinética:
+Ecuación de elementos.
+
+$$
+\Huge{{
+E_c = \frac{1}{2} * v^2 * m
+}\tag{7.2.1}}
+$$
+
+Ecuación de matrices.
+
+$$
+\Huge{
+k_i = \frac{1}{2} \int_{V_i} \big( \ ^0\dot{p}^T * \ ^0\dot{p}) * \rho * dV
+}
+$$
+
+$$
+\Huge{{
+k_i = \frac{1}{2} \int_{V_i} \big[ \big( \ ^0\dot{p}_{C_i} + \ ^0 w_i \times \ ^0 [ \ ^{C_i}p] \big)^T  * \big( \ ^0 \dot{p}_{C_i} + \ ^0 w_i \times \ ^0 [ \ ^{C_i}p] \big) * \rho * dV
+}\tag{7.2.2}}
+$$
+
+Esto se puede dividir en 3 ecuaciones que finalmente se quedan en 2
+
+<p align="center">
+   <img width="903" height="548" alt="image" src="https://github.com/user-attachments/assets/369c29d9-580c-45e6-97a9-ab4545ebfba5" />
+</p>
+
+Se cambia de marco de referencia
+
+<p align="center">
+   <img width="491" height="116" alt="image" src="https://github.com/user-attachments/assets/32c76e38-24d2-43af-b813-4da0f1544452" />
+   <img width="461" height="93" alt="image" src="https://github.com/user-attachments/assets/a085df6c-c81b-48f3-805c-42cfa2f29e76" />
+</p>
+
+Estas velocidades se pueden realcionar con las velocidades de las articulaciones utilizando el jacobiano (solo los elementos hasta el elemento $j$).
+
+<p align="center">
+   <img width="626" height="111" alt="image" src="https://github.com/user-attachments/assets/c9d4840c-eecc-4b6c-8625-911f98975942" />
+   <img width="793" height="81" alt="image" src="https://github.com/user-attachments/assets/3d4c9fda-e94a-44b8-8945-280ff8540d96" />
+   <img width="541" height="70" alt="image" src="https://github.com/user-attachments/assets/b2e2d47b-88a3-4d89-878d-522784b1a34b" />
+   <img width="556" height="91" alt="image" src="https://github.com/user-attachments/assets/3cfc91f4-5896-4d77-8470-1b44623cc506" />
+</p>
+
+Con el fin de calcular el tensor de inercia (Ejemplo de uno de los elementos):
+
+<p align="center">
+   <img width="330" height="114" alt="image" src="https://github.com/user-attachments/assets/868b3251-52c8-447f-b507-31dfc4ead387" />
+   <img width="454" height="223" alt="image" src="https://github.com/user-attachments/assets/bc2a2e2c-5e6b-466e-9bee-e618357161f1" />
+   <img width="817" height="59" alt="image" src="https://github.com/user-attachments/assets/f0f34417-992e-4cb1-819e-6b7699a7c007" />
+</p>
+
+```matlab
+syms l h w x y z real
+T=[z^2+y^2, -y*x, -z*x; -x*y, z^2+x^2, -z*y; -x*z, -y*z y^2+x^2]
+Ia=int(int(int(T,z,0,h),y,0,l),x,0,w);
+pretty(simplify(Ia))
+```
+
+Energía Potencial:
+Ecuación de elementos.
+
+$$
+\Huge{{
+E_p = m*g*h
+}\tag{7.2.3}}
+$$
+
+Ecuación de matrices: Se considera una masa puntual en el centro de masas ($C_i$) y la gravedad es $0^G = {[0, 0, -g]}^T$
+
+$$
+\Huge{{
+u_i = m_i * \ ^0 G^T * \ ^0 p_{C_i}
+}\tag{7.2.4}}
+$$
+
+Sabiendo que las ecuaciones de movimiento se calculan de la siguiente manera:
+
+<p align="center">
+   <img width="845" height="167" alt="image" src="https://github.com/user-attachments/assets/9b97aa67-86c0-4df1-bdc0-a9eefb80cd75" />
+</p>
+
+### 7.2.1. Robot Manipulador
+
+Tienen componente $K$ y $U$ por lo que $L = K - U$. $K$ depende tanto de las posiciones de los elementos como de las velocidades, sin embargo, $U$ solo depende de las posiciones.
+
+<p align="center">
+   <img width="356" height="77" alt="image" src="https://github.com/user-attachments/assets/1658ef92-435a-46b6-aca0-f982d67bc6eb" />
+   <img width="354" height="104" alt="image" src="https://github.com/user-attachments/assets/2b2ccd20-f325-4571-a3de-dfa412481a0b" />
+</p>
+
+Sabiendo que $B(q)$ es una matriz cuadrada utilizamos cada fila para cada $\tau_i$
+
+<p align="center">
+   <img width="560" height="94" alt="image" src="https://github.com/user-attachments/assets/8ab4589a-5ab7-42b2-8995-11d4da0f5836" />
+   <img width="848" height="88" alt="image" src="https://github.com/user-attachments/assets/d678a5f7-d37b-4cf1-9c04-81424207535a" />
+   <img width="233" height="76" alt="image" src="https://github.com/user-attachments/assets/6b354e0c-8b3f-4638-a006-c630f90f4cec" />
+</p>
+
+Sabiendo que $J * \frac{dq}{dt} = \frac{dp}{dt} \rightarrow J = \frac{dp}{dq}$
+
+<p align="center">
+   <img width="480" height="79" alt="image" src="https://github.com/user-attachments/assets/495346be-4b4a-4cb4-aaaf-d6f308a3db2c" />
+</p>
+
+Finalmente:
+
+<p align="center">
+   <img width="642" height="266" alt="image" src="https://github.com/user-attachments/assets/efd9cd7d-e65b-4cbe-be44-6ba0c4ecbb9c" />
+</p>
+
+Siendo $\tau_d = J(q)^T * F$ (siendo $F$ las fuerzas aplicadas al efector final), y $F_v$ y $F_s$ las matrices de fricción.
+
+### 7.2.2. Robot Móvil
+
+Se mueven en el plano por lo que $U = 0 \rightarrow L = K$
+
+<p align="center">
+   <img width="832" height="323" alt="image" src="https://github.com/user-attachments/assets/c5d95cbb-3a4d-422a-9707-6d149dea8b91" />
+</p>
+
+Siendo $A(q)$ la matriz de restricciones obtenidas por $A(q) * \dot{q} = 0$
+
+### 7.2.3. Restricciones
+
+Estos multiplicadores ($A$ y $S$) aparecen en la ecuación cuando un sistema mecánico está sometido a restricciones que limitan sus movimientos.
+
+En estos ejemplos se utilizará $B(q) = I_{3 \times 3}$.
+
+Sin utilizar la matriz $A$ podríamos aplicar un torque en una dirección en la que no es posible físicamente.
+
+$$
+\huge{
+\ddot{q} = \tau + A\lambda
+}
+$$
+
+Si mi robot se mide por las coordenadas $q = {[x, y, \phi]}^T$ pero no se puede mover en el eje $y$, la matriz $A(q)$ será la siguiente:
+
+$$
+\huge{
+A(q)=
+\begin{bmatrix}
+-sin(\phi) \\
+cos(\phi) \\
+0 
+\end{bmatrix}
+}
+$$
+
+Esto hará que si queremos aplicar un torque de $\tau = {[2, 5, 0]}^T$ sobre un robot con $\phi = 0$, el sistema obligue a tener un $\lambda = -5$ para que se cumpla restingir la aceleración en el eje $y$.
+
+$$
+\huge{
+\ddot{q} =
+\begin{bmatrix}
+2 \\
+5 \\
+0 
+\end{bmatrix}+
+\begin{bmatrix}
+0 \\
+-5 \\
+0 
+\end{bmatrix}=
+\begin{bmatrix}
+2 \\
+0 \\
+0 
+\end{bmatrix}
+}
+$$
+
+Para prescindir de $\lambda$ se utiliza la matriz $G$ la cual en vez de seleccionar las direcciones con restricciones, selecciona las direcciones sin restricciones. Se calcula de la siguiente manera:
+
+$$
+\huge{
+A(q)^T * G(q)^T = 0
+}
+$$
+
+Si mi robot se mide por las coordenadas $q = {[x, y, \phi]}^T$ pero no se puede mover en el eje $y$, la matriz $G(q)$ será la siguiente:
+
+$$
+\huge{
+G(q)=
+\begin{bmatrix}
+cos(\phi) & 0 \\
+sin(\phi) & 0 \\
+0 & 1 \\
+\end{bmatrix}
+}
+$$
+
+Esta matriz $G(q)$ cumple que $\dot{q} = G(q) * {[v, w]}^T$.
+
+Debido a esto tenemos las siguientes ecuaciones
+
+<p align="center">
+   <img width="775" height="51" alt="image" src="https://github.com/user-attachments/assets/f3c74e1a-64a2-4af5-a450-4b210a6dda77" />
+   <img width="206" height="50" alt="image" src="https://github.com/user-attachments/assets/1df5c244-0409-4280-8558-77ff138a9732" />
+   <img width="533" height="159" alt="image" src="https://github.com/user-attachments/assets/b8e0ab53-3c7f-4f2a-ac52-d3e4177ea5ad" />
+</p>
+
+La matriz $S(q)$ utiliza las ecuaciones de movimiento del robot. Transforma las velocidades de las articulaciones en velocidades de las articulaciones usando estas ecuaciones las cuales restringen el movimiento del robot.
+
+$$
+\huge{
+\dot{q}=
+\begin{bmatrix}
+cos(\phi) & 0 \\
+sin(\phi) & 0 \\
+0 & 1
+\end{bmatrix}*
+\begin{bmatrix}
+v \\
+w
+\end{bmatrix}
+}
+$$
+
+$$
+\huge{
+\begin{bmatrix}
+v \\
+w
+\end{bmatrix}=
+\begin{bmatrix}
+\frac{r}{2} & \frac{r}{2} \\
+\frac{r}{2d} & \frac{r}{-2d}
+\end{bmatrix}*
+\begin{bmatrix}
+\dot{\theta_R} \\
+\dot{\theta_L}
+\end{bmatrix}
+}
+$$
+
+$$
+\huge{
+S(q)=
+\begin{bmatrix}
+cos(\phi) & 0 \\
+sin(\phi) & 0 \\
+0 & 1
+\end{bmatrix}*
+\begin{bmatrix}
+\frac{r}{2} & \frac{r}{2} \\
+\frac{r}{2d} & \frac{r}{-2d}
+\end{bmatrix}
+}
+$$
