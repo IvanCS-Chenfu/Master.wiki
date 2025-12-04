@@ -54,6 +54,7 @@
    - [8.1. Módulos](#81-Módulos)
    - [8.2. Concurrencia](#82-Concurrencia)
    - [8.3. Práctica Concurrencia](#83-Práctica-Concurrencia)
+   - [8.4. Sincronización y Comunicación](#84-Sincronización-y-Comunicación)
 
 - [9. Temporización y Planificación](#9-Temporización-y-Planificación)
 
@@ -1679,4 +1680,142 @@ void calling_something(int *b)
 </p>
 
 
+## 8.4. Sincronización y Comunicación
+### 8.4.1. Definiciones
+- Sincronización: Cómo se entrelazan las acciones de los procesos restringiendose unas a otras, por ejemplo, una acción de un proceso solo ocurre tras la acción en otro. (Si un buffer está lleno, el productor no puede asignar datos. Si un buffer está vacío, el consumidor no puede obtener datos).
+
+- Comunicación: Paso de información entre procesos
+
+Ambos conceptos están relacionados ya que la comunicación requiere sincronización y la sincronizacion puede ser consideada comunicación sin contenido.
+
+### 8.4.2. Comunicación por Variables
+Compartir variables entre procesos es poco fiable ya que, por ejemplo, si dos procesos se comunican cambiando el valor de ```x```, cada proceso tiene que cargar el valor de ```x``` (load), asignarle un valor y guardar dicha variable en memoria (store). Estas son 3 instrucciones que no se realizan de forma atómica y podrían solaparse en ambos procesos.
+
+En [este código](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Sincronizaci%C3%B3n%20y%20Comunicaci%C3%B3n/resource_access/2_parallel_access.c) hay dos procesos que se ejecutan de forma concurrente 1000000 de veces cada uno. Un proceso incrementa una variable y otro la decrementa. El valor de esa variable debería ser 0, sin embargo:
+
+<p align="center">
+   <img width="385" height="21" alt="image" src="https://github.com/user-attachments/assets/2d55a3e8-0e76-4c84-b419-2497129504ec" />
+   <img width="384" height="23" alt="image" src="https://github.com/user-attachments/assets/967a780d-f719-4766-a8e4-12ff6d914be0" />
+   <img width="384" height="23" alt="image" src="https://github.com/user-attachments/assets/aed031c0-840e-442a-b80a-54427444d347" />
+</p>
+
+Estas instrucciones (como muchas otras) deben realizarse seguidas (de manera secuencial y no concurrentemente con otras instrucciones de otros procesos). Estas secuencias se llaman "Secciones Críticas" y la sincronización necesaria para que las secciones críticas funcionen correctamente se llama "Exclusión Mutua". Esto hará que esa parte del código se realice de forma atómica.
+
+- Espera Activa
+
+Se utilizan "flags" compartidas que cada proceso comprueba antes de realizar una acción y activa para que otro proceso realice algo.
+
+Funciona bien en cuanto a sincronización pero no hay métodos simples de exclusión mutua (es complicado hacer código secuencial atómico).
+
+Estos algoritmos generalmente son ineficientes ya que un proceso se mantiene en bucle (aunque no tenga nada que hacer) comprobando la flag y gastando CPU.
+
+- Semáforos
+
+Es una variable entera ```S``` no negativa a la cual solo se puede acceder mediante instrucciones P (wait) y V (signal/post).
+
+Al ejecutar una instrucción P (wait) y ```(S > 0)``` se realiza la instrucción ```S--```. En el caso de que ```(S == 0)``` el proceso se quedará bloqueado hasta que otro proceso incremente ```S``` (en ese caso el proceso actual se desbloqueará, realizará ```S--``` y seguirá con la siguiente instrucción).
+
+Al ejecutar una instrucción V (signal) se realiza la instrucción ```S++```.
+
+Estas instrucciones son atómicas.
+
+En el siguiente caso, si el semáforo ```mutex``` empieza con el valor 1, cuando se ejecute el ```statemente Y```, el semáforo tendrá el valor de 0 (debido al ```wait(mutex)```) por lo que el otro proceso, cuando termine el ```statement A``` se quedará bloqueado en la sentencia ```wait(mutex)``` hasta que el proceso ```P1``` realice la acción ```signal(mutex)``` (haciendo que el semáforo tenga el valor de 1).
+
+En [este código](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Sincronizaci%C3%B3n%20y%20Comunicaci%C3%B3n/resource_access/3_protected_access.c) se crea un semáforo con la variable ```pthread_spinlock_t lock;```. Esta variable tiene que ser parte de una estructura que tenga el dato al cual queremos realizar la exclusión mutua.
+
+```c
+typedef struct {
+	int data;
+	pthread_spinlock_t lock;
+} protected_data_t;
+
+protected_data_t *p;
+```
+
+Finalmente se realiza la instrucción P (wait) con ```pthread_spin_lock(&p->lock)``` y la instrucción V (signal) con ```pthread_spin_unlock(&p->lock);```.
+
+```c
+pthread_spin_lock(&p->lock);
+p->data++;	// <- use of shared data (critical section)
+pthread_spin_unlock(&p->lock);
+```
+
+Esto tiene inconvenientes, por ejemplo el deadlock (que ambos procesos se queden bloqueados en la sentencia ```wait``` esperando a que uno despierte al otro, sin embargo, al estar bloqueados no pueden), o el livelock (ambos procesos se quedan en un bucle esperando a que alguien cambie un flag, sin embargo, dentro del buble no hay sentencias de cambiar el flag.)
+
+Existen semáforos binarios y genericos (contadores)
+
+<p align="center">
+   <img width="836" height="268" alt="image" src="https://github.com/user-attachments/assets/25c18f95-3ee4-4740-9fae-ec3a6cdcbfb9" />
+</p>
+
+Utilizando POSIX tenemos varias instrucciones para realizar la Exclusión Mutua (mutex)
+
+En [este código](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Sincronizaci%C3%B3n%20y%20Comunicaci%C3%B3n/capacity_exclusion/2_mutual_exclusion.c), se crean 20 procesos los cuales se va a ir ejecutando de uno en uno en orden (y hasta que no termine uno no se ejecutará el siguiente).
+
+Se debe pensar en ```mutex``` como un buffer en el cual van entrando procesos y se van poneindo a la cola. Cuando alguien realiza el ```unlock```, se despierta el primero de la cola.
+
+```c
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;  /* Creación mutex como variable global*/
+
+/* En el cuerpo de la función thread*/
+{
+   pthread_mutex_lock(&mutex);    /*Bloqueo para que al pasar un thread los demás se queden esperando en cola*/
+   /* Cuerpo de la Sección Crítica*/
+   pthread_mutex_unlock(&mutex);  /*Desbloqueo del mutex para que pase el primero de la cola*/
+}
+```
+
+En [este código](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Sincronizaci%C3%B3n%20y%20Comunicaci%C3%B3n/capacity_exclusion/3_int_capacity_excl.c), se cambia el ```mutex``` por un semáforo de capacidad 3 el cual dejará entrar en la sección crítica procesos de 3 en 3. Cuando termine un proceso se introducirá el siguiente de la cola, sin embargo, solo podrá haber como máximo 3 procesos en la sección crítica.
+
+Recordar que el semáforo es un valor entre 0 y 3. Con la intstrucción ```sem_wait``` se resta un valor al semáforo o se queda el thread bloqueado en cola. Con la instrucción ```sem_post``` se incrementa el valor del semáforod dejando pasar al siguiente de la cola.
+
+```c
+sem_t capacity;  /* Creación del semáforo como variable global*/
+sem_init(&capacity, 0, 3);
+
+/* En el cuerpo de la función thread*/
+{
+   sem_wait(&capacity);    /*Se bloquean threads en la cola de "capacity" hasta que el semáforo sea mayor a 0*/
+   /* Cuerpo de la Sección Crítica*/
+   sem_post(&capacity);    /*Incremento el semáforo para dejar pasar al siguiente de la cola*/
+}
+```
+
+En [este código](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Sincronizaci%C3%B3n%20y%20Comunicaci%C3%B3n/capacity_exclusion/4_not_int_cap_excl.c) cada proceso gastará un número entre el 1 y el 3 de "energía". El número máximo de "energía" es 5 por lo que se podrán meter tantos procesos como gasten la "energía" (5 procesos de 1 de "energía", 1 proceso de 3 y otro de 2 de "energía"...)
+
+En este ejemplo hay 2 colas en las que se esperan los procesos, ```mutex```y ```cond```.
+
+```c
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t cond = PTHREAD_COND_INITIALIZER;
+int available = 5;
+```
+
+Sabiendo que la función ```cond_evaluation``` comprueba si queda "energía" disponible para que el proceso pueda entrar, en el caso de que haya "energía" suficiente ocurre lo siguiente: Se cierra el mutex para evaluar la condición de uno en uno, al haber "energía" suficiente este proceso entra en la Sección Crítica por lo que queda menos "energía" disponible (se resta). Ahora se permite que el siguiente proceso evalúe la condición (con el nuevo valor de ```available```). El proceso realiza la sección crítica y al terminar hay más "energía" disponible (se suma).
+
+En el caso de que no haya suficiente "energía" el procesos se queda en la cola de ```cond``` y libera el ```mutex``` para que el siguiente proceso pueda evaluar la condición (esto permite que si hay poca "energía", un proceso de 3 de no pueda entrar pero que si el siguiente proceso gasta 1, sí pueda entrar). Finalmente, cuando un proceso termina la sección crítica libera al primero de la cola de ```cond``` (utilizando ```pthread_cond_signal```) para que vuelva a evaluar la condición para ver si hay suficiente "energía" o no.
+
+```c
+{
+   pthread_mutex_lock(&mutex);
+   while (!cond_evaluation(n, available, required)) pthread_cond_wait(&cond, &mutex);
+   available -= required;
+   pthread_mutex_unlock(&mutex);
+
+   /* Cuerpo de la Sección Crítica*/
+
+   pthread_mutex_lock(&mutex);
+   available += required;
+
+   pthread_cond_signal(&cond);
+   //pthread_cond_broadcast(&cond);	// smaller ones overtake biggers
+}
+```
+
+Hay muchos comandos de este tipo que se encuentran en [este pdf](https://mop.cv.uma.es/pluginfile.php/1446850/mod_resource/content/5/2_Modularidad_y_Concurrencia.pdf).
+
+- Lectores y Escritores: Hay que tener en cuenta que infinitos lectores pueden leer la misma variable a la vez pero solo un escritor puede escribir en una variable de forma secuencial (no puede haber concurrencia). Ni si quiera un lector puede leer una variable mientras un escritor está escribiendo en ella.
+
+
+## 8.5. Práctica Sincronización y Comunicación
 # 9. Temporización y Planificación
