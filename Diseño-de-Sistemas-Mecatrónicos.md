@@ -713,6 +713,18 @@ Necesitamos sacar el punto de máxima potencia
 ## 7.1. Práctica 
 [Enlace](https://es.mathworks.com/matlabcentral/fileexchange/93235-microgrid-dynamic-operation?s_tid=FX_rc3_behav)
 
+### 7.1.0. Imagenes Práctica
+#### 7.1.0.1. MicroRed
+Batería
+
+<img width="1133" height="599" alt="image" src="https://github.com/user-attachments/assets/6dfd603c-6a3b-45e9-aaeb-5d911d6cdc5a" />
+
+Planta Solar
+
+<img width="1127" height="505" alt="image" src="https://github.com/user-attachments/assets/1c8230ab-618b-4d2d-a5b3-51f3292bc85d" />
+
+#### 7.1.0.2. Red Grande
+
 ### 7.1.1. De 0s a 1s
 #### 7.1.1.1. Planta Fotovoltaica
 <p align="center">
