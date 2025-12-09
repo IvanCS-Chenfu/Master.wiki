@@ -725,6 +725,13 @@ Planta Solar
 
 #### 7.1.0.2. Red Grande
 
+Carga
+
+<img width="745" height="474" alt="image" src="https://github.com/user-attachments/assets/4f05911e-3380-496f-afb4-ad4c5ba5e25e" />
+
+Red
+<img width="400" height="230" alt="image" src="https://github.com/user-attachments/assets/a3669558-9f1d-49cf-bf2c-de2511af4503" />
+
 ### 7.1.1. De 0s a 1s
 #### 7.1.1.1. Planta Fotovoltaica
 <p align="center">
