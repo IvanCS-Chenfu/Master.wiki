@@ -311,6 +311,20 @@ En la introducción se muestra:
 
 ### 5.2.4. Hipótesis del Proyecto
 
+La hipótesis será: 
+```txt
+Una prótesis de tobillo-pie motorizada con elasticidad combinada en serie y en paralelo reducirá significativamente el coste metabólico de la marcha en amputados transtibiales en comparación con una prótesis pasiva comercial.
+```
+
+Siguiendo el pdf [Redacción proyectos I+D+i](https://mop.cv.uma.es/pluginfile.php/1482021/mod_resource/content/2/Redaccio%CC%81n%20proyectos%20I%2BD%2Bi.pdf) es una explicación provisional acerca del problema, de forma preliminar y abarcando los diferentes aspectos a partir de los conocimientos y experiencia del investigador. Es un puente entre lo conocido y lo desconocido.
+
+- Características:
+   - Clara, precisa y que construya sobre una base científica.
+   - Compatible con el conocimiento científico precedente.
+   - Debe ser contrastable.
+   - Frase corta y afirmativa que se demostrará de forma teórica o experimental.
+ 
+
 ### 5.2.5. Objetivo del Proyecto
 
 El objetivo será:
@@ -368,7 +382,7 @@ Prototipado y ensayos en laboratorio:
 Se fabricará un prototipo funcional con los componentes seleccionados, integrando motor, transmisión, muelles, batería y electrónica de control. El prototipo se caracterizará en banco de ensayos para medir par máximo, potencia, rigidez aparente, trabajo neto y coste energético de funcionamiento, comparando los resultados con los valores biomiméticos definidos en la primera fase.
 
 Evaluación clínica:
-Finalmente, se llevará a cabo un estudio piloto con amputados transtibiales unilaterales. Cada participante realizará pruebas de marcha con su prótesis pasiva habitual y con la prótesis motorizada desarrollada. Se recogerán variables cinemáticas, cinéticas y fisiológicas como el consumo de oxígeno y la producción de CO2 para estimar la economía metabólica de la marcha. Estos datos permitirán evaluar si la prótesis motorizada con elasticidad combinada en serie y paralelo proporciona mejoras clínicas significativas respecto a dispositivos pasivos convencionales.
+Finalmente, se llevará a cabo un estudio con amputados transtibiales unilaterales. Cada participante realizará pruebas de marcha con su prótesis pasiva habitual y con la prótesis motorizada desarrollada. Se recogerán variables cinemáticas, cinéticas y fisiológicas como el consumo de oxígeno y la producción de CO2 para estimar la economía metabólica de la marcha. Estos datos permitirán evaluar si la prótesis motorizada con elasticidad combinada en serie y paralelo proporciona mejoras clínicas significativas respecto a dispositivos pasivos convencionales.
 ```
 
 Siguiendo el pdf [Redacción proyectos I+D+i](https://mop.cv.uma.es/pluginfile.php/1482021/mod_resource/content/2/Redaccio%CC%81n%20proyectos%20I%2BD%2Bi.pdf), tenemos que tener lo siguiente en cuenta:
@@ -379,4 +393,44 @@ La metodología se ha obtenido:
 - Muestra: Un grupo piloto de 3 a 10 amputados transtibiales unilaterales, seleccionados por conveniencia, que participarán en las pruebas de marcha comparando su prótesis pasiva habitual con la prótesis motorizada desarrollada (En la Sección "Prosthesis Implementation and Assessment", 7ª página).
 - Diseño General de la investigación: El estudio adopta un diseño cuasi-experimental con comparación intra-sujeto, donde cada participante actúa como su propio control (En la Sección "Prosthesis Implementation and Assessment", 7ª página).
 - Definición de Variables: Par del tobillo (Nm), Potencia del tobillo (W), Trabajo neto positivo en fase de apoyo (J), Rigidez aparente en dorsiflexión (Nm/rad), Consumo de oxígeno (VO2), Producción de CO2, Coste metabólico de la marcha (J/kg/m).
-- Opeacionalización de las Variables: 
+- Opeacionalización de las Variables: Par del tobillo (sensores de torque integrados en el eje de la prótesis), Potencia del tobillo (producto entre el par y la velocidad angular), Trabajo neto (integrando la potencia durante la fase de apoyo), Rigidez de la dorsiflexión (derivada de la curva par-ángulo), Consumo de VO2/CO2 (medido mediante uun analizador metabólico portatil durante la marcha), Coste metabólico (utilizando ecuaciones basadas en los datos de VO2 y CO2).
+
+### 5.2.7. Plan de Trabajo del Proyecto y Cronograma
+
+El Plan de Trabajo será:
+```txt
+- Objetivo 1: Determinar las especificaciones biomiméticas del tobillo humano
+   - Tarea 1.1 (M1 - M6) - Revisión biomecánica del tobillo humano: Revisión sobre cinética y cinemática del tobillo durante marcha normal.
+   - Tarea 1.2 (M4 - M9) - Análisis cuantitativo de par, potencia y trabajo neto: Extracción numérica de valores de referencia (picos, rangos, tiempos).
+   - Tarea 1.3 (M4 - M9) - Definición de rigidez en dorsiflexión y parámetros elásticos: Estudio de curvas par–ángulo, rigidez variable y comportamiento elástico.
+   - Tarea 1.4 (M7 - M12) - Especificación de masa, tamaño y geometría permitida: Definición de restricciones de masa, volumen y dimensiones anatómicas.
+   - Tarea 1.5 (M10 - M12) - Redacción del documento de especificaciones: Generación del documento final de requisitos técnicos.
+
+- Objetivo 2: Diseñar y modelar la arquitectura mecánica serie/paralelo
+   - Tarea 2.1 (M4 - M9) - Modelado dinámico del actuador elástico en serie: Implementación de ecuaciones motor–transmisión–muelle serie.
+   - Tarea 2.2 (M4 - M9) - Modelado del muelle paralelo: Cálculo de rigideces y comportamiento energético del elemento paralelo.
+   - Tarea 2.3 (M7 - M12) - Simulación de tolerancia a impactos y banda ancha de par: Simulación comparativa de configuraciones para identificar rangos óptimos.
+   - Tarea 2.4 (M7 - M12) - Optimización de parámetros del sistema: Optimización multicriterio (masa, respuesta, eficiencia, energía consumida).
+   - Tarea 2.5 (M10 - M12) - Diseño CAD de la arquitectura mecánica: Modelado 3D del conjunto motor–transmisión–muelles–estructura.
+
+- Objetivo 3: Desarrollar el sistema de control (par/impedancia)
+   - Tarea 3.1 (M13 - M15) - Desarrollo del modelo de control del actuador: Formulación de leyes de control basadas en impedancia/torque control.
+   - Tarea 3.2 (M16 - M21) - Implementación del algoritmo de control en plataforma embebida: Programación en microcontrolador o SBC.
+   - Tarea 3.3 (M16 - M21) - Integración del control con sensores (posición, par, velocidad): Lectura, filtrado y calibración de señales.
+   - Tarea 3.4 (M19 - M24) - Ajuste del control para las fases de apoyo y oscilación: Diseño de modos de funcionamiento diferenciados (stance/swing).
+   - Tarea 3.5 (M22 - M24) - Validación en simulador: Validación del comportamiento frente a perfiles de marcha simulados.
+
+- Objetivo 4: Prototipar y caracterizar mecánicamente la prótesis
+   - Tarea 4.1 (M16 - M21) - Fabricación del prototipo funcional: Integración de motor, transmisión, muelles, batería y carcasa estructural.
+   - Tarea 4.2 (M19 - M24) - Ensayos estáticos: Medición de rigidez, desplazamientos máximos y tolerancia mecánica.
+   - Tarea 4.3 (M19 - M24) - Ensayos dinámicos en banco: Medición de par, potencia y trabajo neto en movimientos controlados.
+   - Tarea 4.4 (M22 - M24) - Evaluación del coste energético del prototipo: Determinación del consumo energético por ciclo y COT del dispositivo.
+   - Tarea 4.5 (M22 - M24) - Ajustes finales y calibración: Revisión de parámetros mecánicos y de control para uso seguro en humanos.
+
+- Objetivo 5: Evaluar clínicamente la prótesis en amputados transtibiales
+   - Tarea 5.1 (M25 - M 27) - Selección y reclutamiento de participantes: Aplicación de criterios de inclusión/exclusión.
+   - Tarea 5.2 (M25 - M30) - Preparación del protocolo clínico: Definición de procedimientos, tiempos, adaptación y pruebas de marcha.
+   - Tarea 5.3 (M28 - M33) - Ensayos de marcha con prótesis pasiva (condición control): Registro de datos biomecánicos y metabólicos.
+   - Tarea 5.4 (M31 - M36) - Ensayos de marcha con prótesis motorizada: Comparación directa con la condición control.
+   - Tarea 5.5 (M34 - M36) - Análisis y reporte de resultados clínicos: Evaluación estadística de mejoras en economía metabólica, potencia, rigidez, confort y velocidad.
+```
