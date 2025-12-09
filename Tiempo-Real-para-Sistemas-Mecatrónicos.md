@@ -1818,4 +1818,220 @@ Hay muchos comandos de este tipo que se encuentran en [este pdf](https://mop.cv.
 
 
 ## 8.5. Práctica Sincronización y Comunicación
+[Código](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%202/02_barbershop/barbershop_1.c)
+
+1. Qué mecanismos se usan:
+Semáforos POSIX de tipo contador (```capacidad_maxima```, ```sofa```, ```sillon```, ```coord```...) y de tipo binario/mutex (```mutex1```, ```me```, ```md```)
+
+Todo esto ocurre en un único proceso con varios threads.
+
+2. Numero máximo de clientes en los recursos limitados
+Aforo de la barbería
+```c
+sem_init(&capacidad_maxima, 0, maxcap);
+/* Cliente Entra */
+sem_wait(&capacidad_maxima);   
+/* Cliente Sale */
+sem_post(&capacidad_maxima);
+```
+
+Sofá
+```c
+sem_init(&sofa, 0, nsofa);
+/* Cliente Se Sienta en Sofá */
+sem_wait(&sofa);
+/* Cliente Se Levanta del Sofá*/
+sem_post(&sofa);
+```
+
+Sillón Barbero
+```c
+sem_init(&sillon, 0, nbarbero);
+/* Cliente Se Sienta en Sillón */
+sem_wait(&sillon);
+/* Cliente Se Levanta del Sillón */
+sem_post(&sillon);
+```
+
+Si un thread llega a un ```sem_wait()``` y el semáforo vale 0, se quedará dicho thread bloqueado (encolado en el semáforo) hasta que alguien sume uno al semáforo. 
+
+3. Comunicación entre Clientes y Servidores
+Se utiliza un buffer circular en memoria compartida que actúa como cola de mensajes de tickets.
+
+```c
+#define TAM_COLA MAX_THREADS
+ticket_t q[TAM_COLA];
+int head, tail;
+sem_t hueco, item, me, md;
+```
+
+Los clientes producen mensajes con ```encolar(ticket)``` y los barberos consumen con ```desencolar()```.
+
+```c
+void encolar(ticket_t t)
+{
+  sem_wait(&hueco);
+  sem_wait(&me);
+  q[tail++]=t;
+  if (tail>=TAM_COLA) tail=0;
+  sem_post(&me);
+  sem_post(&item);
+}
+
+ticket_t desencolar()
+{
+  sem_wait(&item);
+  sem_wait(&md);
+  ticket_t t=q[head++];
+  if(head>=TAM_COLA) head=0;
+  sem_post(&md);
+  sem_post(&hueco);
+  return t;
+}
+```
+
+- ```hueco``` y ```item```: controlan cuantos mensajes hay en la cola.
+- ```me``` y ```md```: dan exclusión mutua sobre ```tail``` y ```head```.
+
+4. Corrupción de los datos
+- Exclusión entre clientes
+
+```c
+sem_wait(&mutex1);
+minumero = count;
+count++;
+sem_post(&mutex1);
+```
+```c
+sem_wait(&me);
+q[tail++]=t;
+if (tail>=TAM_COLA) tail=0;
+sem_post(&me);
+```
+
+- Exclusión entre servidores
+
+```c
+sem_wait(&md);
+ticket_t t=q[head++];
+if(head>=TAM_COLA) head=0;
+sem_post(&md);
+```
+
+- Relación cliente - servidor
+Los clientes sólo escriben en la cola (productores: ```encolar()```).
+
+Los barberos sólo leen de la cola (consumidores: ```desencolar()```).
+
+Los semáforos ```item``` y ```hueco``` garantizan: Un barbero nunca lee de una posición vacía. Un cliente nunca sobreescribe una posición todavía no consumida.
+
+Para otros recursos compartidos (sillones, sofá, aforo, servicios activos) se usan semáforos contadores (```sillon```, ```sofa```, ```capacidad_maxima```, ```coord```) que coordinan clientes y servidores indirectamente.
+
+5. Numero de Servidores (barbero + cajero) y cuántos están en ejecución como máximo.
+
+Se crea 1 cajero y 3 barberos por defecto.
+
+```c
+/* Por defecto nbarbero = 3 */
+if ((nbarbero<=0)||(nbarbero+1>MAX_THREADS)) nbarbero=3;
+/* Crear un cajero*/
+pthread_create(&tid[0], NULL, cajero, (void *)0);
+/* Crear 3 barberos */
+for (i=1; i<=nbarbero; i++)
+    pthread_create(&tid[i], NULL, barbero, (void *)i);
+```
+
+Los barberos y cajeros usan el semáforo ```coord``` el cual tiene como máximo una cola de 3.
+```c
+sem_init(&coord, 0, nbarbero);
+```
+```c
+sem_wait(&coord);
+printf("B%ld comienza a cortar el pelo al cliente C%d.\n",n,micliente);
+core_barbero(rand()%5); /* Accion del servidor barbero*/
+printf("B%ld termina de cortar el pelo al cliente C%d.\n",n,micliente);
+sem_post(&coord);
+```
+```c
+sem_wait(&coord);
+printf("$  acepta el pago.\n");
+core_cajero(0); /* Accion del servidor cajero */
+printf("$  entrega la factura.\n");
+sem_post(&coord);
+```
+
+6. Disfunción en la coordinación entre clientes y barberos
+```B1``` estaba cortando a ```C0``` y ```B3``` a ```C4```, como ```B3``` tarda menos que ```B1```, desencola al primer cliente en el semaforo ```terminacion```, en este caso el primero que entró fue ```C0```.
+
+```bash
+B1 comienza a cortar el pelo al cliente C0.
+...
+B3 comienza a cortar el pelo al cliente C4.
+...
+B3 termina de cortar el pelo al cliente C4.   <-- termina B3 con C4
+C0 se levanta del sillon del barbero.        <-- se levanta C0 (¡no C4!)
+C0 paga al cajero y espera la factura.
+B3 limpia el sillon usado por el cliente C4.
+```
+
+Barbero
+```c
+printf("B%ld termina de cortar...", n, micliente);
+sem_post(&terminacion);
+```
+
+Cliente
+```c
+sem_wait(&terminacion);
+printf("C%d se levanta del sillon del barbero.\n",minumero);
+```
+
+7. Coordinación correcta entre clientes y barberos
+Cada cliente crea su propio semáforo de terminación
+
+Antes:
+```c
+typedef struct{
+  int number;
+}ticket_t;
+```
+
+Después:
+```c
+typedef struct{
+  int number;
+  sem_t* terminacion;
+}ticket_t;
+```
+
+El cliente crea el semáforo de terminación
+
+```c
+sem_t terminacion;
+sem_init(&terminacion, 0, 0);
+
+ticket.number = minumero;
+ticket.terminacion = &terminacion;
+encolar(ticket);
+
+sem_wait(&terminacion);
+```
+
+El barbero recibe el puntero al semáforo correcto
+
+```c
+ticket = desencolar();
+micliente  = ticket.number;
+terminacion = ticket.terminacion;
+
+sem_wait(&coord);
+printf("B%ld comienza a cortar ... C%d\n", n, micliente);
+core_barbero(...);
+printf("B%ld termina de cortar ... C%d\n", n, micliente);
+sem_post(&coord);
+
+sem_post(terminacion);
+```
+
+
 # 9. Temporización y Planificación
