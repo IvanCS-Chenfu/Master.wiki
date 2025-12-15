@@ -2470,8 +2470,8 @@ Dentro de FPS, una regla clásica de asignación de prioridades es Rate Monotoni
 Si nuestro sistema es FPS, expropiativo, periódico, con $D_i = T_i$, y existe un único procesador: dentro de todas las asignaciones fijas que podemos realizar sobre las prioridades, la regla "Rate Monotonic" es la más óptima para cumplir los deadlines. Si "Rate Monotonic" no lo cumple, ninguna otra asignación arbitraria lo hará.
 
 
-
-- Test de Análisis Basado en Uso
+- Test a Aplicar
+   - Test de Análisis Basado en Uso
 Según el número $N$ de procesos/threads no se podrá superar los siguientes $U$ (siendo $U = N * (2^{1/N} - 1)$). Cuando $N$ tiende a infinito, $U = 0.693$.
 
 <p align="center">
@@ -2480,8 +2480,28 @@ Según el número $N$ de procesos/threads no se podrá superar los siguientes $U
 
 $U$ se calculará de la siguiente manera: $U = \sum_{i=1}^{N} \frac{C_i}{T_i}$.
 
-En el siguiente ejemplo de $N = 3$, $U = 82% > 78%$ lo cual significa que no supera el test. Si una aplicación supera el test, es 100% planificable. Si no lo supera no significa que no sea planificable al 100%.
+En el siguiente ejemplo de $N = 3$, $U = 82% > 78%$ lo cual significa que no supera el test. Si una aplicación supera el test, es 100% planificable. Si no lo supera no significa que no sea planificable al 100%. NO es exacto ni general pero es de orden $O(N)$ (rápido y suficiente, aunque no necesario).
 
 <p align="center">
    <img width="744" height="213" alt="image" src="https://github.com/user-attachments/assets/e3c21823-a220-4508-8093-2cf02c6ec0e5" />
 </p>
+
+   - Test Basado en Uso para EDF
+Es el test más simple y más potente para $D = T$. Si $U = \sum \frac{C_i}{T_i} <= 1$ entonces EDF puede planificarlo.
+
+Sin embargo, FPS es más fácil de implementar (FPS tiene prioridades estáticos y EDF es dinámico) y en sobrecarga EDF es impredecible (puede ocurrir efecto dominó en el cual varios procesos pierdan sus deadlines).
+
+   - Peor Caso de Tiempo de Ejecución (WCET).
+El WCET se puede obtener mediante medida (dificil saber si se ha observado el peor caso) o por análisis (necesitas un modelo de la CPU con cachés, pipelines, memoria...).
+
+Para calcular C, primero se descompone el código en un grafo dirigido de bloques básicos (un bloque básico representa un código lineal), se estima el tiempo de cada bloque y se colapsa el grago para obtener el peor camino.
+
+- Conjuntos de Procesos con $D < T$
+
+Para $D = T$, "Rate Monotonic" era óptimo. Para $D < T$, "Deadline Monotonic" es el óptimo. Si $D_i < D_j$, entonces $P_i > P_j$.
+
+- Tipos de Procesos
+   - Esporádicos: Tienen un intervalo mínimo entre activaciones y suelen requerir $D < T$. En la práctica el WCET puede ser mucho mayor al ACET (interrupcioens que llegan en ráfagas, una lectura anormal de un sensor...). Es complicado analizar el peor caso (puede llevar a infrautilizar la CPU).
+   - Aperiódicos: No tienen un intervalo mínimo (pueden llegar en cualquier momento). Normalmente se ejecutan a baja prioridad para no "robar" CPU a procesos "hard" (esto puede hacer que los "soft" pierdan el deadline con mayor precuencia). Para mejorar la situación de los "soft" se puede emplear un servidor que protegen los recursos requeridos por los "hard" pero permiten a los "sogt" ejecutarse tan pronto como sea posible (Posix soporta Sporadic Servers PSS).
+   -
+   - Aperiódicos
