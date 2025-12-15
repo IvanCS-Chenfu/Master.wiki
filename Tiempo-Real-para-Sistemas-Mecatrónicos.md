@@ -2234,3 +2234,196 @@ Un "Watchdog Timer" sirve para vigilar que un proceso cumpla su deadline, para d
 Si un proceso supera su WCET puede hacer que otros pierdan sus deadlines. Incluso procesos de baja prioridad pueden verse afectados.
 
 Las soluciones son detectar el exceso de tiempo de CPU monitorizando relojes específicos ```CLOCK_PROCESS_CPUTIME_ID``` y ```CLOCK_THREAD_CPUTIME_ID```.
+
+## 9.2. Práctica Tiempos
+
+El código se encuentra [aquí](https://github.com/IvanCS-Chenfu/Master/tree/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%203).
+
+- Todos los códigos tienen lo siguiente en común: Ejecutan una función ```void payloadFunction()``` de forma periódica y miden el tiempo de llegada ```ts```, el periodo efectivo ```DIF_TS(ts,prev)```, y la deriva acumulativa ```DIF_TS(ts,next)```.
+
+```c
+clock_gettime(CLOCK_MONOTONIC,&ts);
+if (next.tv_sec==0 && next.tv_nsec==0) next=ts;
+else printf("%010lu\t%010lu\t%010lu\t\t%010ld\n",
+              ts.tv_sec,ts.tv_nsec, // arrival time [s,ns]
+              DIF_TS(ts,prev),      // effective period
+              DIF_TS(ts,next));     // cummulative drift
+prev=ts;
+timeAdd(next,period);  // next <- next + period
+```
+
+- El código [periodic_process_1.c](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%203/periodic_process_1.c) crea un "thread" que se duerme 1 segundo relativo sin compensar.
+
+Para ello pasa el periodo y la función "payload" al "thread"
+
+```c
+periodicProcessArgument_t periodicProcessArgument;
+
+periodicProcessArgument.period=period;
+periodicProcessArgument.function=payloadFunction;
+
+pthread_create(&thid,NULL,periodicProcess,&periodicProcessArgument))
+
+/* FUNCIÓN DEL THREAD */
+static void* periodicProcess(void *argument)
+{
+  periodicProcessArgument_t *perProc = argument;
+  struct timespec delay;
+
+  while(1) {
+    perProc->function();
+    delay=perProc->period;
+    // duerme hasta el instante de la siguiente ejecucion
+    clock_nanosleep(CLOCK_MONOTONIC,0,&delay,NULL);
+  }
+  return NULL;
+}
+```
+
+El periodo real en este caso es $P_{real} = T_{payload} + sleep(1s) + jitter$
+
+<p align="center">
+   <img width="716" height="126" alt="image" src="https://github.com/user-attachments/assets/8242da24-7738-4e39-bff4-49f23965092f" />
+</p>
+
+- El código [periodic_process_2.c](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%203/periodic_process_2.c) compensa el tiempo de cómputo (mejor la deriva local).
+
+Intenta que el total por interación sea 1 segundo, para ello duerme el periodo querido menos lo que tardó la función.
+
+```c
+/* FUNCIÓN DEL THREAD */
+static void* periodicProcess(void *argument)
+{
+  periodicProcessArgument_t *perProc = argument;
+  struct timespec start,now,delay;
+
+  while(1) {
+    clock_gettime(CLOCK_MONOTONIC,&start);
+    perProc->function();
+    clock_gettime(CLOCK_MONOTONIC,&now);
+    delay=perProc->period;
+
+    timeSub(now,start);    // now = now - start  => tiempo de cómputo
+    timeSub(delay,now);    // delay = period - computo
+
+    // duerme hasta el instante de la siguiente ejecucion
+    clock_nanosleep(CLOCK_MONOTONIC,0,&delay,NULL);
+  }
+  return NULL;
+}
+```
+
+El Periodo efectivo se acerca mucho más a 1s (se reduce la deriva local) pero sigue fallando debido a que la deriva acumulativa aumenta (debido al sleep relativo).
+
+<p align="center">
+   <img width="716" height="126" alt="image" src="https://github.com/user-attachments/assets/3041d4b6-18cc-4161-bf16-ea0eefe020a2" />
+</p>
+
+- El código [periodic_process_4.c](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%203/periodic_process_4.c) utiliza un "Timer POSIX" y una señal "SIGRTMIN" para evitar la deriva acumulativa por software.
+
+En vez de utilizar un "thread" que se duerme, utiliza un temporizador del kernel. Cada un segundo se dispara, el timer manda una señal "SIGRTMIN" al proceso y esta señal ejecuta la función "Payload".
+
+```c
+struct sigaction sa;  // la accion que realiza el receptor
+
+// Establecer el manejador de SIGNAL SIGRTMIN
+sa.sa_flags = SA_SIGINFO;
+sa.sa_sigaction = payloadFunction;   /* Asocia payloadFunction como manejador de la señal */
+sigemptyset(&sa.sa_mask);
+if (sigaction(SIGRTMIN, &sa, NULL) == -1)
+  errExit("sigaction");
+
+
+struct sigevent   sev;  // el evento que envia el temporizador
+
+// Crear el timer (SIGRTMIN) que notifica por señal (SIGEV_SIGNAL)
+sev.sigev_notify = SIGEV_SIGNAL;
+sev.sigev_signo = SIGRTMIN;  
+sev.sigev_value.sival_ptr = &timerid;
+if (timer_create(CLOCK_MONOTONIC, &sev, &timerid) == -1)
+  errExit("timer_create");
+
+
+struct itimerspec its;  // especificacion de tiempos del temporizador
+
+// Arranca el timer en modo periódico
+its.it_value=period;
+its.it_interval=period;  
+if (timer_settime(timerid, 0, &its, NULL) == -1)
+  errExit("timer_settime");
+```
+
+Al ser un temporizador del kernel no acumula el error por ir "durmiendo" de forma relativa. 
+
+<p align="center">
+   <img width="716" height="126" alt="image" src="https://github.com/user-attachments/assets/ce195498-9926-440b-8bf3-09dfdc5eb02c" />
+</p>
+
+
+- El código [periodic_process_5.c](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%203/periodic_process_5.c) utiliza también un "Timer POSIX" pero con "SIGEV_THREAD" (más cómodo/seguro que la señal)
+
+En vez de utilizar un "thread" que se duerme, utiliza un temporizador del kernel. Cada un segundo se dispara, el timer manda una señal "SIGRTMIN" al proceso y esta señal ejecuta la función "Payload".
+
+```c
+struct sigevent   sev;  // thread que crea el temporizador
+
+// Crear el timer
+sev.sigev_notify = SIGEV_THREAD;
+sev.sigev_notify_function = payloadFunction;  /* Configura el timer para que ejecute una función */
+sev.sigev_notify_attributes = NULL;
+sev.sigev_value.sival_ptr = &timerid;
+if (timer_create(CLOCK_MONOTONIC, &sev, &timerid) == -1)
+  errExit("timer_create");
+
+
+struct itimerspec its;  // especificacion de tiempos del temporizador
+
+// Arranca el timer periódico
+its.it_value = period;
+its.it_interval = period;
+if (timer_settime(timerid, 0, &its, NULL) == -1)
+  errExit("timer_settime");
+```
+
+Eliminas las señales y sus restricciones (```payloadFunction()``` ya no es un handler de señal, es más usable)
+
+<p align="center">
+   <img width="865" height="127" alt="image" src="https://github.com/user-attachments/assets/e9a49020-c9ea-451e-ac0f-463405b31dee" />
+</p>
+
+- En esta práctica se nos pide crear el código [periodic_process_3.c](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%203/periodic_process_3.c) el cual utilice la función ```clock_nanosleep``` en tiempo absoluto.
+
+Para ello establece un instante inicial y se duerme hasta el instante absoluto previamente calculado. Debido a eso el "thread" se despertará en los instantes $t_0 + N * T$.
+
+Debido a eso el "script" será una copia del "periodic_process_2.c" cambiando la función ```periodicProcess(void *argument)``` a la siguiente:
+
+```c
+static void* periodicProcess(void *argument)
+{
+  periodicProcessArgument_t *perProc = argument;
+  struct timespec next_release;
+
+  // Ancla temporal: instante actual (t0)
+  clock_gettime(CLOCK_MONOTONIC, &next_release);
+
+  // Primera "marca" ideal: t0 + periodo
+  timeAdd(next_release, perProc->period);
+
+  while (1) {
+    // Ejecuta la carga
+    perProc->function();
+
+    // Duerme hasta el instante absoluto programado (evita deriva acumulativa)
+    clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next_release, NULL);
+
+    // Siguiente marca ideal: +periodo
+    timeAdd(next_release, perProc->period);
+  }
+
+  return NULL;
+}
+```
+
+<p align="center">
+   <img width="717" height="182" alt="image" src="https://github.com/user-attachments/assets/22a9de7d-58b7-4367-a3cd-81bbdb1aab27" />
+</p>
