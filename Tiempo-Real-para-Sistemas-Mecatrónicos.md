@@ -2427,3 +2427,21 @@ static void* periodicProcess(void *argument)
 <p align="center">
    <img width="717" height="182" alt="image" src="https://github.com/user-attachments/assets/22a9de7d-58b7-4367-a3cd-81bbdb1aab27" />
 </p>
+
+## 9.3. Planificación de la CPU
+Un STR no solo necesita que el código sea correcto, sino que necesita garantizar que la tarea termina antes de su deadline. Debido a eso se necesita un esquema planificador (scheduler).
+
+En general un algoritmo de planificación aporta 2 cosas: Un algoritmo para decidir qué proceso/thread usa la CPU en cada momento, y una forma de predecir el peor caso (análisis) para saber si con ese algoritmo se cumplen los deadlines.
+
+La Notación que seguiremos de ahora en adelante será la siguiente:
+- B: Tiempo de bloqueo (por recursos compartidos).
+- C: WCET.
+- D: Deadline.
+- I: Tiempo de Interferencia del Proceso.
+- J: Desfase de Activación del Proceso (release jitter).
+- N: Número de procesos del sistema.
+- P: Prioridad asignada al proceso.
+- T: Tiempo mínimo entre activaciones de proceso (Periodo).
+- U: Uso de CPU del proceso (U = C/T).
+
+Pensar en cada tarea como algo que llega cada "T", necesita como máximo "C" de CPU y debe acabar antes que "D".
