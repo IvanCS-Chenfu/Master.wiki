@@ -1814,10 +1814,19 @@ En el caso de que no haya suficiente "energía" el procesos se queda en la cola 
 
 Hay muchos comandos de este tipo que se encuentran en [este pdf](https://mop.cv.uma.es/pluginfile.php/1446850/mod_resource/content/5/2_Modularidad_y_Concurrencia.pdf).
 
-- Lectores y Escritores: Hay que tener en cuenta que infinitos lectores pueden leer la misma variable a la vez pero solo un escritor puede escribir en una variable de forma secuencial (no puede haber concurrencia). Ni si quiera un lector puede leer una variable mientras un escritor está escribiendo en ella.
+- Lectores y Escritores: Hay que tener en cuenta que infinitos lectores pueden leer la misma variable a la vez pero solo un escritor puede escribir en una variable de forma secuencial (no puede haber concurrencia). Ni si quiera un lector puede leer una variable mientras un escritor está escribiendo en ella. POSIX proporciona cerrojos de lecuta/escritora (```rwlock```)
+
+- Definiciones Repaso:
+   - Critical Section: código que debe ejecutarse bajo exclusión mutua.
+   - Productor-Consumidor: dos o más procesos intercambian datos a través de un buffer finito.
+   - Espera Activa: un proceso comprueba continuamente una condición para ver si puede progresar.
+   - Livelock: una condición de error en la que uno o más procesos no pueden progresar mientras que están usando ciclos de procesamiento.
+   - Interbloqueo: una colección de procesos bloqueados que no pueden progresar.
+   - Inanición: un proceso no puede progresar porque no se le asigna un recurso que necesita.
+   - Elementos: Semáforos, Mutex y variables de condición, Rwlocks y  Barriers.
 
 
-## 8.5. Práctica Sincronización y Comunicación
+## 8.4.3. Práctica Sincronización y Comunicación
 [Código](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%202/02_barbershop/barbershop_1.c)
 
 1. Qué mecanismos se usan:
@@ -2033,5 +2042,195 @@ sem_post(&coord);
 sem_post(terminacion);
 ```
 
+## 8.4.4. Paso de Mensajes 
+En esta forma de comunicación no se comparte memmoria entre 2 procesos/threads, sino que un proceso/thread le envía un mensaje al otro (parecido a ROS). Esto une sincronización y comunicación en un único mecanismo.
 
+Los tres criterios para clasificar el paso de mensajes son los siguientes: Modelo de Sicronización, Direccionamiento y Estructura del Mensaje.
+
+- Modelo de Sicronización: Envío Asíncrono
+El emisor no espera al receptor. El mensaje se deposita en un buffer y el emisor continúa su ejecución. Si la cola está llena o el ```send``` falla, el proceso/thread se puede o bloquear o devolver un error.
+
+Este pseudocódigo muestra una comunicación asíncrona entre 2 procesos:
+```c
+/*P1*/
+asyn_send(msg)
+
+/*P2*/
+wait(msg)
+```
+
+- Modelo de Sicronización: Envío Síncrono
+El proceso/thread que realiza el ```send``` se queda bloqueado hasta que otro realice el ```recive```. Aquí no existe ningún buffer.
+
+Este pseudocódigo muestra una comunicación síncrona entre 2 procesos hecho con comandos asíncronos:
+```c
+/*P1*/
+asyn_send(msg)
+wait(ack)
+
+/*P2*/
+wait(msg)
+asyn_send(ack)
+```
+
+- Modelo de Sincronización: Invocación Remota
+Es una extensión del "Envío Síncrono". El emisor se bloquea hasta que el receptor reciva el mensaje y responda al emisor diciéndole que todo ha ido bien.
+
+Este pseudocódigo muestra una comunicación "Invocación Remota" entre 2 procesos hecho con comandos síncronos:
+```c
+/*P1*/
+syn_send(msg)
+wait(reply)
+
+/*P2*/
+wait(msg)
+construct reply
+syn_send(reply)
+```
+
+- Direccionamiento Directo
+El emisor conoce al receptor ```send <msg> to <process_i/thread_i>```
+
+Esto es simple pero acopla fuertemente los procesos (poca modularidad).
+- Direccionamiento Indirecto
+Se usa una entidad intermedia (cola, mailbox...): P1 ```send <msg> to <cola_i>``` y P2 ```recive <msg> from <cola_i>```
+
+Desacopla al emisor del receptor por lo que favorece a la modularidad.
+
+- Colas de Mensajes de POSIX
+   - Comunicación Asíncrona
+   - Direccionamiento Indirecto
+   - Muchos emisores y muchos receptores
+   - Cada mensaje tiene tamaño fijo máximo y pueden tener prioridad
+   - Es un mecanismo de comunicación entre procesos (no threads)
+
+Crear / abrir cola: ```O_i``` puede ser ```O_CREAT```, ```O_RDWR```, ```O_RDONLY```...
+```c
+mqd_t my_queue;
+struct mq_attr attr;
+#define MODE . . . /* mode info for mq_open */ 
+
+my_queue = mq_open("/<NOMBRE>", O_i, mode, &attr);
+```
+
+Enviar:
+```c
+char buf[DEFAULT_NBYTES];
+int nbytes = 4;
+
+mq_send(my_queue, &buf[0], nbytes, <PRIORIDAD>);
+```
+
+Recibir:
+```c
+ssiz_t len;
+
+len = mq_receive(my_queue, &buf[0], nbytes, <PRIORIDAD>);
+```
 # 9. Temporización y Planificación
+
+## 9.1. Servicios de Tiempo Real
+
+Ofrecen los siguientes mecanismos:
+
+- Acceder al tiempo (relojes).
+Desde un sistema se puede obtener el tiempo de dos formas:
+   - Entornos externos (GPS, NTP)
+   - Relojes internos
+En POSIX se definen y acceden a relojes de la siguiente manera:
+```c
+/*Definición*/
+struct timespec {
+ time_t tv_sec; /* number of seconds */
+ long tv_nsec; /* number of nanoseconds */
+};
+typedef clockid_t;
+
+/* Obtener Tiempo */
+int clock_gettime(clockid_t clock_id, struct timespec *tp);
+
+/* Establecer Tiempo */
+int clock_settime(clockid_t clock_id, const struct timespec *tp);
+
+/* Obtener y Restablecer Tiempo ¿?¿?¿ */
+int clock_getres(clockid_t clock_id, struct timespec *res);
+
+/* YOKESE */
+int clock_getcpuclockid(pid_t pid, clockid_t *clock_id);
+int clock_getcpuclockid(pthread_t thread_id, clockid_t *clock_id);
+
+/* Dormir el Proceso */
+int nanosleep(const struct timespec *rqtp, struct timespec *rmtp);
+/* nanosleep return -1 if the sleep is interrupted by a signal. In this case, rmtp has the remaining sleep time */
+```
+
+- Retrasar la ejecución de procesos (delays).
+Los procesos pueden retrasarse de dos formas:
+   - Retrasos Relativos: "Dormir" un tiempo concreto desde ahora.
+```c
+clock_gettime(CLOCK_MONOTONIC,&start);
+first_action();
+clock_gettime(CLOCK_MONOTONIC,&now);
+delay = 10 – diff(now,start); // esto es pseudocodigo
+clock_nanosleep(CLOCK_MONOTONIC,0,&delay,null);
+second_action();
+```
+   - Retrasos Absolutos: "Dormir" hasta un instante concreto del futuro.
+```c
+clock_gettime(CLOCK_MONOTONIC,&start);
+first_action();
+when = {10+start.tv_sec,start.tv_nsec}; //10 secs
+clock_nanosleep(CLOCK_MONOTONIC,TIMER_ABSTIME,&when,null);
+second_action();
+```
+Los retrasos no son exactos ya que dependen de la granularidad del reloj (frecuencia de los ticks), de si hay interrupciones en curso, de si al despertarse hay alguna CPU que lo pueda seguir ejecutando y de la planificación.
+
+Existen derivas temporales:
+   - Deriva Local: Retraso inevitable causado por planificación, interrupciones, etc.
+   - Deriva Acumulativa: Suma de derivas locales en ejecuciones periódicas.
+La solución es usar retrasos absolutos en lugar de relativos, así se evita la deriva acumulativa.
+```c
+/* Retraso Relativo (Existe Deriva Acumulativa)*/
+while(1) {
+ clock_gettime(CLOCK_MONOTONIC,&start);
+ action();
+ clock_gettime(CLOCK_MONOTONIC,&now);
+ delay = 5 – diff(now,start); // periodo = 5s.
+ clock_nanosleep(CLOCK_MONOTONIC,0,&delay,null);
+}
+```
+```c
+/* Retraso Absoluto (No Existe Deriva Acumulativa)*/
+clock_gettime(CLOCK_MONOTONIC,&start);
+next = start + 5; //pseudocodigo
+while(1) {
+ action();
+ clock_nanosleep(CLOCK_MONOTONIC,TIMER_ABSTIME,&next,…);
+ next = next + 5; //pseudocodigo
+}
+```
+- Detectar ausencias de eventos (timeouts).
+- Especificar requisitos temporales (como periodos de ejecución o deadlines).
+   - Formal: Uso de lenguajes y modelos temporales
+   - Analítico: Estudio de si el sistema puede cumplir los requisitos con los recursos disponibles.
+Los Ámbitos Temporales (AT) por los que un proceso se puede definir son:
+   - Deadline: Fin máximo.
+   - Retraso Mínimo y Máximo: Tiempo mínimo y máximo antes de comenzar.
+   - Tiempo Máximo de Ejecución (WCET).
+   - Tiempo Máximo Transcurrido.
+
+<p align="center">
+   <img width="937" height="710" alt="image" src="https://github.com/user-attachments/assets/d1a42908-7009-4c71-bb99-441bb7ca1bd3" />
+</p>
+
+Los AT pueden ser: Periódicos, Esporádios o Aperiódicos.
+
+Los Deadlines pueden ser: Hard (incumplirlo es catastrófico), Firm (si los fallos son ocasionales, es tolerable) y soft (inclumplirlo afecta al rendimiento, no al sistema).
+
+- Planificar procesos que cumplan esos requisitos.
+
+Un "Watchdog Timer" sirve para vigilar que un proceso cumpla su deadline, para detectar retrasos excesivos, lanzar una señal si el proveso no termina a tiempo... Normalmente un "thread" monitor supervisa a otro thread servidor. Si el servidor se retrasa, se activa un mecanismo de recuperación.
+
+Si un proceso supera su WCET puede hacer que otros pierdan sus deadlines. Incluso procesos de baja prioridad pueden verse afectados.
+
+Las soluciones son detectar el exceso de tiempo de CPU monitorizando relojes específicos ```CLOCK_PROCESS_CPUTIME_ID``` y ```CLOCK_THREAD_CPUTIME_ID```.
