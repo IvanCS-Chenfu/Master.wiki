@@ -2445,3 +2445,43 @@ La Notación que seguiremos de ahora en adelante será la siguiente:
 - U: Uso de CPU del proceso (U = C/T).
 
 Pensar en cada tarea como algo que llega cada "T", necesita como máximo "C" de CPU y debe acabar antes que "D".
+
+Para empezar, se asume que la aplicación consta de $N$ procesos cuyo periodo es de $T_i$. Todos los procesos son independientes de los otros y se ignora toda la sobrecarga del sistema (cambios de contexto, interrupciones...). Todos los procesos tienen un Deadline igual que sus periodos ($D_i = T_i$) y tienen un WCET fijo.
+
+Expropiatividad y no Expropiatividad: Un proceso es expropiativo si al llegar algo con mayor prioridad, puede interrumpirse. Un proceso es no expropiativo si aunque venga un proceso con mayor prioridad, éste nuevo se tenga que esperar a que termine el actual (el no expropiativo).
+
+En TR se suele preferir procesos expropiativos (aunque hay más cambios de contexto, mejora la capacidad de reacción).
+
+Existe la estrategias como Expropiación Diferida o Planificación Cooperativa las cuales dejan a los procesos de poca prioridad un tiempo limitado para terminar. Tanto EDF como VBS pueden ser expropiativo como no-expropiativos.
+
+- Planificaiones de Prioridad
+   - Planificación de Prioridad Fija (FPS)
+Cada proceso tiene una prioridad estática decidida antes de ejecutar. Se ejecuta siempre el listo con mayor prioridad. En TR la prioridad no se elije por "importancia funcional", sino por requisitos temporales (quién necesita responder antes).
+
+   - Earliest Deadline First (EDF)
+Se ejecuta el proceso cuyo deadline absoluto es el más cercano. Es dinámico, el orden puede cambiar en tiempo de ejecución.
+
+   - Planificación Basada en Valor (VBS)
+Para situaciones de sobrecarga: asignas un "valor" a cada proceso y con un algoritmo de planificación decides qué proceso será el siguiente.
+
+   - FPS + asignación Rate Monotonic
+Dentro de FPS, una regla clásica de asignación de prioridades es Rate Monotonic. Esta regla dice que los procesos con menor periodo tendrán mayor prioridad (si $T_i < T_j$, entonces $P_i > P_j$).
+
+Si nuestro sistema es FPS, expropiativo, periódico, con $D_i = T_i$, y existe un único procesador: dentro de todas las asignaciones fijas que podemos realizar sobre las prioridades, la regla "Rate Monotonic" es la más óptima para cumplir los deadlines. Si "Rate Monotonic" no lo cumple, ninguna otra asignación arbitraria lo hará.
+
+
+
+- Test de Análisis Basado en Uso
+Según el número $N$ de procesos/threads no se podrá superar los siguientes $U$ (siendo $U = N * (2^{1/N} - 1)$). Cuando $N$ tiende a infinito, $U = 0.693$.
+
+<p align="center">
+   <img width="385" height="292" alt="image" src="https://github.com/user-attachments/assets/5d698b13-741e-4a5f-a1e2-9e1eb5def3ab" />
+</p>
+
+$U$ se calculará de la siguiente manera: $U = \sum_{i=1}^{N} \frac{C_i}{T_i}$.
+
+En el siguiente ejemplo de $N = 3$, $U = 82% > 78%$ lo cual significa que no supera el test. Si una aplicación supera el test, es 100% planificable. Si no lo supera no significa que no sea planificable al 100%.
+
+<p align="center">
+   <img width="744" height="213" alt="image" src="https://github.com/user-attachments/assets/e3c21823-a220-4508-8093-2cf02c6ec0e5" />
+</p>
