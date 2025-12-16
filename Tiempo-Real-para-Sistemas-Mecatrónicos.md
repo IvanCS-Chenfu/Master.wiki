@@ -2588,3 +2588,214 @@ Otras funcionalidades de POSIX
    - Colas de mensajes ordenados por prioridad.
    - Funciones para consultar y asignar dinámicamente prioridad a los threads.
    - Opciones de thread para indicar si sus atributos deben ser heredados por cualquier thread hijo.
+
+## 9.4. Práctica 4
+
+- El archivo [1_DoNothing.c](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%204/1_DoNothing.c) arranca el simulador y no hace defensa.
+
+Crea el mundo del simulador (misiles, radar, cañon...), configura el debug y obtiene el bombardero.
+```c
+debug_setlevel(1);
+w=createWorld("TRSM 2016",1,2);
+b=getBomber(w);
+```
+
+Empieza el bombardeo (empiezan a caer misiles)
+```c
+signal(SIGINT,handler);
+startBombing(b);
+pause();
+```
+
+Maneja ```Ctrl+C``` con una señal (SIGINT) llamando a la función ```handler()``` y parando el bombardeo.
+```c
+signal(SIGINT,handler);
+
+Bomber_ptr_t b;
+void handler(int signum)
+{
+  stopBombing(b);
+}
+```
+
+Finalmente termina la simulación.
+
+```c
+printf("Press Control+C to finish\n");
+pause();
+destroyWorld(w);
+
+exit(EXIT_SUCCESS);
+```
+
+El resultado es el siguiente:
+
+<p align="center">
+   <img width="516" height="504" alt="image" src="https://github.com/user-attachments/assets/0702f786-53c7-42a4-9f95-8eb8e5ff0af8" />
+</p>
+
+- El archivo [2_Serial.c](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%204/2_Serial.c) realiza una defensa "en serie". Atiende a un misil de principio a fin y luego al siguiente.
+
+Crea el radar y el cañón
+```c
+r=getRadar(w);
+c=getCannon(w,0); /* [0..n-1] cannon number 0 (first of one)        */
+```
+
+Una vez empezado el bombardeo se le asigna a cada bomba ```x``` parámetros (como el radar que le va a ver, el cañón que le va a disparar...) en bucle y una tras una.
+```c
+typedef struct{
+  int id;
+  Radar_ptr_t   r;
+  Cannon_ptr_t  c;
+  Missile_ptr_t m;
+} Args_t;
+
+while(1)
+{
+  x=(Args_t*)malloc(sizeof(Args_t));
+  x->id=missileCount++;
+  x->r=r;
+  x->c=c;
+  x->m=radarWaitMissile(r);
+  searchAndDestroy(x);
+}
+```
+
+Cada bomba llama de una en una a la función ```searchAndDestroy(x)```. En esta función se observará si el misil está activo con el comando ```sm=radarReadMissile(x->r,x->m,&p);```.
+```c
+sm=radarReadMissile(x->r,x->m,&p);
+if (sm != MISSILE_ACTIVE)
+{
+  /* HA IMPACTADO O HA SIDO DESTRUIDO */
+}
+else
+{
+  /* MUEVE EL CAÑÓN Y DISPARA */
+  cannonMove(x->c,p.x);
+  clock_nanosleep(CLOCK_MONOTONIC,0,&stallTime,NULL); /*espera antes*/
+  cannonFire(x->c);
+
+  while ((sm=radarReadMissile(x->r,x->m,&p)) == MISSILE_ACTIVE)
+    {
+	/* TRAS DISPARAR BLOQUEAMOS HASTA QUE EL MISIL DESAPAREZCA */
+        clock_nanosleep(CLOCK_MONOTONIC,0,&relaxTime,NULL);
+    }
+    switch (sm)
+    {
+      case MISSILE_INTERCEPTED:
+           /* SE DESTRUYÓ EL MISIL */
+           break;
+      case MISSILE_IMPACTED:
+           /* EL MISIL IMPACTÓ CON EL SUELO */
+           break;
+      case MISSILE_ERROR:
+      default:
+           /* ERROR DE SEGUIMIENTO */
+}
+
+free(x);     /* SE VUELVE AL BUCLE PRINCIPAL PARA INTERCEPTAR EL SIGUIENTE MISIL */
+```
+
+El resultado es el siguiente:
+
+<p align="center"> 
+   <img width="685" height="525" alt="image" src="https://github.com/user-attachments/assets/d688a793-ee19-4257-a19c-fbaac11bd30e" />
+</p>
+
+- El archivo [3_Parallel](https://github.com/IvanCS-Chenfu/Master/blob/main/Tiempo%20Real%20para%20SIstemas%20Mecatr%C3%B3nicos/Segunda%20Parte/Pr%C3%A1ctica%204/3_Parallel.c) realiza una defensa en paralelo: Crea un thread por misil.
+
+Ahora las propiedades del misil tienen consigo el el ```id``` del thread.
+```c
+typedef struct{
+  int id;
+  pthread_t thid;
+  Radar_ptr_t   r;
+  Cannon_ptr_t  c;
+  Missile_ptr_t m;
+} Args_t;
+```
+
+En el ```main```, la variable ```l``` guarda los workers acrivos para cancelarlos en salida. (Los threads son detached, así no se necesita el comando ```pthread_join```).
+
+```c
+l=createList("Threads","worker",2); /* listname,elemname,debuglevel */
+pthread_attr_init(&attr);
+pthread_attr_setdetachstate(&attr,PTHREAD_CREATE_DETACHED);
+```
+
+En el bucle infinito se crea un thread sobre la función ```searchAndDestroy()```
+```c
+while(1)
+{
+  x=(Args_t*)malloc(sizeof(Args_t));
+  x->id=workerCount++;
+  x->r=r;
+  x->c=c;
+  x->m=radarWaitMissile(r);
+  pthread_create(&x->thid,&attr,searchAndDestroy,(void*)x);
+}
+```
+
+En la función ```searchAndDestroy()``` el código es exáctamente igual que el el archivo anterior, sin embargo, antes y después del ```if (sm != MISSILE_ACTIVE)``` se escriben estos dos comandos para poner y quitar el thread de una lista para que el programa sepa que threads están vivos.
+
+```c
+list_enqueue(x,x->id,l);
+
+if (sm != MISSILE_ACTIVE)
+/* CUERPO */
+
+list_remove(x,l);
+free(x);
+pthread_exit(NULL);
+```
+
+El resultado es el siguiente:
+
+<p align="center"> 
+   <img width="685" height="525" alt="image" src="https://github.com/user-attachments/assets/d3b06b4d-fa17-449e-8cb8-f32c3f2eeb59" />
+</p>
+
+
+
+a) En serie el porcentaje de aciertos y fallos es el siguiente
+
+<p align="center"> 
+   <img width="533" height="80" alt="image" src="https://github.com/user-attachments/assets/d74b6032-914c-411f-bb51-2d1a0abd5448" />
+</p>
+
+b) En paralelo mejora?
+
+<p align="center"> 
+   <img width="533" height="169" alt="image" src="https://github.com/user-attachments/assets/282e31c8-f038-4760-b936-9da2420c7dc9" />
+</p>
+
+No debido a que todos los threads utilizan el mismo cañón ```x->c=c;``` y cada uno hace un movimiento + espera + disparo sin ningún control.
+
+```c
+cannonMove(x->c,p.x);
+clock_nanosleep(... stallTime ...);
+cannonFire(x->c);
+```
+
+c) Mejora 1: Realizando exclusión mutua del cañón
+Mejora 2: Limitar el número de threads para evitar saturación.
+
+d) Añadiendo un mutex de la siguiente manera tenemos los resultados de la imagen
+
+```c
+static pthread_mutex_t cannon_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+pthread_mutex_lock(&cannon_mutex);
+
+printf("[%03d] ---> Moving cannon to position %d\n",x->id,p.x);
+cannonMove(x->c,p.x);
+clock_nanosleep(CLOCK_MONOTONIC,0,&stallTime,NULL);
+cannonFire(x->c);
+
+pthread_mutex_unlock(&cannon_mutex);
+```
+
+<p align="center"> 
+   <img width="531" height="80" alt="image" src="https://github.com/user-attachments/assets/f27b4f0e-202b-4e86-a2b1-126a13b76236" />
+</p>
