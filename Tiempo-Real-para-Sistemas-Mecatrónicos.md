@@ -2503,5 +2503,25 @@ Para $D = T$, "Rate Monotonic" era óptimo. Para $D < T$, "Deadline Monotonic" e
 - Tipos de Procesos
    - Esporádicos: Tienen un intervalo mínimo entre activaciones y suelen requerir $D < T$. En la práctica el WCET puede ser mucho mayor al ACET (interrupcioens que llegan en ráfagas, una lectura anormal de un sensor...). Es complicado analizar el peor caso (puede llevar a infrautilizar la CPU).
    - Aperiódicos: No tienen un intervalo mínimo (pueden llegar en cualquier momento). Normalmente se ejecutan a baja prioridad para no "robar" CPU a procesos "hard" (esto puede hacer que los "soft" pierdan el deadline con mayor precuencia). Para mejorar la situación de los "soft" se puede emplear un servidor que protegen los recursos requeridos por los "hard" pero permiten a los "sogt" ejecutarse tan pronto como sea posible (Posix soporta Sporadic Servers PSS).
-   -
-   - Aperiódicos
+
+- Reglas Generales para Hard/Soft y Sobrecarga Transitoria
+   - Regla 1: Todos deberían ser planificables usando valores medios (situación normal). Habrá situaciones donde no sea posible cumplir los deadlines (en los "Soft"). Esto se conoce como Sobrecarga Transitoria.
+   - Regla 2: Todos los "Hard" deben ser planificables usando "peor caso" para los demás (incluyendo los "Soft"). Esta regla hace que los "Hard" no pierdan sus deadlines. Si la utilización es inaceptable, hay que reducir los WCET.
+
+- Interacciones y Bloqueos en Procesos
+Si un proceso de alta prioridad espera por uno de baja que tiene un recurso, el planificador de prioridades queda "socavado" y ocurre una inversión de prioridad
+
+En la siguiente imagen $P_d > P_c > P_b > P_a$ y $Q$ y $V$ son recursos que los programas obtienen y no sueltan hasta que cambien de letra.
+
+<p align="center">
+   <img width="834" height="234" alt="image" src="https://github.com/user-attachments/assets/c5981f2f-344b-4c73-b28e-bcaba77d6e4b" />
+   <img width="906" height="433" alt="image" src="https://github.com/user-attachments/assets/0afc921e-e23d-47b5-bf46-2918d6ff2117" />
+</p>
+
+Las flechas son saltos entre procesos, lo azul es $E$, lo amarillo es uso de $Q$, lo verde es uso de $V$, lo rojo es bloqueado y lo blanco es expropiado.
+
+Se suele realizar "herencia" asignando al proceso que utiliza el recurso (en este caso "a") la prioridad del proceso "d".
+
+<p align="center">
+   <img width="940" height="450" alt="image" src="https://github.com/user-attachments/assets/45ef7fce-a682-490c-8f5f-d61b323e0b89" />
+</p>
