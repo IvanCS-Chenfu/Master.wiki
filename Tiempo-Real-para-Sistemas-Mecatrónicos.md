@@ -2525,3 +2525,66 @@ Se suele realizar "herencia" asignando al proceso que utiliza el recurso (en est
 <p align="center">
    <img width="940" height="450" alt="image" src="https://github.com/user-attachments/assets/45ef7fce-a682-490c-8f5f-d61b323e0b89" />
 </p>
+
+Los siguientes protocolos (en el caso de usar monoprocesador) garantizan que un proceso de alta prioridad sea bloqueado como mucho una vez por tarea, evitan interbloqueos y bloqueos transitivos y aseguran la exclusión mutua.
+
+   - Protocolo de Techo de Prioridad Original (OCPP): Cada recurso tiene un "techo" (la máxima prioridad de las tareas que lo usan), un proceso solo  adquiere un recurso si su prioridad dinámica es mayor que el techo de caulquier recurso adquirido. En el ejemplo siguiente, el proceso "a" obtiene "Q" por lo que el techo total ahora vale "4". En el instante 3 el proceso "c" quiere obtener "V", pero no puede ya que la prioridad de "c" es menor a la del techo (no puede coger ningún recurso, aunque sean diferentes).
+
+<p align="center">
+   <img width="945" height="461" alt="image" src="https://github.com/user-attachments/assets/420e08f0-4db2-4c0d-9d45-649a3de60bd6" />
+</p>
+
+   - Protocolo de Techo de Prioridad Inmediato (ICPP): En este caso en el momento que un proceso toma un recurso, su proridad dinámica se vuelve la del techo.
+
+<p align="center">
+   <img width="951" height="464" alt="image" src="https://github.com/user-attachments/assets/5b0c8aa9-b8e3-4530-b0fe-2976775783c2" />
+</p>
+
+   - Diferencias: 
+      - ICCP Es más fácil de implementar que OCCP ya que no hay que monitorizar las relaciones de bloqueo.
+      - ICPP da lugar a menos cambios de contexto.
+      - ICPP requiere más cambio de prioridad (ya que ocurre al adquirir y al liberar) y OCPP cambia de prioridad solo si ha ocurrido un bloqueo.
+
+En POSIX, el ICPP se llama Priority Protect Protocol
+
+- Planificación Cooperativa
+En sistemas muy críticos, un comportamiento totalmente expropiativo puede no ser aceptable
+
+La expropiación diferida/cooperativa divide el trabajo en "rodajas" (slots)
+
+Se limita cuando puedes expropiar, la exclusión mutua se facilita porque no se interrumpe arbitrariamente y se puede mejorar la planificabilidad y reducir interferencias al final de ejecución.
+
+- Tolerancia a Fallos y Tiempo Real 
+La recuperación de errores siempre introduce computación extra. En un sistema tolerante a fallos, debes cumplir deadlines incluso con cierto nivel de fallo (modo fallo). Por tanto, el análisis de tiempo de respuesta debe incluir ese coste extra.
+
+- Sistemas Dinámicos y Análisis Online
+El "Soft" hay patrones que pueden no conocerse a priori, así que se requiere análisis online (gestionar cualquier sobrecarga debido a la dinámica del entorno). EDF es óptimo pero se comporta mal con sobrecargas transitorias (efecto cascada).
+
+Para contrarrestar el efecto dominó se utilizan dos mecanismos:
+   - Un módulo decide que tareas se admiten.
+   - EDF planifica solo las admitidas.
+
+Para admitir/rechazar tareas necesitas un "valor" de importancia que puede ser estático, dinámico o adaptativo (cambia durante la ejecución).
+
+- POSIX y Planificación por Prioridades
+Políticas (POSIX garantiza rangos mínimos de prioridades)
+   - FIFO: un proceso/thread corre hasta bloquear o terminar
+   - Round-Robin: un proceso/thread se ejecuta hasta que termina, se bloquea o expira su cuanto de tiempo (quamtum).
+   - Sporadic Server: un proceso/thread se ejecuta como un servidor esporádico.
+   - OTHER: definida por la implementación.
+
+System Contention vs Process Contention
+   - SC: Los threads compiten con todo el sistema según sus políticas y prioridades.
+   - PC: Los threads compiten con otros dentro del mismo proceso
+
+Servidores Esporádicos: Dan un "presupuesto" (tiempo de ejecución que consume) de la CPU a los eventos aperiódicos
+   - Tiene periodo de reposición y presupuesto.
+   - Dos prioridades: alta si hay presupuesto y baja si se agota.
+   - Presupuesto consumido se repone tras el periodo.
+   - CUando el presupuesto llega a 0, la prioridad del servidor se asigna al valor menor.
+
+Otras funcionalidades de POSIX
+   - Mutex con herencia/techo (Priority Protected Protocol = ICPP)
+   - Colas de mensajes ordenados por prioridad.
+   - Funciones para consultar y asignar dinámicamente prioridad a los threads.
+   - Opciones de thread para indicar si sus atributos deben ser heredados por cualquier thread hijo.
