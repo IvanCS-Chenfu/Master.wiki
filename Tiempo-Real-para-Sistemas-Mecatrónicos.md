@@ -2518,7 +2518,7 @@ En la siguiente imagen $P_d > P_c > P_b > P_a$ y $Q$ y $V$ son recursos que los 
    <img width="906" height="433" alt="image" src="https://github.com/user-attachments/assets/0afc921e-e23d-47b5-bf46-2918d6ff2117" />
 </p>
 
-Las flechas son saltos entre procesos, lo azul es $E$, lo amarillo es uso de $Q$, lo verde es uso de $V$, lo rojo es bloqueado y lo blanco es expropiado.
+Las flechas son saltos entre procesos, lo azul es $E$, lo amarillo una sección crítica del proceso donde se usa $Q$, lo verde igual pero con  $V$, lo rojo es bloqueado y lo blanco es expropiado.
 
 Se suele realizar "herencia" asignando al proceso que utiliza el recurso (en este caso "a") la prioridad del proceso "d".
 
