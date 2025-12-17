@@ -1228,3 +1228,271 @@ sin(\phi) & 0 \\
 $$
 
 Su aplicación es pasar de torques a torques pero teniendo las restricciones pertinentes.
+
+# 7.3. Práctica 1
+## 7.3.1. Introducción
+En esta práctica se realizará el modelo cinemático de dos robots tanto en el software "Matlab" como en "Simulink". Una vez realizado el modelo se hará una simulación de 10 segundos dados los siguientes parámetros:
+
+- Velocidad Linear: $1 m/s$
+- Velocidad Angular: $0.5 rad/s$
+- Radio de las Ruedas: $0.05m$
+- Distancia entre ruedas: $0.1m$
+
+### 7.3.2. Diferencial (Matlab)
+Para el siguiente robot se considerán sus dos ruedas como activas.
+
+<p align="center">
+   <img width="335" height="284" alt="image" src="https://github.com/user-attachments/assets/70c626a6-de2b-4395-8d89-3a1d6b1e9206" /> 
+   <img width="473" height="420" alt="image" src="https://github.com/user-attachments/assets/67857f7f-ce35-4e4e-84a0-3154e4c2ed8e" />
+</p>
+
+Con el fin de crear la cinemática inversa y directa del robot, se construye el jacobiano sabiendo que las dos ruedas son fijas (non-steering)
+
+<p align="center">
+   <img width="532" height="164" alt="image" src="https://github.com/user-attachments/assets/1181038e-ceb8-4c0d-af35-5f2a1de74bc1" />
+   <img width="280" height="90" alt="image" src="https://github.com/user-attachments/assets/2afeb8a2-92a6-4bc6-a84f-97c96cbb9f0a" />
+</p>
+
+En cuanto al Sistema {$R_1$} los elementos de la matriz Jacobiana serán los siguientes:
+```matlab
+alphaF1 = 0;
+thetaD1 = 0;
+alphaR1 = 0;
+dR1 = [0 0 0]';
+dF1 = [-0.05 0 0]';
+
+CdR1 = rotZ(alphaF1 + thetaD1) * dR1 + dF1
+CthetaR1 = alphaF1 + thetaD1 + alphaR1
+```
+
+Finalmente se creará el Jacobiano
+```matlab
+J1 = [-sin(CthetaR1) CdR1(2) ; cos(CthetaR1) -CdR1(1) ; 0 1]
+```
+
+En cuanto al Sistema {$R_2} los elementos de la matriz Jacobiana serán los siguientes:
+```matlab
+alphaF2 = 0;
+thetaD2 = 0;
+alphaR2 = 0;
+dR2 = [0 0 0]';
+dF2 = [0.05 0 0]';
+
+CdR2 = rotZ(alphaF2 + thetaD2) * dR2 + dF2
+CthetaR2 = alphaF2 + thetaD2 + alphaR2
+```
+
+Finalmente se creará el Jacobiano
+```matlab
+J2 = [-sin(CthetaR2) CdR2(2) ; cos(CthetaR2) -CdR2(1) ; 0 1]
+```
+
+Para observar las condiciones de no deslizamiento al usar la cinemática directa utilizaremos la siguiente ilustración para obtener un sistema Consistente
+
+<p align="center">
+   <img width="830" height="516" alt="image" src="https://github.com/user-attachments/assets/25e5431d-7ae8-4fd6-9c60-a6bbe9cbb17b" />
+</p>
+
+```matlab
+syms v1 v2 w1 w2 real
+q_dot = [v1 w1 v2 w2]';
+
+A = [eye(3) ; eye(3)];
+B = [J1 zeros(3,2) ; zeros(3,2) J2];
+
+e = omega(A)*B*q_dot;   % Para que no haya deslizamiento, cada elemento = 0.
+sol = solve([e(2) == 0, e(3) == 0], [w1,w2]);
+
+eval(e);   % Da un vector columna de 0.
+
+x = inv(A'*A)*A'*B*q_dot;
+DK = eval(x)
+```
+
+Para obtener las velocidades $^{C}V_{C}$ (```x``` en el código) utilizamos la siguiente ecuación:
+
+<p align="center">
+   <img width="273" height="66" alt="image" src="https://github.com/user-attachments/assets/25479e46-dbfa-4565-babf-99cd5448f9e2" />
+</p>
+
+Finalmente obtenemos este resultado (10 depende de la distancia entre ruedas):
+- $V_X = 0$
+- $V_Y = V_1/2 + V_2/2$
+- $W_Z = 10*V_2 - 10*V_1$
+
+Para observar las condiciones de no deslizamiento al usar la cinemática inversa utilizaremos la siguiente ilustración para obtener un sistema Consistente
+
+<p align="center">
+   <img width="877" height="564" alt="image" src="https://github.com/user-attachments/assets/76e1ad41-e6ab-477a-9c2f-b8f489bbc26e" />
+</p>
+
+```matlab
+syms Vx Vy Wz d real
+VC = [Vx, Vy, Wz]';
+
+A = [eye(3) ; eye(3)];
+B = [J1 zeros(3,2) ; zeros(3,2) J2];
+
+e = omega(B)*A*VC;
+sol = solve([e(1) == 0], [Vx]);
+
+eval(e);   % Da un vector columna de 0.
+
+x = inv(B'*B)*B'*A*VC;
+IK = eval(x)
+```
+
+Para obtener las velocidades $\dot{q}$ (```x``` en el código) utilizamos la siguiente ecuación:
+
+<p align="center">
+   <img width="340" height="107" alt="image" src="https://github.com/user-attachments/assets/80b26eea-6880-478c-8f26-3c44c85296e8" />
+</p>
+
+Finalmente obtenemos este resultado (20 depende de la distancia entre ruedas):
+- $V_1 = V_Y - W_Z/20$
+- $W_1 = W_Z$
+- $V_2 = V_Y + W_Z/20$
+- $W_2 = W_Z$
+
+
+### 7.3.3. Triciclo (Matlab)
+
+Para el siguiente robot se considerán dos ruedas como activas y una como "steering".
+
+<p align="center">
+   <img width="335" height="284" alt="image" src="https://github.com/user-attachments/assets/bc21f577-f3b2-41af-a93d-bba4485732b0" />
+   <img width="473" height="420" alt="image" src="https://github.com/user-attachments/assets/a8080c72-b87e-4eae-a80c-3cde671e98ca" />
+</p>
+
+Con el fin de crear la cinemática inversa y directa del robot, se construye el jacobiano sabiendo que dos ruedas son fijas (non-steering) y una es rotativa (steering)
+
+<p align="center">
+   <img width="532" height="164" alt="image" src="https://github.com/user-attachments/assets/1181038e-ceb8-4c0d-af35-5f2a1de74bc1" />
+   <img width="280" height="90" alt="image" src="https://github.com/user-attachments/assets/2afeb8a2-92a6-4bc6-a84f-97c96cbb9f0a" />
+</p>
+
+Para amenizar el cómputo, se crea la siguiente función la cual crea las matrices jacobianas según las imágenes anteriores
+
+```matlab
+function J = crear_jacob(alphaF,thetaD,alphaR,dR,dF,steering_flag)
+
+    CdR = rotZ(alphaF + thetaD) * dR + dF;
+    CthetaR = alphaF + thetaD + alphaR;
+    
+    if steering_flag == 1
+
+        J = [-sin(CthetaR) CdR(2) -dF(2); cos(CthetaR) -CdR(1) dF(1) ; 0 1 -1];
+
+    else
+    
+        J = [-sin(CthetaR) CdR(2) ; cos(CthetaR) -CdR(1) ; 0 1];
+    
+    end
+end
+```
+
+En cuanto al Sistema {$R_1$} los elementos de la matriz Jacobiana serán los siguientes:
+```matlab
+syms d1 real
+alphaF1 = 0;
+thetaD1 = 0;
+alphaR1 = 0;
+dR1 = [0 0 0]';
+dF1 = [-d1 0 0]';
+
+J1 = crear_jacob(alphaF1,thetaD1,alphaR1,dR1,dF1,0)
+```
+
+En cuanto al Sistema {$R_2} los elementos de la matriz Jacobiana serán los siguientes:
+```matlab
+syms d2 real
+alphaF2 = 0;
+thetaD2 = 0;
+alphaR2 = 0;
+dR2 = [0 0 0]';
+dF2 = [d2 0 0]';
+
+J2 = crear_jacob(alphaF2,thetaD2,alphaR2,dR2,dF2,0)
+```
+
+En cuanto al Sistema {$R_2} los elementos de la matriz Jacobiana serán los siguientes:
+```matlab
+syms Q d3 d4 real
+alphaF3 = 0;
+alphaR3 = 0;
+thetaD3 = Q;
+dR3 = [0 d4 0]';
+dF3 = [0 d3 0]';
+
+J3 = simplify(crear_jacob(alphaF3,thetaD3,alphaR3,dR3,dF3,1))
+```
+
+Para observar las condiciones de no deslizamiento al usar la cinemática directa utilizaremos la siguiente ilustración para obtener un sistema Consistente
+
+<p align="center">
+   <img width="830" height="516" alt="image" src="https://github.com/user-attachments/assets/25e5431d-7ae8-4fd6-9c60-a6bbe9cbb17b" />
+</p>
+
+```matlab
+syms v1 v2 v3 w1 w2 w3 real
+q_dot = [v1 w1 v2 w2 v3 w3 thetaD3]';
+
+A = [eye(3) ; eye(3) ; eye(3)];
+B = [J1 zeros(3,2) zeros(3,3) ; zeros(3,2) J2 zeros(3,3) ; zeros(3,2) zeros(3,2) J3];
+d1 = 0.05;
+d2 = 0.05;
+d3 = 0.05;
+d4 = 0.05;
+
+DK = inv(A'*A)*A'*B;
+DK = eval(DK);
+
+x = DK*q_dot
+
+e = omega(A)*B*q_dot   % Para que no haya deslizamiento, cada elemento = 0.
+```
+
+Para obtener las velocidades $^{C}V_{C}$ (```x``` en el código) utilizamos la siguiente ecuación:
+
+<p align="center">
+   <img width="273" height="66" alt="image" src="https://github.com/user-attachments/assets/25479e46-dbfa-4565-babf-99cd5448f9e2" />
+</p>
+
+La matriz de error ```e``` es tan compleja que no he conseguido sacar unos valores para que se vuelva 0.
+
+Para observar las condiciones de no deslizamiento al usar la cinemática inversa utilizaremos la siguiente ilustración para obtener un sistema Consistente
+
+<p align="center">
+   <img width="877" height="564" alt="image" src="https://github.com/user-attachments/assets/76e1ad41-e6ab-477a-9c2f-b8f489bbc26e" />
+</p>
+
+```matlab
+syms Vx Vy Wz d real
+VC = [Vx, Vy, Wz]';
+
+A = [eye(3) ; eye(3) ; eye(3)];
+B = [J1 zeros(3,2) zeros(3,3) ; zeros(3,2) J2 zeros(3,3) ; zeros(3,2) zeros(3,2) J3];
+d1 = 0.05;
+d2 = 0.05;
+d3 = 0.05;
+d4 = 0.05;
+
+IK = inv(B'*B)*B'*A;
+IK = eval(IK);
+
+x = IK*VC
+e = omega(B)*A*VC
+```
+
+Para obtener las velocidades $\dot{q}$ (```x``` en el código) utilizamos la siguiente ecuación:
+
+<p align="center">
+   <img width="340" height="107" alt="image" src="https://github.com/user-attachments/assets/80b26eea-6880-478c-8f26-3c44c85296e8" />
+</p>
+
+Al igual que antes, la matriz de error ```e``` es tan compleja que no he conseguido sacar unos valores para que se vuelva 0.
+
+
+### 7.3.4. Diferencial (Simulink)
+
+### 7.3.5. Triciclo (Simulink)
