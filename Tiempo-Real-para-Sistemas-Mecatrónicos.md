@@ -2835,7 +2835,7 @@ int edf_cmp(void *a, void *b)
 
 Creamos otra función la cual estima el deadline del misil. Para ello utilizamos la función de la recta: $y = \frac{dy}{dt} * t + y_2 $.
 
-El tiempo que queremos calcular (deadline) será cuando $y = 0 \rightarrow 0 = \frac{dy}{dt} * Deadline + y_2 \rightarrow Deadline = \frac{y_2 * dt}{dy}$
+El tiempo que queremos calcular (deadline) será cuando $y = 0 \rightarrow 0 = \frac{dy}{dt} * Deadline + y_2 \rightarrow Deadline = -\frac{y_2 * dt}{dy}$
 
 Todo esto lo hace la función. Si no puede acceder al misil entonces el tiempo será máximo ```LLONG_MAX```.
 
@@ -2876,9 +2876,7 @@ static long long estimate_deadline_ns(Radar_ptr_t r, Missile_ptr_t m, Pos *p_out
 
     if (dy < 0) 
     {
-      long long denom = -dy;
-      
-      est = ((long long)p2.y * dt) / denom;
+      est = -((long long)p2.y * dt) / dy;
       if (est < 0) 
       {
         est = 0;
