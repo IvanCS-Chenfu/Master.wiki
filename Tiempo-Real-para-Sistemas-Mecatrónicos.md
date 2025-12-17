@@ -2799,3 +2799,314 @@ pthread_mutex_unlock(&cannon_mutex);
 <p align="center"> 
    <img width="531" height="80" alt="image" src="https://github.com/user-attachments/assets/f27b4f0e-202b-4e86-a2b1-126a13b76236" />
 </p>
+
+e) Añadimos EDF para hacer que el misil con menor Deadline tenga mayor prioridad.
+
+Para eso en las propiedades del misil añadimos el campo ```deadline_ns```
+
+```c
+typedef struct{
+  int id;
+  pthread_t thid;
+  Radar_ptr_t   r;
+  Cannon_ptr_t  c;
+  Missile_ptr_t m;
+  
+  long long deadline_ns;    /* EDF: deadline estimado (ns) = tiempo restante hasta impacto */
+} Args_t;
+```
+
+Se crea una nueva lista en la cual se irán ordenando los misiles por prioridad según EDF.
+```c
+List_ptr_t l_edf;
+static pthread_mutex_t edf_mutex = PTHREAD_MUTEX_INITIALIZER;  /* evita que varios threads modifiquen l_edf a la vez */
+static pthread_cond_t  edf_cv    = PTHREAD_COND_INITIALIZER;   /* despierta a los threads (cuando el orden cambia o cuando alguien termina) */
+```
+
+Se crea una función la cual comapara deadlines
+```c
+int edf_cmp(void *a, void *b)
+{
+  Args_t *x = (Args_t*)a;
+  Args_t *y = (Args_t*)b;
+  return (x->deadline_ns > y->deadline_ns);
+}
+```
+
+Creamos otra función la cual estima el deadline del misil. Para ello utilizamos la función de la recta: $y = \frac{dy}{dt} * t + y_2 $.
+
+El tiempo que queremos calcular (deadline) será cuando $y = 0 \rightarrow 0 = \frac{dy}{dt} * Deadline + y_2 \rightarrow Deadline = \frac{y_2 * dt}{dy}$
+
+Todo esto lo hace la función. Si no puede acceder al misil entonces el tiempo será máximo ```LLONG_MAX```.
+
+```c
+static long long estimate_deadline_ns(Radar_ptr_t r, Missile_ptr_t m, Pos *p_out)
+{
+  Pos p1, p2;
+  struct timespec t1, t2;
+  MissileState sm;
+
+  long long est = LLONG_MAX;
+
+  clock_gettime(CLOCK_MONOTONIC, &t1);
+  sm = radarReadMissile(r, m, &p1);
+  if (sm == MISSILE_ACTIVE)
+  {
+    clock_nanosleep(CLOCK_MONOTONIC, 0, &TS_10ms, NULL);
+
+    clock_gettime(CLOCK_MONOTONIC, &t2);
+    sm = radarReadMissile(r, m, &p2);
+    *p_out = p2;
+  }
+  else
+  {
+    *p_out = p1;
+  }
+
+  if (sm == MISSILE_ACTIVE)
+  {
+    long long dt = (long long)diff_ts(t2, t1); // ns 
+
+    if (dt <= 0) 
+    {
+      dt = 1;
+    }
+
+    long long dy = (long long)(p2.y - p1.y);
+
+    if (dy < 0) 
+    {
+      long long denom = -dy;
+      
+      est = ((long long)p2.y * dt) / denom;
+      if (est < 0) 
+      {
+        est = 0;
+      }
+    }
+  }
+
+  return est;
+}
+```
+
+Finalmente se ejecuta el EDF dentro de la función ```searchAndDestroy()```.
+
+Con lo siguiente creamos una lista en la cual se ordenan según la función ```edf_cmp```
+```c
+x->deadline_ns = estimate_deadline_ns(x->r, x->m, &p);
+pthread_mutex_lock(&edf_mutex);
+list_insert(x, edf_cmp, x->id, l_edf);
+pthread_cond_broadcast(&edf_cv);   // hay nueva info
+pthread_mutex_unlock(&edf_mutex);
+```
+
+Con lo siguiente hacemos que el primero de la lista salga y los demás se queden bloqueados.
+```c
+pthread_mutex_lock(&edf_mutex);
+Args_t *first = (Args_t*)list_dequeue(l_edf, 1);
+while (first != x) 
+{
+  list_insert(first, edf_cmp, first->id, l_edf);
+
+  first = (Args_t*)list_dequeue(l_edf, 1); /* bloquea hasta que haya alguien */
+  
+  pthread_cond_wait(&edf_cv, &edf_mutex);
+}
+pthread_mutex_unlock(&edf_mutex);
+```
+
+Finalmente, tras disparar se recalcula quien es el siguiente EDF.
+
+```c
+pthread_mutex_lock(&edf_mutex);
+pthread_cond_broadcast(&edf_cv);
+pthread_mutex_unlock(&edf_mutex);
+```
+
+Este modelo al principio funciona muy bien, sin embargo, al pasar el tiempo el sistema se sobrecarga y se satura.
+
+<p align="center"> 
+   <img width="506" height="81" alt="image" src="https://github.com/user-attachments/assets/b607929b-f249-409f-b675-0b3aa914b5e1" />
+   <img width="535" height="60" alt="image" src="https://github.com/user-attachments/assets/4ce279d0-e347-4d33-a3f0-636db1457b08" />
+</p> 
+
+
+f) En este ultimo archivo se pide que en vez de ordenar la lista por deadlines, que se ordene por distancia a donde esté apuntado el cañón en este momento. Se crearán 2 listas, una para los misiles a la izquierda de donde apunta el cañón y otra a la izquierda (```List_ptr_t q_right;``` y ```List_ptr_t q_left;```). El cañón irá destruyendo misiles en orden hasta que llegue al último de la lista, en ese momento cambiará de sentido.
+
+
+Para ello, los parámetros del misil serán los siguientes:
+```c
+typedef struct{
+  int id;
+  pthread_t thid;
+  Radar_ptr_t   r;
+  Cannon_ptr_t  c;
+  Missile_ptr_t m;
+  
+  int target_x;                /* coordenada X fija del misil (objetivo del cañón) */
+  pthread_mutex_t fired_mtx;
+  pthread_cond_t  fired_cv;
+  int fired;                   /* 0 = aún no disparado, 1 = ya disparado */
+
+} Args_t;
+```
+
+Se creará un nuevo thread el cual alternará la dirección del cañón y disparará a los misiles. Para ello utilizará las dos listas nombradas anteriormente las cual la función ```searchAndDestroy()``` irá rellenando.
+
+Solo se necesita un thread porque solo hay un cañón.
+```c
+void* scheduler(void *arg)
+{
+  (void)arg;
+
+  const struct timespec stallTime = TS_1ms;
+
+  while (1)
+  {
+    Args_t *job = NULL;
+
+    pthread_mutex_lock(&q_mutex);
+
+    /* Esperar a que haya algo en alguna cola */
+    while (qn_right == 0 && qn_left == 0) 
+    {
+      pthread_cond_wait(&q_cv, &q_mutex);
+    }
+
+    /* Si no hay objetivos en la dirección actual, invierte */
+    if ((sweep_dir == +1 && qn_right == 0) || (sweep_dir == -1 && qn_left == 0)) 
+    {
+      sweep_dir = -sweep_dir;
+    }
+    else
+    {
+      sweep_dir = sweep_dir;
+    }
+
+    /* Extraer siguiente objetivo según dirección */
+    if (sweep_dir == +1) 
+    {
+      job = (Args_t*)list_dequeue(q_right, 1);
+      if (job != NULL)      /* Puede ser que otro thread haya vaciado la cola antes */ 
+      {
+        qn_right--;
+      } 
+    }
+    else
+    {
+      job = (Args_t*)list_dequeue(q_left, 1);
+      if (job != NULL)
+      {
+        qn_left--;
+      }
+    }
+
+    pthread_mutex_unlock(&q_mutex);
+
+    if (job != NULL)
+    {
+      /* Usar el cañón (exclusión mutua) */
+      pthread_mutex_lock(&cannon_mutex);
+
+      printf("[SCH] ---> Move cannon to %d (dir=%d)\n", job->target_x, sweep_dir);
+
+      cannonMove(job->c, job->target_x);
+      clock_nanosleep(CLOCK_MONOTONIC, 0, &stallTime, NULL);
+      cannonFire(job->c);
+
+      cannon_x = job->target_x;
+
+      pthread_mutex_unlock(&cannon_mutex);
+
+      /* Avisar al worker de que ya se ha disparado por él */
+      pthread_mutex_lock(&job->fired_mtx);
+      job->fired = 1;
+      pthread_cond_signal(&job->fired_cv);
+      pthread_mutex_unlock(&job->fired_mtx);
+
+      /* Despertar por si alguien estaba esperando cambios */
+      pthread_mutex_lock(&q_mutex);
+      pthread_cond_broadcast(&q_cv);
+      pthread_mutex_unlock(&q_mutex);
+    }
+  }
+}
+```
+
+Los demás threads irán añadiendo en las listas los misiles vistos dentro de la función ```searchAndDestroy()```.
+
+```c
+pthread_mutex_lock(&q_mutex);
+if (x->target_x >= cannon_x)
+{
+  list_insert(x, cmp_x_asc, x->id, q_right);
+  qn_right++;
+}
+else
+{
+  list_insert(x, cmp_x_desc, x->id, q_left);
+  qn_left++;
+}
+pthread_cond_broadcast(&q_cv);
+pthread_mutex_unlock(&q_mutex);
+```
+
+Finalmente en esta misma función, cuando el thread ```scheduler()``` haya disparado desbloqueará a los otros threads para que diga lo que ha pasado con el misil.
+
+```c
+pthread_mutex_lock(&x->fired_mtx);
+while (!x->fired)
+{
+  pthread_cond_wait(&x->fired_cv, &x->fired_mtx);
+}
+pthread_mutex_unlock(&x->fired_mtx);
+
+
+/* bucle de monitorizacion hasta intercepcion */
+while ((sm=radarReadMissile(x->r,x->m,&p)) == MISSILE_ACTIVE)
+{
+  //printf("[%03d] ---> en seguimiento (%d,%d)\n",x->id,p.x,p.y);
+  clock_nanosleep(CLOCK_MONOTONIC,0,&relaxTime,NULL);
+}
+switch (sm)
+{
+  case MISSILE_INTERCEPTED:
+       printf("[%03d] ---> Interceptado en (%d,%d)\n",x->id,p.x,p.y);
+       break;
+  case MISSILE_IMPACTED:
+       printf("[%03d] ---> Impacta en suelo (%d)\n",x->id,p.x);
+       break;
+  case MISSILE_ERROR:
+  default:
+      printf("[%03d] ---> Error de seguimiento del misil\n",x->id);
+}
+```
+
+En el main se crea el thread ```scheduler``` y los demás threads.
+
+```c
+pthread_create(&scheduler_th, NULL, scheduler, NULL);     /* Nuevo thread para realizar el scheduler */
+
+printf("Press ctrl+C to stop bombing\n");
+startBombing(b);
+while(1)
+{
+  x=(Args_t*)malloc(sizeof(Args_t));
+  x->id=workerCount++;
+  x->r=r;
+  x->c=c;
+  x->m=radarWaitMissile(r);
+
+  x->target_x = 0;
+  x->fired = 0;
+
+  pthread_create(&x->thid,&attr,searchAndDestroy,(void*)x);
+}
+```
+
+Finalmente tenemos el siguiente rate:
+
+<p align="center"> 
+   <img width="537" height="96" alt="image" src="https://github.com/user-attachments/assets/bdf06070-6010-4811-b73c-a6c7553704e9" />
+</p>
