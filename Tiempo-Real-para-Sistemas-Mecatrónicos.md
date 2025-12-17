@@ -2844,13 +2844,13 @@ El tiempo que queremos calcular (deadline) será cuando $y = 0 \rightarrow 0 = \
 Todo esto lo hace la función. Si no puede acceder al misil entonces el tiempo será máximo ```LLONG_MAX```.
 
 ```c
-static long long estimate_deadline_ns(Radar_ptr_t r, Missile_ptr_t m, Pos *p_out)
+static double estimate_deadline_ns(Radar_ptr_t r, Missile_ptr_t m, Pos *p_out)
 {
   Pos p1, p2;
   struct timespec t1, t2;
   MissileState sm;
 
-  long long est = LLONG_MAX;
+  double est = LLONG_MAX;
 
   clock_gettime(CLOCK_MONOTONIC, &t1);
   sm = radarReadMissile(r, m, &p1);
@@ -2869,18 +2869,18 @@ static long long estimate_deadline_ns(Radar_ptr_t r, Missile_ptr_t m, Pos *p_out
 
   if (sm == MISSILE_ACTIVE)
   {
-    long long dt = (long long)diff_ts(t2, t1); // ns 
+    double dt = (double)diff_ts(t2, t1); // ns 
 
     if (dt <= 0) 
     {
       dt = 1;
     }
 
-    long long dy = (long long)(p2.y - p1.y);
+    double dy = (double)(p2.y - p1.y);
 
     if (dy < 0) 
     {
-      est = -((long long)p2.y * dt) / dy;
+      est = -((double)p2.y * dt) / dy;
       if (est < 0) 
       {
         est = 0;
