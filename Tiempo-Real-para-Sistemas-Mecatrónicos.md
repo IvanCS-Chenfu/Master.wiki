@@ -2509,7 +2509,7 @@ Para $D = T$, "Rate Monotonic" era óptimo. Para $D < T$, "Deadline Monotonic" e
    - Regla 2: Todos los "Hard" deben ser planificables usando "peor caso" para los demás (incluyendo los "Soft"). Esta regla hace que los "Hard" no pierdan sus deadlines. Si la utilización es inaceptable, hay que reducir los WCET.
 
 - Interacciones y Bloqueos en Procesos
-Si un proceso de alta prioridad espera por uno de baja que tiene un recurso, el planificador de prioridades queda "socavado" y ocurre una inversión de prioridad.
+Si un proceso de alta prioridad espera por uno de baja que tiene un recurso, el planificador de prioridades queda "socavado" y ocurre una inversión de prioridad. Mínimo tiene que haber 3 procesos para una inversión de prioridad.
 
 En la siguiente imagen $P_d > P_c > P_b > P_a$ y $Q$ y $V$ son recursos que los programas obtienen y no sueltan hasta que cambien de letra.
 
@@ -2519,6 +2519,8 @@ En la siguiente imagen $P_d > P_c > P_b > P_a$ y $Q$ y $V$ son recursos que los 
 </p>
 
 Las flechas son saltos entre procesos, lo azul es $E$, lo amarillo una sección crítica del proceso donde se usa $Q$, lo verde igual pero con  $V$, lo rojo es bloqueado y lo blanco es expropiado. La inversión de prioridad es mala ya que si hay muchos procesos con prioridad central, el más prioritario pierde su deadline debido a que el menos prioritario no ha terminado su sección crítica.
+
+Para evitar la inversión de prioridad tenemos los siguientes métodos:
 
 Se suele realizar "herencia" asignando al proceso que utiliza el recurso (en este caso "a") la prioridad del proceso "d".
 
