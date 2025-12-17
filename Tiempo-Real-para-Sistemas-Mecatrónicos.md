@@ -3054,7 +3054,7 @@ pthread_cond_broadcast(&q_cv);
 pthread_mutex_unlock(&q_mutex);
 ```
 
-Finalmente en esta misma función, cuando el thread ```scheduler()``` haya disparado desbloqueará a los otros threads para que diga lo que ha pasado con el misil.
+Finalmente en esta misma función, cuando el thread ```scheduler()``` haya disparado desbloqueará a los otros threads para que diga lo que ha pasado con el misil. Eso lo hará gracias al ```mutex``` y al ```cond_wait```.
 
 ```c
 pthread_mutex_lock(&x->fired_mtx);
