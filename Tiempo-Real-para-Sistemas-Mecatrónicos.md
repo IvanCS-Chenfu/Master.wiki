@@ -2509,7 +2509,7 @@ Para $D = T$, "Rate Monotonic" era óptimo. Para $D < T$, "Deadline Monotonic" e
    - Regla 2: Todos los "Hard" deben ser planificables usando "peor caso" para los demás (incluyendo los "Soft"). Esta regla hace que los "Hard" no pierdan sus deadlines. Si la utilización es inaceptable, hay que reducir los WCET.
 
 - Interacciones y Bloqueos en Procesos
-Si un proceso de alta prioridad espera por uno de baja que tiene un recurso, el planificador de prioridades queda "socavado" y ocurre una inversión de prioridad
+Si un proceso de alta prioridad espera por uno de baja que tiene un recurso, el planificador de prioridades queda "socavado" y ocurre una inversión de prioridad.
 
 En la siguiente imagen $P_d > P_c > P_b > P_a$ y $Q$ y $V$ son recursos que los programas obtienen y no sueltan hasta que cambien de letra.
 
@@ -2518,7 +2518,7 @@ En la siguiente imagen $P_d > P_c > P_b > P_a$ y $Q$ y $V$ son recursos que los 
    <img width="906" height="433" alt="image" src="https://github.com/user-attachments/assets/0afc921e-e23d-47b5-bf46-2918d6ff2117" />
 </p>
 
-Las flechas son saltos entre procesos, lo azul es $E$, lo amarillo una sección crítica del proceso donde se usa $Q$, lo verde igual pero con  $V$, lo rojo es bloqueado y lo blanco es expropiado.
+Las flechas son saltos entre procesos, lo azul es $E$, lo amarillo una sección crítica del proceso donde se usa $Q$, lo verde igual pero con  $V$, lo rojo es bloqueado y lo blanco es expropiado. La inversión de prioridad es mala ya que si hay muchos procesos con prioridad central, el más prioritario pierde su deadline debido a que el menos prioritario no ha terminado su sección crítica.
 
 Se suele realizar "herencia" asignando al proceso que utiliza el recurso (en este caso "a") la prioridad del proceso "d".
 
@@ -2529,6 +2529,7 @@ Se suele realizar "herencia" asignando al proceso que utiliza el recurso (en est
 Los siguientes protocolos (en el caso de usar monoprocesador) garantizan que un proceso de alta prioridad sea bloqueado como mucho una vez por tarea, evitan interbloqueos y bloqueos transitivos y aseguran la exclusión mutua.
 
    - Protocolo de Techo de Prioridad Original (OCPP): Cada recurso tiene un "techo" (la máxima prioridad de las tareas que lo usan), un proceso solo  adquiere un recurso si su prioridad dinámica es mayor que el techo de caulquier recurso adquirido. En el ejemplo siguiente, el proceso "a" obtiene "Q" por lo que el techo total ahora vale "4". En el instante 3 el proceso "c" quiere obtener "V", pero no puede ya que la prioridad de "c" es menor a la del techo (no puede coger ningún recurso, aunque sean diferentes).
+En OCPP, cuando un recurso se toma, ningun otro proceso podrá coger ningún otro recurso hasta que este termine, sin embargo, esos procesos prioritarios podrán ejecutarse si no obtienen ningún recurso). En OCPP cada recurso (V o Q) tiene un techo y en la siguiente imagen, c) podría coger V la primera vez si el techo de V fuese mayor que el techo de Q. Al entrar en secciones críticas es cuando se cambian las prioridades. En el ejemplo, en el intante 3, "a" tiene prioridad 3 ya que ha bloqueado a 3 (en el instante 6 tiene prioridad 4 ya que bloquea a 4). Cuando "a" libera el recurso "Q", vuelve a tener la prioridad 1.
 
 <p align="center">
    <img width="945" height="461" alt="image" src="https://github.com/user-attachments/assets/420e08f0-4db2-4c0d-9d45-649a3de60bd6" />
@@ -2541,11 +2542,11 @@ Los siguientes protocolos (en el caso de usar monoprocesador) garantizan que un 
 </p>
 
    - Diferencias: 
-      - ICCP Es más fácil de implementar que OCCP ya que no hay que monitorizar las relaciones de bloqueo.
+      - ICPP Es más fácil de implementar que OCCP ya que no hay que monitorizar las relaciones de bloqueo.
       - ICPP da lugar a menos cambios de contexto.
       - ICPP requiere más cambio de prioridad (ya que ocurre al adquirir y al liberar) y OCPP cambia de prioridad solo si ha ocurrido un bloqueo.
 
-En POSIX, el ICPP se llama Priority Protect Protocol
+En POSIX, el ICPP se llama Priority Protect Protocol en los mutex (no en semáforos).
 
 - Planificación Cooperativa
 En sistemas muy críticos, un comportamiento totalmente expropiativo puede no ser aceptable
@@ -2554,6 +2555,7 @@ La expropiación diferida/cooperativa divide el trabajo en "rodajas" (slots)
 
 Se limita cuando puedes expropiar, la exclusión mutua se facilita porque no se interrumpe arbitrariamente y se puede mejorar la planificabilidad y reducir interferencias al final de ejecución.
 
+**A PARTIR DE AQUÍ NO CAE EN EL EXAMEN**
 - Tolerancia a Fallos y Tiempo Real 
 La recuperación de errores siempre introduce computación extra. En un sistema tolerante a fallos, debes cumplir deadlines incluso con cierto nivel de fallo (modo fallo). Por tanto, el análisis de tiempo de respuesta debe incluir ese coste extra.
 
