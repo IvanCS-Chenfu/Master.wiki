@@ -1495,4 +1495,142 @@ Al igual que antes, la matriz de error ```e``` es tan compleja que no he consegu
 
 ### 7.3.4. Diferencial (Simulink)
 
+Se utilizará el workspace de matlab para calcular las matrices DK e IK de la siguiente manera:
+```matlab
+DK = [0 0 0 0 ; 1/2 0 1/2 0 ; -10 0 10 0];
+IK = [0 1 -1/20 ; 0 0 1 ; 0 1 1/20 ; 0 0 1];
+```
+
+El modelo de simulink será el siguiente el cual dada una velocidad angular y lineal querida, la cinemática inversa calculará la velocidad de los joints, la cinemática directa volverá a calcular las velocidad angular y lineal total del robot (y deberá ser igual) y finalmente se integrarán las velocidades para obtener la posición.
+
+<p align="center">
+   <img width="1469" height="343" alt="image" src="https://github.com/user-attachments/assets/9c896752-f032-4442-829a-11f54beeb724" />
+</p>
+
+Dada una velocidad angular y lineal del robot untilizamos la cinemática inversa de la siguiente manera:
+
+<p align="center">
+   <img width="517" height="174" alt="image" src="https://github.com/user-attachments/assets/1bc721b0-4eb3-41a7-9b49-86d8072af762" />
+   <img width="820" height="336" alt="image" src="https://github.com/user-attachments/assets/e83274aa-daf3-4fe4-9d24-644fade1c79a" />
+</p>
+
+Para obtener las velocidades de las ruedas, eliminamos las dos velocidades angulares de los joints.
+
+<p align="center">
+   <img width="410" height="524" alt="image" src="https://github.com/user-attachments/assets/736bb383-6e69-48e9-bd22-f9396271919d" />
+   <img width="549" height="342" alt="image" src="https://github.com/user-attachments/assets/44687d01-7187-4306-9fc1-c07531282e50" />
+</p>
+
+Estas velocidades de los joints se volverán a convertir en velocidades angular y lineal del robot utilizando la cinemática directa.
+
+<p align="center">
+   <img width="514" height="179" alt="image" src="https://github.com/user-attachments/assets/87e9fe89-cb78-4ef9-9ece-9149fbf534c1" />
+   <img width="689" height="410" alt="image" src="https://github.com/user-attachments/assets/a4801e6a-6db0-4983-b954-421d3fe70250" />
+</p>
+
+Se observa como devuelve los mismos valores que en un principio se daron.
+
+Finalmente se integra dicha velocidad con el fin de obtener la pose del robot.
+
+<p align="center">
+   <img width="718" height="354" alt="image" src="https://github.com/user-attachments/assets/bbbb19fc-0d34-4e93-9116-8fe4ea85f3ff" />
+   <img width="673" height="302" alt="image" src="https://github.com/user-attachments/assets/37d0574b-ac2c-4533-b37a-705592277dc7" />
+</p>
+
+El resultado obtenido es el siguiente
+
+<p align="center">
+   <img width="634" height="216" alt="image" src="https://github.com/user-attachments/assets/9f713fb8-70cf-44c5-93c5-13e0f5e55f55" />
+   <img width="546" height="357" alt="image" src="https://github.com/user-attachments/assets/2058c598-1f43-43ab-b755-896dd4c60118" />
+</p>
+
+Se observa el carácter sinosoidal de las variables $X$ e $Y$ debido al giro (se realiza una circunferencia) y el carácter ascendente del ángulo (ya que el robot no para de girar.
+
 ### 7.3.5. Triciclo (Simulink)
+
+Se utilizará el workspace de matlab para calcular las matrices DK e IK de la siguiente manera:
+```matlab
+A = [eye(3) ; eye(3) ; eye(3)];
+B = [J1 zeros(3,2) zeros(3,3) ; zeros(3,2) J2 zeros(3,3) ; zeros(3,2) zeros(3,2) J3];
+
+d1 = 0.05;
+d2 = 0.05;
+d3 = 0.05;
+d4 = 0.05;
+
+DK = inv(A'*A)*A'*B;
+DK = eval(DK);
+IK = inv(B'*B)*B'*A;
+IK = eval(IK);
+```
+
+Debido a la rueda giratoria (steering) del sistema {R3}, estas funciones dependen de $Q$ (el ángulo de la rueda giratoria).
+
+El modelo de simulink será el siguiente el cual dada una velocidad angular y lineal querida, la cinemática inversa calculará la velocidad de los joints, la cinemática directa volverá a calcular las velocidad angular y lineal total del robot (y deberá ser igual) y finalmente se integrarán las velocidades para obtener la posición.
+
+<p align="center">
+   <img width="1207" height="705" alt="image" src="https://github.com/user-attachments/assets/94b91231-5fed-417d-ba75-af7436f70e01" />
+</p>
+
+
+Dada una velocidad angular y lineal del robot untilizamos la cinemática inversa de la siguiente manera:
+
+<p align="center">
+   <img width="522" height="200" alt="image" src="https://github.com/user-attachments/assets/d1be6857-8667-4416-b7e9-cb6d5b877caa" />
+   <img width="1163" height="549" alt="image" src="https://github.com/user-attachments/assets/7039df2f-f688-4b10-9ce5-12e8a6762d24" />
+</p>
+
+En la ```Matlab Function``` pone lo siguiente:
+```matlab
+function y = fcn(u)
+y = IK(u);
+```
+
+Las velocidades lineales y angulares de las 3 ruedas son las siguientes
+
+<p align="center">
+   <img width="557" height="362" alt="image" src="https://github.com/user-attachments/assets/b2b17dbb-d0bc-4fae-960d-7622294a4daa" />
+   <img width="557" height="362" alt="image" src="https://github.com/user-attachments/assets/5f09b3aa-61a4-4042-8ae2-3db483a238fa" />
+</p>
+
+Parece que la rueda del sistema {R3} gira 180º, por eso tiene una velocidad lineal negativa y una velocidad angular que gira la rueda y la para. Esto se comprobará después.
+
+Estas velocidades de los joints se volverán a convertir en velocidades angular y lineal del robot utilizando la cinemática directa.
+
+<p align="center">
+   <img width="510" height="528" alt="image" src="https://github.com/user-attachments/assets/ace90d3e-308f-49e7-9a17-eada3e0dc83c" />
+   <img width="1171" height="501" alt="image" src="https://github.com/user-attachments/assets/d2c40bdd-7196-42ed-bdb3-6609e9755b18" />
+</p>
+
+En la ```Matlab Function``` pone lo siguiente:
+```matlab
+function y = fcn(u)
+y = DK(u);
+```
+
+Se observa como devuelve los mismos valores que en un principio se daron.
+
+Finalmente se integra dicha velocidad con el fin de obtener la pose del robot. Esto se hará igual que en le ejercicio anterior, sin embargo, se cambiarán los bloques de Simulink utilizando la matriz de rotación y un producto matricial.
+
+<p align="center">
+   <img width="1288" height="395" alt="image" src="https://github.com/user-attachments/assets/5a4e8299-3649-4777-8c7c-87a954b8bb1c" />
+   <img width="503" height="364" alt="image" src="https://github.com/user-attachments/assets/d5f536bb-cffa-49ed-9665-3a81f179098f" />
+</p>
+
+Se integra tanto las velocidades lineales (para obtener $X$ e $Y$) y la velocidad angular del robot (para obtener $theta$ para la matriz de rotación), como la velocidad angular del sistema {R3} (para obtener $Q$ para las matrices IK y DK).
+
+Se comprueba como $Q$ llega hasta $-\pi rad$ (180º) como dijimos antes.
+
+<p align="center">
+   <img width="546" height="358" alt="image" src="https://github.com/user-attachments/assets/b1f5162a-727c-496f-9afe-7608c1612494" />
+</p>
+
+El resultado obtenido es el siguiente
+
+<p align="center">
+   <img width="650" height="281" alt="image" src="https://github.com/user-attachments/assets/28af946c-53e3-4879-b312-278640c5ed8b" />
+   <img width="545" height="358" alt="image" src="https://github.com/user-attachments/assets/bf148729-1274-4736-9861-390ddd024822" />
+</p>
+
+Se observa el carácter sinosoidal de las variables $X$ e $Y$ debido al giro (se realiza una circunferencia) y el carácter ascendente del ángulo (ya que el robot no para de girar).
+
