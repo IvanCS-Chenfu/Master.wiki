@@ -1634,3 +1634,239 @@ El resultado obtenido es el siguiente
 
 Se observa el carácter sinosoidal de las variables $X$ e $Y$ debido al giro (se realiza una circunferencia) y el carácter ascendente del ángulo (ya que el robot no para de girar).
 
+## 8.1. Práctica 2
+### 8.1.1. Introducción
+En esta segunda práctica se realizarña una función la cual dados ciertos parámetros del manipulador, devuelva la dinámica del mismo. Esto se simulará tanto en Matlab como en Simulink dadas unas posiciones iniciales como unas actuaciónes (torques) y se comparará con el caso de condiciones iniciales nulas.
+
+### 8.1.2. Dinámica del Manipulador
+El manipulador a utilizar tiene 2 articulaciones de rotación haciendo que sus matrices dinámicas (inercia, coriolis y centrífuga, gravedad, fricción) sean las siguientes:
+
+<p align="center">
+  <img width="922" height="402" alt="image" src="https://github.com/user-attachments/assets/e905e230-b75d-4c2e-979e-13174bfeb0c4" />
+</p>
+
+Se creará una función la cual dados los parámetros del manipulador, devuelva las velocidades y aceleraciones angulares del manipulador (como si de un espacio de estados se tratase siendo la velocidad y la posición las variables estado).
+
+<p align="center">
+   <img width="526" height="74" alt="image" src="https://github.com/user-attachments/assets/ec9590f3-6115-46d4-b0af-f37981456c3d" />
+</p>
+
+```matlab
+function dx = rr_dynamics(t,x,flag,m1,m2,L1,L2,Fv,tau,g)
+% x = [q1; q2; dq1; dq2]
+
+q1  = x(1);
+q2  = x(2);
+dq1 = x(3);
+dq2 = x(4);
+
+c1 = cos(q1);
+c2 = cos(q2);
+s2 = sin(q2);
+c12 = cos(q1+q2);
+
+% B(q)
+B = [
+        m1*L1^2 + m2*L1^2 + 2*m2*L1*L2*c2 + m2*L2^2  ,  m2*L2^2 + m2*L2*L1*c2 ;
+        m2*L2^2 + m2*L2*L1*c2                        ,  m2*L2^2            
+    ];
+
+% C(q,dq)*dq
+C = [ 
+            -m2*L2*L1*s2*(2*dq1 + dq2)*dq2;
+            dq1^2*m2*L2*L1*s2
+        ];
+
+% G(q)
+G = [ 
+        (m1*c1*L1 + m2*c12*L2 + m2*c1*L1)*g;
+        (m2*c12*L2)*g 
+    ];
+
+% Fv*dq
+Fv_dq = Fv * [dq1; dq2];
+
+% ddq
+ddq = B \ (tau - C - G - Fv_dq);
+
+dx = [dq1; dq2; ddq(1); ddq(2)];
+end
+```
+
+### 8.1.3. Simulación de la Dinámica (Matlab)
+Como se va a simular la dinámica del manipulador en varios casos se creará la siguiente función que dada la pose inicial y las actuaciones (torques) deseadas se creará la siguiente función.
+
+```matlab
+function repeticion(x0_i, tau)
+    
+    % Parámetros
+    m1 = 5;
+    m2 = 2;
+    L1 = 1;  
+    L2 = 0.6;
+    Fv = [4.5 0; 0 3.5];
+    g  = 9.8;
+    Tf = 30;
+    
+    g2r = pi/180;
+    r2g = 180/pi;
+    
+    % Ejecución del Problema
+    [Ti,Qi] = ode45('rr_dynamics', [0 Tf], x0_i, [], m1, m2, L1, L2, Fv, tau, g);
+    
+    figure;
+
+    subplot(2,1,1); % Positions
+    plot(Ti,Qi(:,1)*r2g,'-',Ti,Qi(:,2)*r2g,'-.');
+    legend('q1','q2');
+    grid; title('Joint Positions'); xlabel('seconds'); ylabel('deg');
+    
+    subplot(2,1,2); % Joint velocities
+    plot(Ti,Qi(:,3)*r2g,'-',Ti,Qi(:,4)*r2g,'-.');
+    legend('dq1','dq2');
+    grid; title('Joint Velocities'); xlabel('seconds'); ylabel('deg/s');
+
+end
+```
+
+Esta función utiliza la función ```rr_dynamics``` que se creó en el apartado anterior: ``` [Ti,Qi] = ode45('rr_dynamics', [0 Tf], x0_i, [], m1, m2, L1, L2, Fv, tau, g); ``` y dibuja las gráficas de la velocidad y la posición.
+
+Para distintas combinaciones de valores iniciales y entradas tenemos las siguientes respuestas:
+- Torque y posición inicial a 0.
+
+<p align="center">
+   <img width="562" height="346" alt="image" src="https://github.com/user-attachments/assets/681fd361-1dff-4bad-a61e-3b521bb3555f" />
+</p>
+
+- Torque a 0 y posición inicial a 45º.
+
+<p align="center">
+   <img width="562" height="346" alt="image" src="https://github.com/user-attachments/assets/a55094fd-4162-49b5-ad2f-a4cfebfdc7e8" />
+</p>
+
+- Torque no Nulo y posición inicial a 0º.
+
+<p align="center">
+   <img width="562" height="346" alt="image" src="https://github.com/user-attachments/assets/015a21e7-2097-490c-a9a4-39406ed8ac6a" />
+</p>
+
+- Torque y posición inicial no Nulas.
+
+<p align="center">
+   <img width="562" height="346" alt="image" src="https://github.com/user-attachments/assets/a0267bb3-563d-46a6-a58f-d9a6d1d05099" />
+</p>
+
+### 8.1.4. Simulación de la Dinámica (Simulink) 
+Con el fin de simular en el software "Simulink" se creará el siguiente subsistema el cual calcula la aceleración angular de las articulaciones del manipulador dadas las matrices dinámicas del mismo.
+
+<p align="center">
+   <img width="703" height="674" alt="image" src="https://github.com/user-attachments/assets/ce10c532-c96f-4c64-8b45-ce708846975e" />
+</p>
+
+Cada una de las ```Matlab Functions``` crea las matrices dinámicas del manipulador y crea el torque correspondiente de la siguiente manera:
+
+```matlab
+function invB = Calculo_invB(q)
+
+% Entradas
+c2 = cos(q(2));
+
+% Parámetros
+m1 = 5;
+m2 = 2;
+L1 = 1;  
+L2 = 0.6;
+
+
+
+% B(q)
+B = [
+        m1*L1^2 + m2*L1^2 + 2*m2*L1*L2*c2 + m2*L2^2  ,  m2*L2^2 + m2*L2*L1*c2 ;
+        m2*L2^2 + m2*L2*L1*c2                        ,  m2*L2^2            
+    ];
+
+invB = inv(B);
+```
+
+```matlab
+function tauG = Calculo_tauG(q)
+
+% Entradas
+c1 = cos(q(1));
+c12 = cos(q(1)+q(2));
+
+% Parámetros
+m1 = 5;
+m2 = 2;
+L1 = 1;  
+L2 = 0.6;
+g  = 9.8;
+
+% G(q)
+tauG =  [ 
+            (m1*c1*L1 + m2*c12*L2 + m2*c1*L1)*g;
+            (m2*c12*L2)*g 
+        ];
+```
+
+```matlab
+function tauC = Calculo_tauG(q,dq)
+
+% Entradas
+dq1 = dq(1);
+dq2 = dq(2);
+
+s2 = sin(q(2));
+
+
+% Parámetros
+m2 = 2;
+L1 = 1;  
+L2 = 0.6;
+
+% C(q,dq)*dq
+tauC =  [ 
+            -m2*L2*L1*s2*(2*dq1 + dq2)*dq2;
+            dq1^2*m2*L2*L1*s2
+        ];
+```
+
+```matlab
+function tauF = Calculo_tauF(dq)
+
+% Entradas
+dq1 = dq(1);
+dq2 = dq(2);
+
+% Parámetros
+Fv = [4.5 0; 0 3.5];
+
+% Fv*dq
+tauF = Fv * [dq1; dq2];
+```
+
+Finalmente dados unos valores arbitrarios de torque o de posiciones iniciales tenemos las mismas gráficas que en el modelo de Matlab.
+
+- Torque y posición inicial a 0.
+
+<p align="center">
+   <img width="1288" height="426" alt="image" src="https://github.com/user-attachments/assets/b6ed4c9e-f128-4aae-a8bd-5b5e6632e2d5" />
+</p>
+
+- Torque a 0 y posición inicial a 45º.
+
+<p align="center">
+   <img width="1288" height="426" alt="image" src="https://github.com/user-attachments/assets/da28c876-cf23-4153-9960-bf5c419e999d" />
+</p>
+
+- Torque no Nulo y posición inicial a 0º.
+
+<p align="center">
+   <img width="1287" height="421" alt="image" src="https://github.com/user-attachments/assets/1d396d5b-39a6-4840-ac5e-5d40ee518f02" />
+</p>
+
+- Torque y posición inicial no Nulas.
+
+<p align="center">
+   <img width="1287" height="421" alt="image" src="https://github.com/user-attachments/assets/39c3215e-ccc3-4fc5-bef2-bfd390cec551" />
+</p>
