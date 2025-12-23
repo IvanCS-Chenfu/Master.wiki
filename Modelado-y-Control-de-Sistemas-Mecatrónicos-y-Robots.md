@@ -932,6 +932,411 @@ El procedimiento es prácticamente igual:
 
 ```matlabFunction(DK, 'Vars', Q, 'File', 'DK.m');```
 
+# 6.4. Práctica 1
+## 6.4.1. Introducción
+En esta práctica se realizará el modelo cinemático de dos robots tanto en el software "Matlab" como en "Simulink". Una vez realizado el modelo se hará una simulación de 10 segundos dados los siguientes parámetros:
+
+- Velocidad Linear: $1 m/s$
+- Velocidad Angular: $0.5 rad/s$
+- Radio de las Ruedas: $0.05m$
+- Distancia entre ruedas: $0.1m$
+
+### 6.4.2. Diferencial (Matlab)
+Para el siguiente robot se considerán sus dos ruedas como activas.
+
+<p align="center">
+   <img width="335" height="284" alt="image" src="https://github.com/user-attachments/assets/70c626a6-de2b-4395-8d89-3a1d6b1e9206" /> 
+   <img width="473" height="420" alt="image" src="https://github.com/user-attachments/assets/67857f7f-ce35-4e4e-84a0-3154e4c2ed8e" />
+</p>
+
+Con el fin de crear la cinemática inversa y directa del robot, se construye el jacobiano sabiendo que las dos ruedas son fijas (non-steering)
+
+<p align="center">
+   <img width="532" height="164" alt="image" src="https://github.com/user-attachments/assets/1181038e-ceb8-4c0d-af35-5f2a1de74bc1" />
+   <img width="280" height="90" alt="image" src="https://github.com/user-attachments/assets/2afeb8a2-92a6-4bc6-a84f-97c96cbb9f0a" />
+</p>
+
+En cuanto al Sistema {$R_1$} los elementos de la matriz Jacobiana serán los siguientes:
+```matlab
+alphaF1 = 0;
+thetaD1 = 0;
+alphaR1 = 0;
+dR1 = [0 0 0]';
+dF1 = [-0.05 0 0]';
+
+CdR1 = rotZ(alphaF1 + thetaD1) * dR1 + dF1
+CthetaR1 = alphaF1 + thetaD1 + alphaR1
+```
+
+Finalmente se creará el Jacobiano
+```matlab
+J1 = [-sin(CthetaR1) CdR1(2) ; cos(CthetaR1) -CdR1(1) ; 0 1]
+```
+
+En cuanto al Sistema {$R_2} los elementos de la matriz Jacobiana serán los siguientes:
+```matlab
+alphaF2 = 0;
+thetaD2 = 0;
+alphaR2 = 0;
+dR2 = [0 0 0]';
+dF2 = [0.05 0 0]';
+
+CdR2 = rotZ(alphaF2 + thetaD2) * dR2 + dF2
+CthetaR2 = alphaF2 + thetaD2 + alphaR2
+```
+
+Finalmente se creará el Jacobiano
+```matlab
+J2 = [-sin(CthetaR2) CdR2(2) ; cos(CthetaR2) -CdR2(1) ; 0 1]
+```
+
+Para observar las condiciones de no deslizamiento al usar la cinemática directa utilizaremos la siguiente ilustración para obtener un sistema Consistente
+
+<p align="center">
+   <img width="830" height="516" alt="image" src="https://github.com/user-attachments/assets/25e5431d-7ae8-4fd6-9c60-a6bbe9cbb17b" />
+</p>
+
+```matlab
+syms v1 v2 w1 w2 real
+q_dot = [v1 w1 v2 w2]';
+
+A = [eye(3) ; eye(3)];
+B = [J1 zeros(3,2) ; zeros(3,2) J2];
+
+e = omega(A)*B*q_dot;   % Para que no haya deslizamiento, cada elemento = 0.
+sol = solve([e(2) == 0, e(3) == 0], [w1,w2]);
+
+eval(e);   % Da un vector columna de 0.
+
+x = inv(A'*A)*A'*B*q_dot;
+DK = eval(x)
+```
+
+Para obtener las velocidades $^{C}V_{C}$ (```x``` en el código) utilizamos la siguiente ecuación:
+
+<p align="center">
+   <img width="273" height="66" alt="image" src="https://github.com/user-attachments/assets/25479e46-dbfa-4565-babf-99cd5448f9e2" />
+</p>
+
+Finalmente obtenemos este resultado (10 depende de la distancia entre ruedas):
+- $V_X = 0$
+- $V_Y = V_1/2 + V_2/2$
+- $W_Z = 10*V_2 - 10*V_1$
+
+Para observar las condiciones de no deslizamiento al usar la cinemática inversa utilizaremos la siguiente ilustración para obtener un sistema Consistente
+
+<p align="center">
+   <img width="877" height="564" alt="image" src="https://github.com/user-attachments/assets/76e1ad41-e6ab-477a-9c2f-b8f489bbc26e" />
+</p>
+
+```matlab
+syms Vx Vy Wz d real
+VC = [Vx, Vy, Wz]';
+
+A = [eye(3) ; eye(3)];
+B = [J1 zeros(3,2) ; zeros(3,2) J2];
+
+e = omega(B)*A*VC;
+sol = solve([e(1) == 0], [Vx]);
+
+eval(e);   % Da un vector columna de 0.
+
+x = inv(B'*B)*B'*A*VC;
+IK = eval(x)
+```
+
+Para obtener las velocidades $\dot{q}$ (```x``` en el código) utilizamos la siguiente ecuación:
+
+<p align="center">
+   <img width="340" height="107" alt="image" src="https://github.com/user-attachments/assets/80b26eea-6880-478c-8f26-3c44c85296e8" />
+</p>
+
+Finalmente obtenemos este resultado (20 depende de la distancia entre ruedas):
+- $V_1 = V_Y - W_Z/20$
+- $W_1 = W_Z$
+- $V_2 = V_Y + W_Z/20$
+- $W_2 = W_Z$
+
+
+### 6.4.3. Triciclo (Matlab)
+
+Para el siguiente robot se considerán dos ruedas como activas y una como "steering".
+
+<p align="center">
+   <img width="335" height="284" alt="image" src="https://github.com/user-attachments/assets/bc21f577-f3b2-41af-a93d-bba4485732b0" />
+   <img width="473" height="420" alt="image" src="https://github.com/user-attachments/assets/a8080c72-b87e-4eae-a80c-3cde671e98ca" />
+</p>
+
+Con el fin de crear la cinemática inversa y directa del robot, se construye el jacobiano sabiendo que dos ruedas son fijas (non-steering) y una es rotativa (steering)
+
+<p align="center">
+   <img width="532" height="164" alt="image" src="https://github.com/user-attachments/assets/1181038e-ceb8-4c0d-af35-5f2a1de74bc1" />
+   <img width="280" height="90" alt="image" src="https://github.com/user-attachments/assets/2afeb8a2-92a6-4bc6-a84f-97c96cbb9f0a" />
+</p>
+
+Para amenizar el cómputo, se crea la siguiente función la cual crea las matrices jacobianas según las imágenes anteriores
+
+```matlab
+function J = crear_jacob(alphaF,thetaD,alphaR,dR,dF,steering_flag)
+
+    CdR = rotZ(alphaF + thetaD) * dR + dF;
+    CthetaR = alphaF + thetaD + alphaR;
+    
+    if steering_flag == 1
+
+        J = [-sin(CthetaR) CdR(2) -dF(2); cos(CthetaR) -CdR(1) dF(1) ; 0 1 -1];
+
+    else
+    
+        J = [-sin(CthetaR) CdR(2) ; cos(CthetaR) -CdR(1) ; 0 1];
+    
+    end
+end
+```
+
+En cuanto al Sistema {$R_1$} los elementos de la matriz Jacobiana serán los siguientes:
+```matlab
+syms d1 real
+alphaF1 = 0;
+thetaD1 = 0;
+alphaR1 = 0;
+dR1 = [0 0 0]';
+dF1 = [-d1 0 0]';
+
+J1 = crear_jacob(alphaF1,thetaD1,alphaR1,dR1,dF1,0)
+```
+
+En cuanto al Sistema {$R_2} los elementos de la matriz Jacobiana serán los siguientes:
+```matlab
+syms d2 real
+alphaF2 = 0;
+thetaD2 = 0;
+alphaR2 = 0;
+dR2 = [0 0 0]';
+dF2 = [d2 0 0]';
+
+J2 = crear_jacob(alphaF2,thetaD2,alphaR2,dR2,dF2,0)
+```
+
+En cuanto al Sistema {$R_2} los elementos de la matriz Jacobiana serán los siguientes:
+```matlab
+syms Q d3 d4 real
+alphaF3 = 0;
+alphaR3 = 0;
+thetaD3 = Q;
+dR3 = [0 d4 0]';
+dF3 = [0 d3 0]';
+
+J3 = simplify(crear_jacob(alphaF3,thetaD3,alphaR3,dR3,dF3,1))
+```
+
+Para observar las condiciones de no deslizamiento al usar la cinemática directa utilizaremos la siguiente ilustración para obtener un sistema Consistente
+
+<p align="center">
+   <img width="830" height="516" alt="image" src="https://github.com/user-attachments/assets/25e5431d-7ae8-4fd6-9c60-a6bbe9cbb17b" />
+</p>
+
+```matlab
+syms v1 v2 v3 w1 w2 w3 real
+q_dot = [v1 w1 v2 w2 v3 w3 thetaD3]';
+
+A = [eye(3) ; eye(3) ; eye(3)];
+B = [J1 zeros(3,2) zeros(3,3) ; zeros(3,2) J2 zeros(3,3) ; zeros(3,2) zeros(3,2) J3];
+d1 = 0.05;
+d2 = 0.05;
+d3 = 0.05;
+d4 = 0.05;
+
+DK = inv(A'*A)*A'*B;
+DK = eval(DK);
+
+x = DK*q_dot
+
+e = omega(A)*B*q_dot   % Para que no haya deslizamiento, cada elemento = 0.
+```
+
+Para obtener las velocidades $^{C}V_{C}$ (```x``` en el código) utilizamos la siguiente ecuación:
+
+<p align="center">
+   <img width="273" height="66" alt="image" src="https://github.com/user-attachments/assets/25479e46-dbfa-4565-babf-99cd5448f9e2" />
+</p>
+
+La matriz de error ```e``` es tan compleja que no he conseguido sacar unos valores para que se vuelva 0.
+
+Para observar las condiciones de no deslizamiento al usar la cinemática inversa utilizaremos la siguiente ilustración para obtener un sistema Consistente
+
+<p align="center">
+   <img width="877" height="564" alt="image" src="https://github.com/user-attachments/assets/76e1ad41-e6ab-477a-9c2f-b8f489bbc26e" />
+</p>
+
+```matlab
+syms Vx Vy Wz d real
+VC = [Vx, Vy, Wz]';
+
+A = [eye(3) ; eye(3) ; eye(3)];
+B = [J1 zeros(3,2) zeros(3,3) ; zeros(3,2) J2 zeros(3,3) ; zeros(3,2) zeros(3,2) J3];
+d1 = 0.05;
+d2 = 0.05;
+d3 = 0.05;
+d4 = 0.05;
+
+IK = inv(B'*B)*B'*A;
+IK = eval(IK);
+
+x = IK*VC
+e = omega(B)*A*VC
+```
+
+Para obtener las velocidades $\dot{q}$ (```x``` en el código) utilizamos la siguiente ecuación:
+
+<p align="center">
+   <img width="340" height="107" alt="image" src="https://github.com/user-attachments/assets/80b26eea-6880-478c-8f26-3c44c85296e8" />
+</p>
+
+Al igual que antes, la matriz de error ```e``` es tan compleja que no he conseguido sacar unos valores para que se vuelva 0.
+
+
+### 6.4.4. Diferencial (Simulink)
+
+Se utilizará el workspace de matlab para calcular las matrices DK e IK de la siguiente manera:
+```matlab
+DK = [0 0 0 0 ; 1/2 0 1/2 0 ; -10 0 10 0];
+IK = [0 1 -1/20 ; 0 0 1 ; 0 1 1/20 ; 0 0 1];
+```
+
+El modelo de simulink será el siguiente el cual dada una velocidad angular y lineal querida, la cinemática inversa calculará la velocidad de los joints, la cinemática directa volverá a calcular las velocidad angular y lineal total del robot (y deberá ser igual) y finalmente se integrarán las velocidades para obtener la posición.
+
+<p align="center">
+   <img width="1469" height="343" alt="image" src="https://github.com/user-attachments/assets/9c896752-f032-4442-829a-11f54beeb724" />
+</p>
+
+Dada una velocidad angular y lineal del robot untilizamos la cinemática inversa de la siguiente manera:
+
+<p align="center">
+   <img width="517" height="174" alt="image" src="https://github.com/user-attachments/assets/1bc721b0-4eb3-41a7-9b49-86d8072af762" />
+   <img width="820" height="336" alt="image" src="https://github.com/user-attachments/assets/e83274aa-daf3-4fe4-9d24-644fade1c79a" />
+</p>
+
+Para obtener las velocidades de las ruedas, eliminamos las dos velocidades angulares de los joints.
+
+<p align="center">
+   <img width="410" height="524" alt="image" src="https://github.com/user-attachments/assets/736bb383-6e69-48e9-bd22-f9396271919d" />
+   <img width="549" height="342" alt="image" src="https://github.com/user-attachments/assets/44687d01-7187-4306-9fc1-c07531282e50" />
+</p>
+
+Estas velocidades de los joints se volverán a convertir en velocidades angular y lineal del robot utilizando la cinemática directa.
+
+<p align="center">
+   <img width="514" height="179" alt="image" src="https://github.com/user-attachments/assets/87e9fe89-cb78-4ef9-9ece-9149fbf534c1" />
+   <img width="689" height="410" alt="image" src="https://github.com/user-attachments/assets/a4801e6a-6db0-4983-b954-421d3fe70250" />
+</p>
+
+Se observa como devuelve los mismos valores que en un principio se daron.
+
+Finalmente se integra dicha velocidad con el fin de obtener la pose del robot.
+
+<p align="center">
+   <img width="718" height="354" alt="image" src="https://github.com/user-attachments/assets/bbbb19fc-0d34-4e93-9116-8fe4ea85f3ff" />
+   <img width="673" height="302" alt="image" src="https://github.com/user-attachments/assets/37d0574b-ac2c-4533-b37a-705592277dc7" />
+</p>
+
+El resultado obtenido es el siguiente
+
+<p align="center">
+   <img width="634" height="216" alt="image" src="https://github.com/user-attachments/assets/9f713fb8-70cf-44c5-93c5-13e0f5e55f55" />
+   <img width="546" height="357" alt="image" src="https://github.com/user-attachments/assets/2058c598-1f43-43ab-b755-896dd4c60118" />
+</p>
+
+Se observa el carácter sinosoidal de las variables $X$ e $Y$ debido al giro (se realiza una circunferencia) y el carácter ascendente del ángulo (ya que el robot no para de girar.
+
+### 6.4.5. Triciclo (Simulink)
+
+Se utilizará el workspace de matlab para calcular las matrices DK e IK de la siguiente manera:
+```matlab
+A = [eye(3) ; eye(3) ; eye(3)];
+B = [J1 zeros(3,2) zeros(3,3) ; zeros(3,2) J2 zeros(3,3) ; zeros(3,2) zeros(3,2) J3];
+
+d1 = 0.05;
+d2 = 0.05;
+d3 = 0.05;
+d4 = 0.05;
+
+DK = inv(A'*A)*A'*B;
+DK = eval(DK);
+IK = inv(B'*B)*B'*A;
+IK = eval(IK);
+```
+
+Debido a la rueda giratoria (steering) del sistema {R3}, estas funciones dependen de $Q$ (el ángulo de la rueda giratoria).
+
+El modelo de simulink será el siguiente el cual dada una velocidad angular y lineal querida, la cinemática inversa calculará la velocidad de los joints, la cinemática directa volverá a calcular las velocidad angular y lineal total del robot (y deberá ser igual) y finalmente se integrarán las velocidades para obtener la posición.
+
+<p align="center">
+   <img width="1207" height="705" alt="image" src="https://github.com/user-attachments/assets/94b91231-5fed-417d-ba75-af7436f70e01" />
+</p>
+
+
+Dada una velocidad angular y lineal del robot untilizamos la cinemática inversa de la siguiente manera:
+
+<p align="center">
+   <img width="522" height="200" alt="image" src="https://github.com/user-attachments/assets/d1be6857-8667-4416-b7e9-cb6d5b877caa" />
+   <img width="1163" height="549" alt="image" src="https://github.com/user-attachments/assets/7039df2f-f688-4b10-9ce5-12e8a6762d24" />
+</p>
+
+En la ```Matlab Function``` pone lo siguiente:
+```matlab
+function y = fcn(u)
+y = IK(u);
+```
+
+Las velocidades lineales y angulares de las 3 ruedas son las siguientes
+
+<p align="center">
+   <img width="557" height="362" alt="image" src="https://github.com/user-attachments/assets/b2b17dbb-d0bc-4fae-960d-7622294a4daa" />
+   <img width="557" height="362" alt="image" src="https://github.com/user-attachments/assets/5f09b3aa-61a4-4042-8ae2-3db483a238fa" />
+</p>
+
+Parece que la rueda del sistema {R3} gira 180º, por eso tiene una velocidad lineal negativa y una velocidad angular que gira la rueda y la para. Esto se comprobará después.
+
+Estas velocidades de los joints se volverán a convertir en velocidades angular y lineal del robot utilizando la cinemática directa.
+
+<p align="center">
+   <img width="510" height="528" alt="image" src="https://github.com/user-attachments/assets/ace90d3e-308f-49e7-9a17-eada3e0dc83c" />
+   <img width="1171" height="501" alt="image" src="https://github.com/user-attachments/assets/d2c40bdd-7196-42ed-bdb3-6609e9755b18" />
+</p>
+
+En la ```Matlab Function``` pone lo siguiente:
+```matlab
+function y = fcn(u)
+y = DK(u);
+```
+
+Se observa como devuelve los mismos valores que en un principio se daron.
+
+Finalmente se integra dicha velocidad con el fin de obtener la pose del robot. Esto se hará igual que en le ejercicio anterior, sin embargo, se cambiarán los bloques de Simulink utilizando la matriz de rotación y un producto matricial.
+
+<p align="center">
+   <img width="1288" height="395" alt="image" src="https://github.com/user-attachments/assets/5a4e8299-3649-4777-8c7c-87a954b8bb1c" />
+   <img width="503" height="364" alt="image" src="https://github.com/user-attachments/assets/d5f536bb-cffa-49ed-9665-3a81f179098f" />
+</p>
+
+Se integra tanto las velocidades lineales (para obtener $X$ e $Y$) y la velocidad angular del robot (para obtener $theta$ para la matriz de rotación), como la velocidad angular del sistema {R3} (para obtener $Q$ para las matrices IK y DK).
+
+Se comprueba como $Q$ llega hasta $-\pi rad$ (180º) como dijimos antes.
+
+<p align="center">
+   <img width="546" height="358" alt="image" src="https://github.com/user-attachments/assets/b1f5162a-727c-496f-9afe-7608c1612494" />
+</p>
+
+El resultado obtenido es el siguiente
+
+<p align="center">
+   <img width="650" height="281" alt="image" src="https://github.com/user-attachments/assets/28af946c-53e3-4879-b312-278640c5ed8b" />
+   <img width="545" height="358" alt="image" src="https://github.com/user-attachments/assets/bf148729-1274-4736-9861-390ddd024822" />
+</p>
+
+Se observa el carácter sinosoidal de las variables $X$ e $Y$ debido al giro (se realiza una circunferencia) y el carácter ascendente del ángulo (ya que el robot no para de girar).
+
 # 7. Modelo Dinámico de los Robots
 ## 7.1. Introducción
 Queremos una relación entre las fuerzas del robot (ejercicdas por actuadores o externas) y su movimiento.
@@ -1229,416 +1634,13 @@ $$
 
 Su aplicación es pasar de torques a torques pero teniendo las restricciones pertinentes.
 
-# 7.3. Práctica 1
-## 7.3.1. Introducción
-En esta práctica se realizará el modelo cinemático de dos robots tanto en el software "Matlab" como en "Simulink". Una vez realizado el modelo se hará una simulación de 10 segundos dados los siguientes parámetros:
 
-- Velocidad Linear: $1 m/s$
-- Velocidad Angular: $0.5 rad/s$
-- Radio de las Ruedas: $0.05m$
-- Distancia entre ruedas: $0.1m$
 
-### 7.3.2. Diferencial (Matlab)
-Para el siguiente robot se considerán sus dos ruedas como activas.
-
-<p align="center">
-   <img width="335" height="284" alt="image" src="https://github.com/user-attachments/assets/70c626a6-de2b-4395-8d89-3a1d6b1e9206" /> 
-   <img width="473" height="420" alt="image" src="https://github.com/user-attachments/assets/67857f7f-ce35-4e4e-84a0-3154e4c2ed8e" />
-</p>
-
-Con el fin de crear la cinemática inversa y directa del robot, se construye el jacobiano sabiendo que las dos ruedas son fijas (non-steering)
-
-<p align="center">
-   <img width="532" height="164" alt="image" src="https://github.com/user-attachments/assets/1181038e-ceb8-4c0d-af35-5f2a1de74bc1" />
-   <img width="280" height="90" alt="image" src="https://github.com/user-attachments/assets/2afeb8a2-92a6-4bc6-a84f-97c96cbb9f0a" />
-</p>
-
-En cuanto al Sistema {$R_1$} los elementos de la matriz Jacobiana serán los siguientes:
-```matlab
-alphaF1 = 0;
-thetaD1 = 0;
-alphaR1 = 0;
-dR1 = [0 0 0]';
-dF1 = [-0.05 0 0]';
-
-CdR1 = rotZ(alphaF1 + thetaD1) * dR1 + dF1
-CthetaR1 = alphaF1 + thetaD1 + alphaR1
-```
-
-Finalmente se creará el Jacobiano
-```matlab
-J1 = [-sin(CthetaR1) CdR1(2) ; cos(CthetaR1) -CdR1(1) ; 0 1]
-```
-
-En cuanto al Sistema {$R_2} los elementos de la matriz Jacobiana serán los siguientes:
-```matlab
-alphaF2 = 0;
-thetaD2 = 0;
-alphaR2 = 0;
-dR2 = [0 0 0]';
-dF2 = [0.05 0 0]';
-
-CdR2 = rotZ(alphaF2 + thetaD2) * dR2 + dF2
-CthetaR2 = alphaF2 + thetaD2 + alphaR2
-```
-
-Finalmente se creará el Jacobiano
-```matlab
-J2 = [-sin(CthetaR2) CdR2(2) ; cos(CthetaR2) -CdR2(1) ; 0 1]
-```
-
-Para observar las condiciones de no deslizamiento al usar la cinemática directa utilizaremos la siguiente ilustración para obtener un sistema Consistente
-
-<p align="center">
-   <img width="830" height="516" alt="image" src="https://github.com/user-attachments/assets/25e5431d-7ae8-4fd6-9c60-a6bbe9cbb17b" />
-</p>
-
-```matlab
-syms v1 v2 w1 w2 real
-q_dot = [v1 w1 v2 w2]';
-
-A = [eye(3) ; eye(3)];
-B = [J1 zeros(3,2) ; zeros(3,2) J2];
-
-e = omega(A)*B*q_dot;   % Para que no haya deslizamiento, cada elemento = 0.
-sol = solve([e(2) == 0, e(3) == 0], [w1,w2]);
-
-eval(e);   % Da un vector columna de 0.
-
-x = inv(A'*A)*A'*B*q_dot;
-DK = eval(x)
-```
-
-Para obtener las velocidades $^{C}V_{C}$ (```x``` en el código) utilizamos la siguiente ecuación:
-
-<p align="center">
-   <img width="273" height="66" alt="image" src="https://github.com/user-attachments/assets/25479e46-dbfa-4565-babf-99cd5448f9e2" />
-</p>
-
-Finalmente obtenemos este resultado (10 depende de la distancia entre ruedas):
-- $V_X = 0$
-- $V_Y = V_1/2 + V_2/2$
-- $W_Z = 10*V_2 - 10*V_1$
-
-Para observar las condiciones de no deslizamiento al usar la cinemática inversa utilizaremos la siguiente ilustración para obtener un sistema Consistente
-
-<p align="center">
-   <img width="877" height="564" alt="image" src="https://github.com/user-attachments/assets/76e1ad41-e6ab-477a-9c2f-b8f489bbc26e" />
-</p>
-
-```matlab
-syms Vx Vy Wz d real
-VC = [Vx, Vy, Wz]';
-
-A = [eye(3) ; eye(3)];
-B = [J1 zeros(3,2) ; zeros(3,2) J2];
-
-e = omega(B)*A*VC;
-sol = solve([e(1) == 0], [Vx]);
-
-eval(e);   % Da un vector columna de 0.
-
-x = inv(B'*B)*B'*A*VC;
-IK = eval(x)
-```
-
-Para obtener las velocidades $\dot{q}$ (```x``` en el código) utilizamos la siguiente ecuación:
-
-<p align="center">
-   <img width="340" height="107" alt="image" src="https://github.com/user-attachments/assets/80b26eea-6880-478c-8f26-3c44c85296e8" />
-</p>
-
-Finalmente obtenemos este resultado (20 depende de la distancia entre ruedas):
-- $V_1 = V_Y - W_Z/20$
-- $W_1 = W_Z$
-- $V_2 = V_Y + W_Z/20$
-- $W_2 = W_Z$
-
-
-### 7.3.3. Triciclo (Matlab)
-
-Para el siguiente robot se considerán dos ruedas como activas y una como "steering".
-
-<p align="center">
-   <img width="335" height="284" alt="image" src="https://github.com/user-attachments/assets/bc21f577-f3b2-41af-a93d-bba4485732b0" />
-   <img width="473" height="420" alt="image" src="https://github.com/user-attachments/assets/a8080c72-b87e-4eae-a80c-3cde671e98ca" />
-</p>
-
-Con el fin de crear la cinemática inversa y directa del robot, se construye el jacobiano sabiendo que dos ruedas son fijas (non-steering) y una es rotativa (steering)
-
-<p align="center">
-   <img width="532" height="164" alt="image" src="https://github.com/user-attachments/assets/1181038e-ceb8-4c0d-af35-5f2a1de74bc1" />
-   <img width="280" height="90" alt="image" src="https://github.com/user-attachments/assets/2afeb8a2-92a6-4bc6-a84f-97c96cbb9f0a" />
-</p>
-
-Para amenizar el cómputo, se crea la siguiente función la cual crea las matrices jacobianas según las imágenes anteriores
-
-```matlab
-function J = crear_jacob(alphaF,thetaD,alphaR,dR,dF,steering_flag)
-
-    CdR = rotZ(alphaF + thetaD) * dR + dF;
-    CthetaR = alphaF + thetaD + alphaR;
-    
-    if steering_flag == 1
-
-        J = [-sin(CthetaR) CdR(2) -dF(2); cos(CthetaR) -CdR(1) dF(1) ; 0 1 -1];
-
-    else
-    
-        J = [-sin(CthetaR) CdR(2) ; cos(CthetaR) -CdR(1) ; 0 1];
-    
-    end
-end
-```
-
-En cuanto al Sistema {$R_1$} los elementos de la matriz Jacobiana serán los siguientes:
-```matlab
-syms d1 real
-alphaF1 = 0;
-thetaD1 = 0;
-alphaR1 = 0;
-dR1 = [0 0 0]';
-dF1 = [-d1 0 0]';
-
-J1 = crear_jacob(alphaF1,thetaD1,alphaR1,dR1,dF1,0)
-```
-
-En cuanto al Sistema {$R_2} los elementos de la matriz Jacobiana serán los siguientes:
-```matlab
-syms d2 real
-alphaF2 = 0;
-thetaD2 = 0;
-alphaR2 = 0;
-dR2 = [0 0 0]';
-dF2 = [d2 0 0]';
-
-J2 = crear_jacob(alphaF2,thetaD2,alphaR2,dR2,dF2,0)
-```
-
-En cuanto al Sistema {$R_2} los elementos de la matriz Jacobiana serán los siguientes:
-```matlab
-syms Q d3 d4 real
-alphaF3 = 0;
-alphaR3 = 0;
-thetaD3 = Q;
-dR3 = [0 d4 0]';
-dF3 = [0 d3 0]';
-
-J3 = simplify(crear_jacob(alphaF3,thetaD3,alphaR3,dR3,dF3,1))
-```
-
-Para observar las condiciones de no deslizamiento al usar la cinemática directa utilizaremos la siguiente ilustración para obtener un sistema Consistente
-
-<p align="center">
-   <img width="830" height="516" alt="image" src="https://github.com/user-attachments/assets/25e5431d-7ae8-4fd6-9c60-a6bbe9cbb17b" />
-</p>
-
-```matlab
-syms v1 v2 v3 w1 w2 w3 real
-q_dot = [v1 w1 v2 w2 v3 w3 thetaD3]';
-
-A = [eye(3) ; eye(3) ; eye(3)];
-B = [J1 zeros(3,2) zeros(3,3) ; zeros(3,2) J2 zeros(3,3) ; zeros(3,2) zeros(3,2) J3];
-d1 = 0.05;
-d2 = 0.05;
-d3 = 0.05;
-d4 = 0.05;
-
-DK = inv(A'*A)*A'*B;
-DK = eval(DK);
-
-x = DK*q_dot
-
-e = omega(A)*B*q_dot   % Para que no haya deslizamiento, cada elemento = 0.
-```
-
-Para obtener las velocidades $^{C}V_{C}$ (```x``` en el código) utilizamos la siguiente ecuación:
-
-<p align="center">
-   <img width="273" height="66" alt="image" src="https://github.com/user-attachments/assets/25479e46-dbfa-4565-babf-99cd5448f9e2" />
-</p>
-
-La matriz de error ```e``` es tan compleja que no he conseguido sacar unos valores para que se vuelva 0.
-
-Para observar las condiciones de no deslizamiento al usar la cinemática inversa utilizaremos la siguiente ilustración para obtener un sistema Consistente
-
-<p align="center">
-   <img width="877" height="564" alt="image" src="https://github.com/user-attachments/assets/76e1ad41-e6ab-477a-9c2f-b8f489bbc26e" />
-</p>
-
-```matlab
-syms Vx Vy Wz d real
-VC = [Vx, Vy, Wz]';
-
-A = [eye(3) ; eye(3) ; eye(3)];
-B = [J1 zeros(3,2) zeros(3,3) ; zeros(3,2) J2 zeros(3,3) ; zeros(3,2) zeros(3,2) J3];
-d1 = 0.05;
-d2 = 0.05;
-d3 = 0.05;
-d4 = 0.05;
-
-IK = inv(B'*B)*B'*A;
-IK = eval(IK);
-
-x = IK*VC
-e = omega(B)*A*VC
-```
-
-Para obtener las velocidades $\dot{q}$ (```x``` en el código) utilizamos la siguiente ecuación:
-
-<p align="center">
-   <img width="340" height="107" alt="image" src="https://github.com/user-attachments/assets/80b26eea-6880-478c-8f26-3c44c85296e8" />
-</p>
-
-Al igual que antes, la matriz de error ```e``` es tan compleja que no he conseguido sacar unos valores para que se vuelva 0.
-
-
-### 7.3.4. Diferencial (Simulink)
-
-Se utilizará el workspace de matlab para calcular las matrices DK e IK de la siguiente manera:
-```matlab
-DK = [0 0 0 0 ; 1/2 0 1/2 0 ; -10 0 10 0];
-IK = [0 1 -1/20 ; 0 0 1 ; 0 1 1/20 ; 0 0 1];
-```
-
-El modelo de simulink será el siguiente el cual dada una velocidad angular y lineal querida, la cinemática inversa calculará la velocidad de los joints, la cinemática directa volverá a calcular las velocidad angular y lineal total del robot (y deberá ser igual) y finalmente se integrarán las velocidades para obtener la posición.
-
-<p align="center">
-   <img width="1469" height="343" alt="image" src="https://github.com/user-attachments/assets/9c896752-f032-4442-829a-11f54beeb724" />
-</p>
-
-Dada una velocidad angular y lineal del robot untilizamos la cinemática inversa de la siguiente manera:
-
-<p align="center">
-   <img width="517" height="174" alt="image" src="https://github.com/user-attachments/assets/1bc721b0-4eb3-41a7-9b49-86d8072af762" />
-   <img width="820" height="336" alt="image" src="https://github.com/user-attachments/assets/e83274aa-daf3-4fe4-9d24-644fade1c79a" />
-</p>
-
-Para obtener las velocidades de las ruedas, eliminamos las dos velocidades angulares de los joints.
-
-<p align="center">
-   <img width="410" height="524" alt="image" src="https://github.com/user-attachments/assets/736bb383-6e69-48e9-bd22-f9396271919d" />
-   <img width="549" height="342" alt="image" src="https://github.com/user-attachments/assets/44687d01-7187-4306-9fc1-c07531282e50" />
-</p>
-
-Estas velocidades de los joints se volverán a convertir en velocidades angular y lineal del robot utilizando la cinemática directa.
-
-<p align="center">
-   <img width="514" height="179" alt="image" src="https://github.com/user-attachments/assets/87e9fe89-cb78-4ef9-9ece-9149fbf534c1" />
-   <img width="689" height="410" alt="image" src="https://github.com/user-attachments/assets/a4801e6a-6db0-4983-b954-421d3fe70250" />
-</p>
-
-Se observa como devuelve los mismos valores que en un principio se daron.
-
-Finalmente se integra dicha velocidad con el fin de obtener la pose del robot.
-
-<p align="center">
-   <img width="718" height="354" alt="image" src="https://github.com/user-attachments/assets/bbbb19fc-0d34-4e93-9116-8fe4ea85f3ff" />
-   <img width="673" height="302" alt="image" src="https://github.com/user-attachments/assets/37d0574b-ac2c-4533-b37a-705592277dc7" />
-</p>
-
-El resultado obtenido es el siguiente
-
-<p align="center">
-   <img width="634" height="216" alt="image" src="https://github.com/user-attachments/assets/9f713fb8-70cf-44c5-93c5-13e0f5e55f55" />
-   <img width="546" height="357" alt="image" src="https://github.com/user-attachments/assets/2058c598-1f43-43ab-b755-896dd4c60118" />
-</p>
-
-Se observa el carácter sinosoidal de las variables $X$ e $Y$ debido al giro (se realiza una circunferencia) y el carácter ascendente del ángulo (ya que el robot no para de girar.
-
-### 7.3.5. Triciclo (Simulink)
-
-Se utilizará el workspace de matlab para calcular las matrices DK e IK de la siguiente manera:
-```matlab
-A = [eye(3) ; eye(3) ; eye(3)];
-B = [J1 zeros(3,2) zeros(3,3) ; zeros(3,2) J2 zeros(3,3) ; zeros(3,2) zeros(3,2) J3];
-
-d1 = 0.05;
-d2 = 0.05;
-d3 = 0.05;
-d4 = 0.05;
-
-DK = inv(A'*A)*A'*B;
-DK = eval(DK);
-IK = inv(B'*B)*B'*A;
-IK = eval(IK);
-```
-
-Debido a la rueda giratoria (steering) del sistema {R3}, estas funciones dependen de $Q$ (el ángulo de la rueda giratoria).
-
-El modelo de simulink será el siguiente el cual dada una velocidad angular y lineal querida, la cinemática inversa calculará la velocidad de los joints, la cinemática directa volverá a calcular las velocidad angular y lineal total del robot (y deberá ser igual) y finalmente se integrarán las velocidades para obtener la posición.
-
-<p align="center">
-   <img width="1207" height="705" alt="image" src="https://github.com/user-attachments/assets/94b91231-5fed-417d-ba75-af7436f70e01" />
-</p>
-
-
-Dada una velocidad angular y lineal del robot untilizamos la cinemática inversa de la siguiente manera:
-
-<p align="center">
-   <img width="522" height="200" alt="image" src="https://github.com/user-attachments/assets/d1be6857-8667-4416-b7e9-cb6d5b877caa" />
-   <img width="1163" height="549" alt="image" src="https://github.com/user-attachments/assets/7039df2f-f688-4b10-9ce5-12e8a6762d24" />
-</p>
-
-En la ```Matlab Function``` pone lo siguiente:
-```matlab
-function y = fcn(u)
-y = IK(u);
-```
-
-Las velocidades lineales y angulares de las 3 ruedas son las siguientes
-
-<p align="center">
-   <img width="557" height="362" alt="image" src="https://github.com/user-attachments/assets/b2b17dbb-d0bc-4fae-960d-7622294a4daa" />
-   <img width="557" height="362" alt="image" src="https://github.com/user-attachments/assets/5f09b3aa-61a4-4042-8ae2-3db483a238fa" />
-</p>
-
-Parece que la rueda del sistema {R3} gira 180º, por eso tiene una velocidad lineal negativa y una velocidad angular que gira la rueda y la para. Esto se comprobará después.
-
-Estas velocidades de los joints se volverán a convertir en velocidades angular y lineal del robot utilizando la cinemática directa.
-
-<p align="center">
-   <img width="510" height="528" alt="image" src="https://github.com/user-attachments/assets/ace90d3e-308f-49e7-9a17-eada3e0dc83c" />
-   <img width="1171" height="501" alt="image" src="https://github.com/user-attachments/assets/d2c40bdd-7196-42ed-bdb3-6609e9755b18" />
-</p>
-
-En la ```Matlab Function``` pone lo siguiente:
-```matlab
-function y = fcn(u)
-y = DK(u);
-```
-
-Se observa como devuelve los mismos valores que en un principio se daron.
-
-Finalmente se integra dicha velocidad con el fin de obtener la pose del robot. Esto se hará igual que en le ejercicio anterior, sin embargo, se cambiarán los bloques de Simulink utilizando la matriz de rotación y un producto matricial.
-
-<p align="center">
-   <img width="1288" height="395" alt="image" src="https://github.com/user-attachments/assets/5a4e8299-3649-4777-8c7c-87a954b8bb1c" />
-   <img width="503" height="364" alt="image" src="https://github.com/user-attachments/assets/d5f536bb-cffa-49ed-9665-3a81f179098f" />
-</p>
-
-Se integra tanto las velocidades lineales (para obtener $X$ e $Y$) y la velocidad angular del robot (para obtener $theta$ para la matriz de rotación), como la velocidad angular del sistema {R3} (para obtener $Q$ para las matrices IK y DK).
-
-Se comprueba como $Q$ llega hasta $-\pi rad$ (180º) como dijimos antes.
-
-<p align="center">
-   <img width="546" height="358" alt="image" src="https://github.com/user-attachments/assets/b1f5162a-727c-496f-9afe-7608c1612494" />
-</p>
-
-El resultado obtenido es el siguiente
-
-<p align="center">
-   <img width="650" height="281" alt="image" src="https://github.com/user-attachments/assets/28af946c-53e3-4879-b312-278640c5ed8b" />
-   <img width="545" height="358" alt="image" src="https://github.com/user-attachments/assets/bf148729-1274-4736-9861-390ddd024822" />
-</p>
-
-Se observa el carácter sinosoidal de las variables $X$ e $Y$ debido al giro (se realiza una circunferencia) y el carácter ascendente del ángulo (ya que el robot no para de girar).
-
-## 8.1. Práctica 2
-### 8.1.1. Introducción
+## 7.3. Práctica 2
+### 7.3.1. Introducción
 En esta segunda práctica se realizarña una función la cual dados ciertos parámetros del manipulador, devuelva la dinámica del mismo. Esto se simulará tanto en Matlab como en Simulink dadas unas posiciones iniciales como unas actuaciónes (torques) y se comparará con el caso de condiciones iniciales nulas.
 
-### 8.1.2. Dinámica del Manipulador
+### 7.3.2. Dinámica del Manipulador
 El manipulador a utilizar tiene 2 articulaciones de rotación haciendo que sus matrices dinámicas (inercia, coriolis y centrífuga, gravedad, fricción) sean las siguientes:
 
 <p align="center">
@@ -1693,7 +1695,7 @@ dx = [dq1; dq2; ddq(1); ddq(2)];
 end
 ```
 
-### 8.1.3. Simulación de la Dinámica (Matlab)
+### 7.3.3. Simulación de la Dinámica (Matlab)
 Como se va a simular la dinámica del manipulador en varios casos se creará la siguiente función que dada la pose inicial y las actuaciones (torques) deseadas se creará la siguiente función.
 
 ```matlab
@@ -1756,7 +1758,7 @@ Para distintas combinaciones de valores iniciales y entradas tenemos las siguien
    <img width="562" height="346" alt="image" src="https://github.com/user-attachments/assets/a0267bb3-563d-46a6-a58f-d9a6d1d05099" />
 </p>
 
-### 8.1.4. Simulación de la Dinámica (Simulink) 
+### 7.3.4. Simulación de la Dinámica (Simulink) 
 Con el fin de simular en el software "Simulink" se creará el siguiente subsistema el cual calcula la aceleración angular de las articulaciones del manipulador dadas las matrices dinámicas del mismo.
 
 <p align="center">
