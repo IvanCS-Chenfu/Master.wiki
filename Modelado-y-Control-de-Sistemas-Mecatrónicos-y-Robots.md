@@ -1872,3 +1872,94 @@ Finalmente dados unos valores arbitrarios de torque o de posiciones iniciales te
 <p align="center">
    <img width="1287" height="421" alt="image" src="https://github.com/user-attachments/assets/39c3215e-ccc3-4fc5-bef2-bfd390cec551" />
 </p>
+
+# 8. Control de Manipuladores y Robots Móviles
+## 8.1. Control No Lineal de Sistemas Mecánicos
+
+El modelo de los Manipuladores y los Robots Móviles suele ser un sistema no lineal y suele describirse de la siguiente manera:
+
+$$
+\Huge{{
+H(x) * \ddot{x} + h(x, \dot{x}) = u
+}\tag{8.1.1}}
+$$
+
+- $n$: es el número de articulaciones del robot.
+- $[x^T, \dot{x}^T]$: es el vector ($2n \times 1) de los estados del sistema.
+- $u$: es el vector ($n \times 1$) de entrada.
+- $H(x)$: es una matriz ($n \times n$) positiva definida ($z^T * H(x) * z > 0$ para cualquier valor de $z$ positivo), por lo tanto invertible, que corresponde con la matriz de inercia.
+- $h(x, \dot{x})$ es un vector ($n \times 1$) que incluye todo lo demás (coriolis, centrífuga, rozamientos, gravedad...)
+
+
+Con el fin de cancelar la no linealidad se propone una realimentación no lineal tipo "Dinámica Inversa" o "Computed Torque".
+
+$$
+\Huge{{
+\hat{H}(x) * v + \hat{h}(x, \dot{x}) = u
+}\tag{8.1.2}}
+$$
+
+- $\hat{H}(x)$: estimación del modelo real ($\hat{H}(x) = H(x) + \Delta H(x)$)
+- $\hat{h}(x, \dot{x})$: estimación del modelo real ($\hat{h}(x, \dot{x} = h(x, \dot{x}) + \Delta h(x, \dot{x})$)
+- $v$: entrada de control que se definirá después.
+
+Igualando las ecuaciones (8.1.1) y (8.1.2) podems obtener una expresión parecida a la siguiente.
+
+$$
+\Huge{{
+\ddot{x} = v + z(x,\dot{x},v) = v + {H(x)}^{-1} * (\Delta H(x) * v + \Delta h(x, \dot{x}))
+}\tag{8.1.3}}
+$$
+
+Si el modelo fuese perfecto, entonces $\Delta H = 0$ y $\Delta h = 0$ por lo que $\ddot{x} = v$. Sin embargo, en el caso contrario $z$ actúa como un término perturbador no lineal.
+
+En el caso de que queramos seguir una trayectoria ($x_d, \dot{x_d}, \ddot{x_d}$), se propone elegir $v = \ddot{x} + w(e)$ siendo $w(e)$ una ley correctora que se diseñará para que el error tienda a cero.
+
+$$
+\Huge{
+e =
+\begin{pmatrix}
+x_d - x \\
+\dot{x_d} - \dot{x}
+\end{pmatrix}}
+$$
+
+Para obtener la derivada del error sabemos los siguiente:
+
+- $e_1 = x_d - x$: su derivada es $\dot{x_d} - \dot{x} = e_2$
+- $e_2 = \dot{x_d} - \dot{x}$: su derivada es $\ddot{x_d} - \ddot{x}$. Sabiendo que $v = \ddot{x} + w(e)$  y $\ddot{x} = v + z(x,\dot{x},v)$ tenemos que $\ddot{x} = \ddot{x_d} + w(e) + z$ por lo que $\dot{e_2} = -w(e) - z$.
+
+$$
+\Huge{{
+\dot{e} =
+\begin{pmatrix}
+0 & I \\
+0 & 0
+\end{pmatrix}
+*e -
+\begin{pmatrix}
+0 \\
+I
+\end{pmatrix}
+*w(e) -
+\begin{pmatrix}
+0 \\
+I
+\end{pmatrix}*z
+}\tag{8.1.4}}
+= F * e - G * w(e) - G * z
+$$
+
+En el caso de que el modelo sea perfecto ($z = 0$), se elige la opción más simple (control PD) donde $w(e) = -K_P * e_1 - K_D * e_2$. Sabiendo esto podemos reescribir la ecuación (8.1.4) como 
+
+$$
+\Huge{{
+\dot{e} =
+\begin{pmatrix}
+0 & I \\
+-K_P & -K_D
+\end{pmatrix}
+*e
+= A * e
+}\tag{8.1.5}}
+$$
