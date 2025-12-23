@@ -1963,3 +1963,45 @@ $$
 = A * e
 }\tag{8.1.5}}
 $$
+
+Cuando hay incertidumbre ($z \neq 0$) pasamos a una ecuación de error no lineal $\dot{e} = Ae + k(e)$
+- $A$: es la parte lineal deseada
+- $k(e)$: agrupa lo no lineal (el efecto de $z$ más cualquier término extra que se meta).
+
+El métdo directo de Lyapunov dice cuando el sistema es globalmente (en todo su dominio) asintóticamente estable (va a haber un momento en el que $e(\infty) \rightarrow 0$)
+
+Esto lo hace utilizando la función de energía de Lyapunov $V(e)$ la cual debe cumplir las siguientes ecuaciones e inecuaciones para ser una función de Lyapunov.
+
+- $V(e) > 0$ si $e \neq 0$: energía positiva.
+- $V(e) = 0$ si $e = 0$
+- $\dot{V}(e) < 0$ si $e \neq 0$: energía decrece.
+- $V(e) \rightarrow \infty$ cuando $e \rightarrow \infty$.
+
+Un candidato típico de la función de Lyapunov es la siguiente:
+- $V(e) = e^T * Q * e$.
+- $\dot{V}(e) = 2e^T*Q*f(e)$: Siendo $\dot{e} = f(e)$
+
+Como $\dot{e} = Ae + k(e)$ entonces:
+
+- $\dot{V}(e) = 2e^T*Q*\dot{e} = \dot{e}^T*Q*e + e^T*Q*\dot{e} = (Ae + k(e))^T*Q*e + e^T*Q*(Ae + k(e)) = e^T (A^T*Q + Q*A) e + 2e^T*Q*k(e)$
+
+Esto divide la ecuación en una parte lineal ($e^T (A^T*Q + Q*A)$) y una parte no lineal ($2e^T*Q*k(e)$)
+
+Se intenta que el término lineal sea "bonito" con una ecuación de Lyapunov
+
+- $(A^T*Q + Q*A) = -P$ obligando que $P = P^T$
+
+Si por ejemplo obligamos a que $P = I$, obtendremos una $Q$ que satisfaga la ecuación anterior.
+
+Finalmente obtendremos $\dot{V}(e) = e^T * P * e + 2e^T*Q*k(e)$. El usuario puede elegir un valor arbitrario de $P$, de $A$, e incluso de parte de $k(e)$ (aunque otra parte sea debido al modelo). Dependiendo de estos valores podremos obtener 3 inecuaciones distintas (ya que $k(e)$ puede tener funciones no lineales que estén actotadas como $tanh(e_i)$ o inecuaciones internas). 
+
+- Si $\dot{V} \geq 0$ o $\dot{V} > 0$: No es función de Lyapunov por lo que no es globalmente asintóticamente estable.
+- Si $\dot{V} < 0$: Es función de Lyapunov por lo que es globalmente asintóticamente estable.
+- Si $\dot{V} \leq 0$: Se tendrá que utilizar el Teorema de LaSalle para comprobar si es globalmente asintóticamente estable.
+
+Pueden existir ecuaciónes $\dot{V}$ en las cuales la función depende de una perturbación $\alpha$ la cual dependiendo de su valor se encuentre en una u otra inecuación. Esto hace que aunque sea asintóticamente estable, no sea global (Habrá estabilidad dependiendo de la perturbación).
+
+El Teorema de LaSalle dice que en el caso de $\dot{V} \leq 0$ puede que el sistema converja a $e = 0$ o a otro punto $e = a$.
+- $\dot{V}(e) = -e^2_2 \leq 0$: Aunque $\dot{V}(e) = 0$, el valor de $e_1$ puede no ser 0, por lo que $V(e) \neq 0$ pero no se moverá ya que $\dot{V}(e) = 0$. 
+- $\dot{e_1} = e_2$ y $\dot{e_2} = -e_1$: Oblgiga 100% a que si $\dot{e} = 0 \rightarrow e = 0$.
+
