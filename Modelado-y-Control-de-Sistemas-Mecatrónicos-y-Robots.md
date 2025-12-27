@@ -2039,7 +2039,7 @@ Las constantes del controlador se calculan de la siguiente manera:
 </p>
 
 ```matlab
-v=(2*shi*wn*kv)/kTV; % Ganancia de velocidad.
+Kv=(2*shi*wn*kv)/kTV; % Ganancia de velocidad.
 
 Kp=(wn^2*kv)/(kTP*Kv); % Ganancia de posición.
 
