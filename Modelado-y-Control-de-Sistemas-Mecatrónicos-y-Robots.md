@@ -2005,3 +2005,117 @@ El Teorema de LaSalle dice que en el caso de $\dot{V} \leq 0$ puede que el siste
 - $\dot{V}(e) = -e^2_2 \leq 0$: Aunque $\dot{V}(e) = 0$, el valor de $e_1$ puede no ser 0, por lo que $V(e) \neq 0$ pero no se moverá ya que $\dot{V}(e) = 0$. 
 - $\dot{e_1} = e_2$ y $\dot{e_2} = -e_1$: Oblgiga 100% a que si $\dot{e} = 0 \rightarrow e = 0$.
 
+## 8.2. Práctica 3
+### 8.2.1. Introducción
+En esta prática se realizará el control de la velocidad y de la posición de una articulación dados unos parámetros requeridos. Para el control se utilizará el siguiente diagrama de bloques el cual representa tanto el funcionamiento de la articulación, como el modelo del motor eléctrico (con su resistencia y sus constantes de proporcionalidad), como las ganancias del controlador.
+
+<p align="center">
+   <img width="758" height="294" alt="image" src="https://github.com/user-attachments/assets/8fdf830b-c8c7-4828-955c-8a19eeb89214" />
+</p>
+
+Finalmente, utilizando el diagrama de bloques anterior, se realiza el control en el espacio de estados.
+
+### 8.2.2. Espacio de Estados
+
+El espacio de estados obtenido es el siguiente:
+
+<p align="center">
+   <img width="747" height="108" alt="image" src="https://github.com/user-attachments/assets/4e997440-d80c-4785-8598-d4757fcc45b8" />
+</p>
+
+```matlab
+A=[0 1 0;-Kv*Tv*kt*kTV*Kp/Ra/J -(kv*kt+Kv*Tv*kt*kTV)/Ra/J kt*Kv/Ra/J;-kTP*Kp -kTV 0];
+B=[0 0;-1/J Kv*Tv*kt*Kp/Ra/J;0 Kp];
+C=[1 0 0;0 1 0]; % Salida = [theta, theta_dot]
+D=[0 0; 0 0];
+```
+
+El cual está formado tanto por parámetros del controlador (```Kv```, ```Kp``` y ```Tv```) como por parámetros físicos de la articulación (```J```, ```Ra```, ```kt``` y ```kv```).
+
+Las constantes del controlador se calculan de la siguiente manera:
+
+<p align="center">
+   <img width="348" height="73" alt="image" src="https://github.com/user-attachments/assets/46f83a60-7b9e-4442-90de-c2dd1576acba" />
+</p>
+
+```matlab
+v=(2*shi*wn*kv)/kTV; % Ganancia de velocidad.
+
+Kp=(wn^2*kv)/(kTP*Kv); % Ganancia de posición.
+
+Tv=(Ra*J)/(kv*kt); % Cero del controlador.
+```
+
+Estas constantes a su vez están formadas por ciertos parámetros (```shi```, ```wn```, ```kTP``` y ```kTV```) los cuales provienen tanto de la realimentación del diagrama de bloques como de la igualación del diagrama de bloques con un sistema de segundo orden.
+
+A continuación se muestran todos los parámetros a utilizar dados por el enunciado.
+```matlab
+% Control
+
+shi=0.4; % Minimum damping coefficient.
+wn=20; % Natural frequency. 
+
+% Sistema
+
+J=6; % Inertia.
+Ra=0.3; % Resistencia de la armadura del motor.
+kt=0.5; % Constante tensión-par.
+kv=0.5; % Constante de fuerza contraelectromotriz.
+
+% Realimentaciones
+
+kTP=1; %Ganancia en la realimentación de la posición.
+kTV=1; %Ganancia en la realimentación de la velocidad.
+```
+
+### 8.2.3. Simulacines
+
+Finalmente se realizan las simulaciones para comprobar el correcto funcionamiento de la articulación. 
+
+Se comenzará realizando un "Step" al Espacio de Estados creado en el apartado anterior.
+
+<p align="center">
+   <img width="1250" height="518" alt="image" src="https://github.com/user-attachments/assets/b08aa19e-3771-45ef-8ce2-ec5ef2bc7333" />
+</p>
+
+Se observará como hay 4 figuras al realizar el "Step" debido a que hay 2 entradas (perturbación ```Tp``` y posición deseada ```theta_r```), mostradas en las columnas, y dos salidas (```theta``` y ```theta_dot```), mostradas en las filas.
+
+Sabiendo esto se comprueba como al realizar un "Step" en la perturbación, la posición tiene un error final de aproximadamente $-0.00039$ y la velocidad empieza con un valor negativo pero tiende a $0$ al final. 
+
+Por otro lado, al realizar un "Step" en la posición deseada se observa como la posición llega a lo requerido con una sobreoscilación de $SO = e^{-\frac{\zeta * pi}{\sqrt{1-\zeta^2}}} = 0.2538$ (como se pidió en un principio) y cómo la velocidad asciende al principio pero tiende a 0 (se estabiliza).
+
+Por otro lado se pedirá que la articulación siga una trayectoria pedida (utilzando un polinomio cúbico en posición) desde $0 rad$ hasta $pi/6 rad$ en $3 seg$.
+
+La entrada al sistema será tanto la posición querida dada por el polinomio cúbico como la perturbación, debido a eso este es el código.
+
+```matlab
+% Parámetros
+q0 = [0 , 0];  
+qf = [pi/6 , 0];
+
+tf = 3;
+res = 0.1;      % Resolución de la trayectoria (cada punto a 0.1s)
+
+% Entradas
+[T,W]=cubica([0,0],[pi/6,0],3,0.1);   % Tiempos y Trayectoria de cada Tiempo
+
+Upert1 =[150*rand(size(W,2),1),W(1,:)'];    % tau_p = rand y \theta_r = trayectoria
+Upert2 =[150*ones(size(W,2),1),W(1,:)'];    % tau_p = 150 y \theta_r = trayectoria
+U =[zeros(size(W,2),1),W(1,:)'];    % tau_p = 0 y \theta_r = trayectoria
+
+% Simulación
+[Y,T]=lsim(G,U,T);
+[Ypert1,T]=lsim(G,Upert1,T);
+[Ypert2,T]=lsim(G,Upert2,T);
+plot(T,W(1,:),'-',T,Y(:,1)','-*',T,Ypert1(:,1)','-.',T,Ypert2(:,1)','-.')
+xlabel('Tiempo (s)');
+ylabel('Espacio (rad)');
+grid
+legend('Planificada','SinPert','ConPertRand','ConPertConst');
+```
+
+<p align="center">
+   <img width="595" height="269" alt="image" src="https://github.com/user-attachments/assets/bf746401-07c4-4132-85a8-3292822dd349" />
+</p>
+
+Se puede comprobar como al no tener perturbación (línea naranja con estrellas) sigue prácticamente la misma trayectoria que la deseada (línea azul). Sin embargo, al actuar con perturbaciones, la articulación sigue la trayectoria desplazándose cierto valor sobre la trayectoria deseada.
