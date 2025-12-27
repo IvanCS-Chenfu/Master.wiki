@@ -2052,20 +2052,20 @@ A continuación se muestran todos los parámetros a utilizar dados por el enunci
 ```matlab
 % Control
 
-shi=0.4; % Minimum damping coefficient.
-wn=20; % Natural frequency. 
+shi=0.4; % Coefficiente Amortiguamiento
+wn=20; % Frecuencia Natural. 
 
 % Sistema
 
-J=6; % Inertia.
+J=6; % Inercia.
 Ra=0.3; % Resistencia de la armadura del motor.
 kt=0.5; % Constante tensión-par.
 kv=0.5; % Constante de fuerza contraelectromotriz.
 
 % Realimentaciones
 
-kTP=1; %Ganancia en la realimentación de la posición.
-kTV=1; %Ganancia en la realimentación de la velocidad.
+kTP=1; % Ganancia en la realimentación de la posición.
+kTV=1; % Ganancia en la realimentación de la velocidad.
 ```
 
 ### 8.2.3. Simulacines
