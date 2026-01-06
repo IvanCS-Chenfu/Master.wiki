@@ -25,7 +25,124 @@
 - [10. Redes Neuronales Competitivas y Autoorganizadas](#10-Redes-Neuronales-Competitivas-y-Autoorganizadas)
 
 # 1. Introducción al Control Borroso
+## 1.1. Lógicas Bivaluadas y Multivaluadas
+
+- Lógica Bivaluada: Desde los inicios de los tiempos, la respuesta de si un objeto pertenece a un conjunto solo tiene dos respuestas (verdadero o falso). En el ejemplo, una persona alta es la que pasa un umbral.
+
+<p align="center">
+   <img width="327" height="196" alt="image" src="https://github.com/user-attachments/assets/cbd8565b-9658-4666-b22a-087d3d85f9df" />
+</p>
+
+- Lógica Multivaluada: La pertenencia del objeto al conjunto puede tener valores intermedios (grado de pertenencia). En el ejemplo hay ciertos puntos en los que la persona es o baja o alta, pero hay puntos medios en los que está pasando de un conjunto al otro.
+
+<p align="center">
+   <img width="343" height="196" alt="image" src="https://github.com/user-attachments/assets/86152adb-b636-4b3e-a5f4-736b2ccffb5e" />
+</p>
+
+- Lógica Difusa: Generalización de la lógica multivaluada. Se basa en el significado de los datos y no en la precisión de los mismos.
+
+<p align="center">
+   <img width="825" height="373" alt="image" src="https://github.com/user-attachments/assets/3f7af55e-6eeb-46d4-811a-6bf55e00cbea" />
+</p>
+
+Existe una diferencia entre probabilidad y grado de pertenencia. No es lo mismo beberse una botella de con un líquido potable con un grado de pertenencia de 0.8 (muy parecida a líquidos potables), que una botella cuya probabilidad de que sea potable sea del 0.8.
+
+Existe un Principio de Incompatibilidad en el cual se dice que un sistema complejo no puede realizarse de forma absolutamente precisa.
+- Representación de la Información Imprecisa: se propone la teoría de conjuntos difusos y describir la relación entre la entrada y salida como SI-ENTONCES (si la entrada hace esto, entoces la salida hace esto).
+- Regla Composicional de Inferencia: se necesita una forma de combinar información para obtener nuevos hechos.
+
+No se debe aplicacr la lógica difusa por cumplir alguno de los siguientes casos:
+- Como sustituto del conocimiento o la formación.
+- Cuando en realidad no se sabe que aplicar.
+- Cuando se carece de datos, imprecisos o no.
+- Si el conocimiento de los expertos es solo aparente.
+- Cuando no se sabe aplicar soluciones convencionales.
+
 # 2. Teoría de Conjuntos Borrosos
+## 2.1. Tipos de Conjuntos Borrosos
+
+<p align="center">
+   <img width="765" height="253" alt="image" src="https://github.com/user-attachments/assets/0e58b5e7-69a5-4b2c-a912-2e8ed16fa830" />
+   <img width="739" height="253" alt="image" src="https://github.com/user-attachments/assets/6476b60b-cf3d-4508-a02d-583706caab60" />
+   <img width="811" height="249" alt="image" src="https://github.com/user-attachments/assets/3060ebf2-dff5-450a-927f-c751b145ce58" />
+   <img width="811" height="253" alt="image" src="https://github.com/user-attachments/assets/90a650bd-2098-40a1-945e-765f94a492db" />
+   <img width="805" height="341" alt="image" src="https://github.com/user-attachments/assets/ac588ae7-4269-40e9-84d7-7de68333e7b4" />
+   <img width="837" height="568" alt="image" src="https://github.com/user-attachments/assets/3f81fed4-b010-45a2-8d21-8f46abd5baaf" />
+   <img width="778" height="443" alt="image" src="https://github.com/user-attachments/assets/fab09e8b-6104-495e-b2f3-0915022c9b07" />
+   <img width="836" height="468" alt="image" src="https://github.com/user-attachments/assets/7920d3b6-484c-4748-99f4-558756eb4f13" />
+   <img width="842" height="316" alt="image" src="https://github.com/user-attachments/assets/ca7dd9d9-6725-48c7-bb2b-9db43a0fd104" />
+   <img width="842" height="316" alt="image" src="https://github.com/user-attachments/assets/4dfaa242-3392-4c7d-8f80-bb17e36e6186" />
+   <img width="851" height="395" alt="image" src="https://github.com/user-attachments/assets/7f50a301-bf54-41af-b30b-365f17d45b3e" />
+</p>
+
+## 2.2. Operadores de Conjuntos
+
+<p align="center">
+   <img width="691" height="443" alt="image" src="https://github.com/user-attachments/assets/47bf57bb-0fe2-48eb-a006-b000e2d433de" />
+</p>
+
+A parte de conseguir los operadores AND y OR anteriores con máximos y mínimos, se pueden utilizar Normas Triangulares (T-Normas y S-Normas)
+
+Las S-Normas se utilizan para funciones tipo OR.
+- Suma Algebraica: $S_{as}(a,b) = a+b-ab$
+- Suma Encerrada: $S_{bs}(a,b) = min(1, a+b)$.
+- Suma Drástica: 1 cuando "a" y "b" son mayores que 0. En el caso de que uno de los valores sea 0, $S_{ds}$ es igual al valor del otro.
+
+Se sabe que: $S_{max} < S_{as} < S_{bs} < S_{ds}$.
+
+Las T-Normas se utilizan para funciones tipo AND.
+- Producto Algebraico: $T_{ap}(a,b) = a*b$
+- Producto Encerrado: $T_{bp}(a,b) = max(0, a+b-1)$.
+- Producto Drástico: 0 cuando "a" y "b" son menores que 1. En el caso de que uno de los valores sea 1, $T_{dp}$ es igual al valor del otro.S
+
+Se sabe que: $T_{dp} < T_{bp} < T_{ap} < T_{min}$.
+
+<p align="center">
+   <img width="576" height="444" alt="image" src="https://github.com/user-attachments/assets/f4601cad-51da-431e-947b-db5d04d61aab" />
+</p>
+
+En cuanto al operador Complemento existen:
+- NOT: $1-a$
+- Operador de Complemento Sugeno: $N_s(a) = \frac{1-a}{1+s*a}$ donde $s$ es un valor que curva la función.
+- Operador de COmplemento de Yager: $N_w(a) = (1-a^w)^{1/w}$ donde $w$ es un valor positivo que curva la función.
+
+## 2.3. Funciones de Pertenencia
+Teniendo un conjunto de valores $X = [1, 3, 5, 7, 9, 11]$ cuyos valores en el espacio difuso son $A = [0.0, 0.2, 0.5, 0.8, 1, 1]$, tenemos:
+
+- Soporte: Todos aquellos valores de $X$ cuyo valor de $A$ correspondiente es mayor que 0. $supp(A) = [3, 5, 7, 9, 11]$.
+<p align="center">
+   <img width="527" height="292" alt="image" src="https://github.com/user-attachments/assets/baf653da-703e-4530-af3a-369a16575992" />
+</p>
+
+- Núcleo: Todos aquellos valores de $X$ cuyo valor de $A = 1$. $ker(A) = [9, 11]$
+<p align="center">
+   <img width="527" height="292" alt="image" src="https://github.com/user-attachments/assets/2056e716-bdaa-4c2b-ab59-6b073c437b5b" />
+</p>
+
+- Altura: Es el mayor valor de $A$. $hgt(A) = 1$.
+- Corte Alpha: Dado un valor de $alpha$, por ejemplo $0.4$, el corte son todos los valores de $X$ cuyos valores de $A$ superan a $alpha$. $acut(A,alpha) = [5, 7, 9, 11S]$ 
+- Punto de Cruce: Igual que el Corte Alpha pero siento $alpha = 0.5$.
+<p align="center">
+   <img width="527" height="292" alt="image" src="https://github.com/user-attachments/assets/e5c61e9f-81ae-4b62-beb1-8d7ca43da728" />
+</p>
+
+## 2.4. Extensión Cilíndrica
+Cuando tenemos 2 conjuntos de valores del espacio borroso "A" y "B", cada uno en variables no relacionadas "X" e "Y", entonces tenemos las funciones: $\eta_A(x)$ y $\eta_B(y)$. Si queremos realizar un control borroso sobre ambas variables a la vez, deberemos aplicar la Extensión cilíndrica, es decir, volver cada función en una función de 2 variables tal que:
+
+- $\eta_{Ac}(x,y) = \eta_A(x)$ para cualquier valor de $y$.
+- $\eta_{Bc}(x,y) = \eta_B(y)$ para cualquier valor de $x$.
+
+Las funciones que representan las intersecciones y uniones de estos conjuntos serán:
+
+- $\eta_{A \cap B}(x,y) = min(\eta_{Ac}(x,y) , \eta_{Bc}(x,y))$
+- $\eta_{A \cup B}(x,y) = max(\eta_{Ac}(x,y) , \eta_{Bc}(x,y))$
+
+La intersección coincide con el concepto de producto cartesiano: $\eta_{A \cap B}(x,y) = \eta_{A \cross B}(x,y)$
+
+<p align="center">
+   <img width="528" height="402" alt="image" src="https://github.com/user-attachments/assets/23c65ccb-74cc-4d8e-ba14-a5097c455c86" />
+</p>
+
 # 3. Reglas e Inferencia Borrosa
 # 4. Control Borroso
 # 5. Modelado NeuroBorroso
