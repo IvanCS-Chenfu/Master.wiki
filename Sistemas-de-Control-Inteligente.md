@@ -126,7 +126,8 @@ Teniendo un conjunto de valores $X = [1, 3, 5, 7, 9, 11]$ cuyos valores en el es
    <img width="527" height="292" alt="image" src="https://github.com/user-attachments/assets/e5c61e9f-81ae-4b62-beb1-8d7ca43da728" />
 </p>
 
-## 2.4. Extensión Cilíndrica
+## 2.4. Extensión Cilíndrica y Proyección
+
 Cuando tenemos 2 conjuntos de valores del espacio borroso "A" y "B", cada uno en variables no relacionadas "X" e "Y", entonces tenemos las funciones: $\eta_A(x)$ y $\eta_B(y)$. Si queremos realizar un control borroso sobre ambas variables a la vez, deberemos aplicar la Extensión cilíndrica, es decir, volver cada función en una función de 2 variables tal que:
 
 - $\eta_{Ac}(x,y) = \eta_A(x)$ para cualquier valor de $y$.
@@ -143,7 +144,216 @@ La intersección coincide con el concepto de producto cartesiano: $\eta_{A \cap 
    <img width="528" height="402" alt="image" src="https://github.com/user-attachments/assets/23c65ccb-74cc-4d8e-ba14-a5097c455c86" />
 </p>
 
+Por otro lado, si queremos pasar un conjunto difuso en 2 variables a uno en 1 variable, se utiliza la proyección.
+
+- Proyección sobre X: $\eta_{R_x}(x) = max(\eta_R(x,y))$ sujeto a $Y$.
+- Proyección sobre Y: $\eta_{R_y}(y) = max(\eta_R(x,y))$ sujeto a $X$.
+
+<p align="center">
+   <img width="842" height="277" alt="image" src="https://github.com/user-attachments/assets/999985d9-bb79-4c85-a754-2444964e8bb9" />
+</p>
+
+## 2.5. Compuestas y No Compuestas:
+
+- Las funciones bidimensionales compuestas son aquellas que se pueden escribir como combinación de funciones unidimensionales. Por ejemplo $\eta_A(x,y) = T(\eta_{A_1}(x),\eta_{A_2}(y))$
+
+<p align="center">
+   <img width="452" height="202" alt="image" src="https://github.com/user-attachments/assets/ecb2ded6-1208-4b1f-8d35-6933376bd985" />
+</p>
+
+- Las funciones no compuestas no se pueden escribir como combinación de funciones unidimiensionales.
+
+## 2.6. Modificaciores linguísticos.
+
+<p align="center">
+   <img width="631" height="244" alt="image" src="https://github.com/user-attachments/assets/63f56568-c1c5-47c1-bfe0-f8cbf5407260" />
+   <img width="715" height="220" alt="image" src="https://github.com/user-attachments/assets/dad8c07d-ce34-4869-84f3-7ee778fa76c2" />
+   <img width="688" height="312" alt="image" src="https://github.com/user-attachments/assets/1f3a3867-d9a6-45d7-a88e-78477acd29bc" />
+</p>
+
+Operadores para los modificadores
+
+<p align="center">
+   <img width="696" height="431" alt="image" src="https://github.com/user-attachments/assets/d805fccf-d521-4e61-9d28-f1ee1a58d740" />
+   <img width="574" height="460" alt="image" src="https://github.com/user-attachments/assets/0c5f03ba-cb2b-425c-bd7e-fdef27a8d5aa" />
+   <img width="574" height="460" alt="image" src="https://github.com/user-attachments/assets/073f5396-80e1-4e5c-975f-eb44263b9809" />
+   <img width="785" height="545" alt="image" src="https://github.com/user-attachments/assets/35b9c9ef-8fcf-45f8-ab78-7a865af1c9e9" />
+</p>
+
+
 # 3. Reglas e Inferencia Borrosa
+## 3.1. Reglas
+
+Una regla es una relación entre variables de entrada (antecedentes) y variables de salida (consecuente). Si "Premisa", entonces "Conclusión". 
+
+EL formato típico a utilizar es: si $X_1$ es $A_1$, y $X_2$ es $A_2$, y $\ldots$ y $X_n$ es $A_n$ entonces $Y$ es $B$. Para estas relaciones "y" (AND) y "entonces", se emplea el mínimo o el producto cartesiano difuso.
+
+<p align="center">
+   <img width="441" height="44" alt="image" src="https://github.com/user-attachments/assets/be9090ad-1dd3-4976-839c-df426adc719a" />
+   <img width="256" height="43" alt="image" src="https://github.com/user-attachments/assets/ef5b9fab-1232-4916-8b45-7ca4c2be8a01" />
+</p>
+
+La regla se convierte en una "superficie" (o "hipersuperficie") en el espacio ($x_1$, $x_2$, $\ldots$, $x_n$, $y$).
+
+EL grado dado por $\eta_R$ es cuánto de verdadero es que se cumpla la premisa y la conclusión a la vez.
+
+Por ejemplo: Regla: "Si la temperatura es alta entonces la velocidad del ventilador es alta".
+- $\eta_{T_{Alta}}(temp) = 0.7$
+- $\eta_{Vel_{Alta}}(2) = 0.2$ y $\eta_{Vel_{Alta}}(5) = 0.9$
+
+Entonces:
+- $\eta_R(x,2) = min(0.7,0.2) = 0.2$: El grado de que se cumpla la regla es bajo.
+- $\eta_R(x,5) = min(0.7,0.9) = 0.7$: El grado de que se cumpla la regla es alto.
+
+En casi todos los sitemas reales no se tiene una regla, sino que se tienen "m" reglas. Esto se modela como la unión (OR) de todas las reglas. La sentencia OR se modela con el máximo.
+
+Por ejemplo:
+- Regla 1: "Si la temperatura es alta entonces la velocidad del ventilador es alta".
+- Regla 2: "Si la temperatura es baja entonces la velocidad del ventilador es baja".
+
+Entonces:
+$\eta_R(x,y) = max(\eta_{R_1}(x,y), \eta_{R_2}(x,y))
+
+## 3.2. Inferencia Borrosa
+Tenemos las siguientes variables:
+- $A'$: cómo de compatible es el valor de entrada con los términos lingüísticos.
+- $R$: cómo conecta la entrada con la salida
+- $B'$: qué salida difusa se deduce.
+
+Debido a eso tenemos:
+
+<p align="center">
+   <img width="461" height="60" alt="image" src="https://github.com/user-attachments/assets/5c7d6cbb-f955-4346-922a-e7a110cedde2" />
+</p>
+
+Sabiendo que $\eta_R(x,y) = min(\eta_A(x), \eta_B(y))$:
+
+<p align="center">
+   <img width="541" height="55" alt="image" src="https://github.com/user-attachments/assets/17d71457-e0e3-4c98-b4f0-27b2abf60a67" />
+</p>
+
+Para cada valor de "x" se mira cuanto se cumple el echo "A'" y la relación "R" a la vez (mínimo). Quedándote con el mejor "x" posible (máximo sobre "x") produces $\eta_{B'}(y)$
+
+Un ejemplo:
+- $\eta_{A'}(1) = 0.6$ y $\eta_{A'}(5) = 0.2$.
+- $\eta_R(1,y) = 0.5$ y $\eta_R(5,y) = 0.9$
+Sabiendo eso tenemos:
+- $\eta_{B'}(y) = max(min(0.6,0.5) , min(0.2,0.9)) = 0.5$: Hay solo 2 mínimos porque solo hay 2 valores de "x".
+
+<p align="center">
+   <img width="667" height="260" alt="image" src="https://github.com/user-attachments/assets/856af8d6-cc80-4633-b808-f43c98cbe72f" />
+</p>
+
+El orden es el siguiente:
+- Tenemos una relación "R" en $X \cross Y$ (una superficie).
+- Extensión cilíndrica del hecho "A'"
+- Se realiza la intersección (mínimo) de las dos anteriores.
+- Se realiza una proyección sobre Y (máximo sobre X)
+
+<p align="center">
+   <img width="718" height="547" alt="image" src="https://github.com/user-attachments/assets/7daeb73b-47a5-43e2-8cc2-004df2f1b83b" />
+   <img width="308" height="46" alt="image" src="https://github.com/user-attachments/assets/689dbb67-515b-40fa-b1ab-eeeb515854a0" />
+</p>
+
+Cómo hemos dicho antes, en los sitemas reales hay varias reglas, por lo que se realizará el máximo de todos los valores obtenidos.
+
+$\eta_{B'}(y) = máx (\eta_{{B'}_j})$
+
+Esto en tiempo real es constoso tanto computacionalmente como en espacio de memoria (todas las superficies R(x,y)).
+
+Debido a ello se calcula un grado de activación (fring strength) por regla y se usa para cortar el consecuente.
+
+El grado de activación ($\alpha$) es el máximo de la intersección y corta el consecuente (B) de la siguiente manera.
+
+<p align="center">
+   <img width="252" height="29" alt="image" src="https://github.com/user-attachments/assets/a005b668-9ee0-453f-9867-165359eff41d" />
+   <img width="206" height="36" alt="image" src="https://github.com/user-attachments/assets/1b8089ef-ea3d-41cd-bdab-7ab1ecde8b64" />
+   <img width="644" height="362" alt="image" src="https://github.com/user-attachments/assets/07bc9309-bf19-4020-9bea-4240b290dd45" />
+</p>
+
+Si existen 2 hechos, $\alpha$ será el mínimo de los dos $\alpha_i$.
+
+<p align="center">
+   <img width="802" height="340" alt="image" src="https://github.com/user-attachments/assets/99d91ce7-eaef-4434-9946-bffdc02e9451" />
+</p>
+
+Si existen dos reglas, se obtendrá el valor máximo de los valores de las reglas.
+
+<p align="center">
+   <img width="820" height="365" alt="image" src="https://github.com/user-attachments/assets/f426f2e0-79c2-4081-a6a1-3034fff6e671" />
+</p>
+
+## 3.3. Sistemas de Inferencia Borrosa
+
+Un sistema de Inferencia Borrosa necesita:
+- Base de Reglas Borrosas
+- Mecanismo de Inferencia (regla composicional)
+- Fuzzificador (etiqueta números reales con palabras)
+- Defuzzificador (devuelve un número real)
+
+<p align="center">
+   <img width="868" height="371" alt="image" src="https://github.com/user-attachments/assets/b5a5abfb-e2cb-4370-81c4-905547f66d07" />
+</p>
+
+Fuzzificar es pasar de un número (por ejemplo 70ºC) a clases borrosas (por ejemplo: "baja" = 0.1, "media" = 0.6 , y "alta" = 0.4).
+
+El Fuzzificador de Mamdani dice lo siguiente:
+
+Un valor "x" pertenece conjunto borroso $A_1$ ($\eta_{A_1} = 1$) si $x = a$. En caso contrario, $\eta_{A_1} = 0$
+
+Esto es útil para reducir el espacio y por lo tanto la memoria y el proceso de computación ya que eliminamos una dimensión de "R".
+
+<p align="center">
+   <img width="326" height="52" alt="image" src="https://github.com/user-attachments/assets/d428c417-60e2-475b-8f44-1c0a25345e53" />
+   <img width="350" height="51" alt="image" src="https://github.com/user-attachments/assets/0b3395cf-a9c4-46c7-a21d-e1cdcd30b816" />
+   <img width="280" height="53" alt="image" src="https://github.com/user-attachments/assets/f1537061-6f58-4423-a511-c455b504f4d5" />
+</p>
+
+Como $\eta_A(x_0)$ es un valor exacto, se realiza el recorte del consecuente con $\alpha = \eta_A(x_0)$. En la siguiente imagen, a parte de eso, al existir varias reglas se realiza el máximo.
+
+<p align="center">
+   <img width="542" height="413" alt="image" src="https://github.com/user-attachments/assets/c337bc7a-3ebf-485f-8dda-fc254a9e27f6" />
+</p>
+
+EJEMPLO:
+<p align="center">
+   <img width="713" height="553" alt="image" src="https://github.com/user-attachments/assets/29afe07d-1daf-455e-aac8-8b86d26d2289" />
+</p>
+
+Teniendo un valor de 3 de servicio y 8 de comida tenemos el siguiente resultado de propina a dar.
+
+Una vez obtenido el resultado viene el proceso de Deffuzificación. Al resultado anterior se le realizará alguna de las siguientes acciones para obtener un valor numérico.
+
+- Centro de Gravedad:
+
+<p align="center">
+   <img width="761" height="518" alt="image" src="https://github.com/user-attachments/assets/ba5ccf7f-c368-4388-a4e0-83911db8d57a" />
+</p>
+
+- Centro de Sumas: Calcula centros de cada conjunto recortado. Los combina ponderados por su altura. 
+
+<p align="center">
+   <img width="763" height="544" alt="image" src="https://github.com/user-attachments/assets/28d63233-837d-4292-b82f-16f5b4842a86" />
+</p>
+
+- Altura: 
+
+<p align="center">
+   <img width="371" height="499" alt="image" src="https://github.com/user-attachments/assets/d4ed0eed-42f8-4d60-a6fc-9df80e06ebc8" />
+</p>
+
+- Centro del Area Mayor: Se elige el centro del conjunto con mayor área.
+
+<p align="center">
+   <img width="708" height="242" alt="image" src="https://github.com/user-attachments/assets/9da85913-3579-4387-9030-d4e1d0998e29" />
+</p>
+
+- Primero del Máximo
+
+<p align="center">
+   <img width="766" height="242" alt="image" src="https://github.com/user-attachments/assets/b5f4770f-00cb-4bf3-83b5-b73a7307ed69" />
+</p>
+
 # 4. Control Borroso
 # 5. Modelado NeuroBorroso
 # 6. Estabilidad de Sistemas de Control Borroso
