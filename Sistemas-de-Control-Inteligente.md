@@ -355,6 +355,38 @@ Una vez obtenido el resultado viene el proceso de Deffuzificación. Al resultado
 </p>
 
 # 4. Control Borroso
+## 4.1. Controladores de tipo Mamdani
+Utiliza el producto en las fases de intersección e implicación en vez del mínimo para mejorar la curvatura.
+
+<p align="center">
+   <img width="539" height="397" alt="image" src="https://github.com/user-attachments/assets/b4778a2a-65a5-4181-b118-035322f5b265" />
+   <img width="539" height="397" alt="image" src="https://github.com/user-attachments/assets/0e49a1d2-4fe8-40fe-b096-3fffff4fa2c8" />
+   <img width="417" height="195" alt="image" src="https://github.com/user-attachments/assets/2ebb3497-5a5e-4b39-8de9-b409a7c15cb7" />
+</p>
+
+Ejemplo de 1 entrada y 1 salida.
+
+<p align="center">
+   <img width="815" height="440" alt="image" src="https://github.com/user-attachments/assets/26ea51d7-22df-497f-804d-2c4e9839ea94" />
+   <img width="726" height="542" alt="image" src="https://github.com/user-attachments/assets/911a8f5f-5b4a-4bda-ad06-9d18e42599bc" />
+</p>
+
+En la segunda imagen cada gráfica de cada clase (por ejemplo "service") está en una fila mientras que en la primera están todas las clases en la misma gráfica (todas las clases de "X"). La segunda imagen no tiene nada que ver con la primera, es solo para ver el proceso. La gráfica final de la primera imágen "curva de entrada/salida" es el resultado del centroide del resultado de la agregación para cualquier valor de "x". Se puede observar que al utilizar el método del centroide, el mínimo y el máximo de "y" nunca se dan.
+
+Ejemplo de 2 entradas y 1 salida.
+
+<p align="center">
+   <img width="819" height="461" alt="image" src="https://github.com/user-attachments/assets/af563951-8ffa-4a55-8437-4e19d0e3b61c" />
+</p>
+
+En este caso, como la sentencia de las reglas es "Y", se realiza el mínimo. Ejemplo:
+- Teniendo un $x_0$, tiramos a grande con $0.7$ y a pequeño con $0.3$.
+- Teniendo un $y_0$, tiramos a grande con $0.6$ y a pequeño con $0.4$.
+
+<p align="center">
+   <img width="392" height="232" alt="image" src="https://github.com/user-attachments/assets/72758214-40ed-42c0-bcdd-42c39b978a6c" />
+</p>
+
 # 5. Modelado NeuroBorroso
 # 6. Estabilidad de Sistemas de Control Borroso
 # 7. Videos Youtube Redes Neuronales Artificiales
