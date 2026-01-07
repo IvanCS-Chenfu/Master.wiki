@@ -387,6 +387,77 @@ En este caso, como la sentencia de las reglas es "Y", se realiza el mínimo. Eje
    <img width="392" height="232" alt="image" src="https://github.com/user-attachments/assets/72758214-40ed-42c0-bcdd-42c39b978a6c" />
 </p>
 
+## 4.2. Controladores de Tipo Sugeno
+En este tipo de controladores, la conclusión es una función y no una clase lingüística.
+
+<p align="center">
+   <img width="796" height="421" alt="image" src="https://github.com/user-attachments/assets/bba41e2d-7019-4620-81c8-d05be9687d6a" />
+   <img width="520" height="483" alt="image" src="https://github.com/user-attachments/assets/0368f323-53e5-4e13-ae58-077baa65a2b7" />
+</p>
+
+Por ejemplo:
+- $X = 2$
+- Si "X" es pequeño, entonces $Y = 0.1 X + 6.4$, si "x" es mediano, entonces $Y = -0.5 X + 4$, y si "X" es grande, entonces $Y = X - 2$,
+- $\eta_{pequeño}(2) = w_1 = 0.2$, $\eta_{medio}(2) = w_2 = 0.8$, y $\eta_{grande}(2) = w_3 = 0$
+- $y_1 = 6.6$, $y_2 = 3$, y $y_3$ no importa ya que $w_3 = 0$
+- $y = \frac{0.2*6.6+0.8*3}{0.2+0.8} = 3.72$
+
+Una de 2 entradas se vería así
+
+<p align="center">
+   <img width="873" height="483" alt="image" src="https://github.com/user-attachments/assets/1b52dbc0-9bb9-436d-bc6f-c13bdff74070" />
+</p>
+
+## 4.3. Controladores de Tipo Tsukamoto
+
+Más interpretable que Sugeno y más eficiente que Mamdani. Utiliza una función borrosa pero esta debe ser monótona creciente o monótona decreciente.
+
+<p align="center">
+   <img width="547" height="335" alt="image" src="https://github.com/user-attachments/assets/5bc993d7-5cdd-4137-bd0e-a0c4ce26eba1" />
+   <img width="525" height="529" alt="image" src="https://github.com/user-attachments/assets/e23fbf3a-7794-4f2d-bdde-5ee25f34e493" />
+</p>
+
+## 4.4. Particiones del Espacio de Entrada
+
+Se trata de dividir el espacio en regiones donde ciertas etiquetas tienen mayor pertenencia. En cada región unas reglas se activan más que otras (predominio de una regla).
+
+Dividir el espacio en muchas regiones implica:
+- Más reglas
+- Más parámetros
+- Más coste computacional
+- Más dificil de diseñar o entrenar
+
+Las 3 estrategias son:
+- Partición en rejilla (grid): Defines varios conjuntos en $X_1$ y otros en $X_2$ y combinas todos con todos.
+
+<p align="center">
+   <img width="431" height="415" alt="image" src="https://github.com/user-attachments/assets/2a5fb560-8892-41c4-b984-d914d7d5466d" />
+</p>
+
+- Partición en árbol (tree): En vez de combinarlas se hace como en un árbol de decisión. Primero divides por $X_1$ y dentro de cada rama decides si necesitas dividir por $X_2$. Por ejemplo: Si la temperatura es baja quieres una salida baja (sin importar la humedada), pero si la temperatura es alta, el valor de salida dependerá de la humedad.
+
+<p align="center">
+   <img width="339" height="299" alt="image" src="https://github.com/user-attachments/assets/8036c757-2479-4056-bcff-34dedc07d7f7" />
+</p>
+
+- Partición Dispersa (scatter): No intentas cubrir todo el "tablero", solo defines reglas en las zonas donde realimente ocurren los datos.
+
+## 4.5. Sistemas Borrosos Adaptativos y Neuroborrosos
+- Sistema Borroso Adaptativo
+Dispone de un mecanismo para modificarse a sí mismo. Esto se realiza para mejorar prestaciones, compensar cambios en la planta, reducir el error...
+
+Se puede modificar:
+- Antecedentes: funciones de pertenencia de entrada.
+- Consecuentes: salida de cada regla.
+- Reglas: estructura.
+
+El método más sencillo es modificando los "Consecuentes", es decir, las reglas se mantienen fijas pero se ajustan la forma de los conjuntos de salida (Mamdani) o los coeficientes de las funciones (Sugeno).
+
+- Sistemas Neuroborrosos
+Combina estructura borrosa con aprendizaje tipo red neurnal. Se programa con datos. Cada capa de la red corresponde con una operación borrosa.
+
+ANFIS es un algoritmo para identificar los parámetros de un controlador tipo Sugeno con una salida. Utiliza el descenso de gradiente para los antecedentes y mínimos cuadrados para los consecuentes (sistema híbrido). Utiliza una planta real para comparar el error y modificar sus parámetros.
+
 # 5. Modelado NeuroBorroso
 # 6. Estabilidad de Sistemas de Control Borroso
 # 7. Videos Youtube Redes Neuronales Artificiales
