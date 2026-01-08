@@ -560,9 +560,101 @@ Conclusión clave: A mayor TG, menor error relativo, pero más lento el refresco
 
 ## 4.5. Implementación en el PSoC (método TG)
 
+Antes de contar:
+- La señal pasa por un comparador.
+- Se convierte en cuadrada.
+- Se añade histéresis para evitar flancos falsos.
+
+Esto es crítico en sensores reales con ruido, como el CNY70.
+
+El sistema usa:
+
+- Un Timer que cuenta flancos de entrada
+- Un contador TG que define la ventana
+- Interrupciones para:
+   - Guardar cuentas
+   - Detectar overflow
+   - Enviar datos por I2C
+
+El valor de frecuencia se calcula como $f = \frac{N}{T_G}$
+
 ## 4.6. Resultados Experimentales: Influencia de TG
+Los resultados muestran claramente:
+- TG Pequeño:
+   - Refresco rápido
+   - Gran dispersión
+- TG Grande:
+   - Alta precisión
+   - Respuesta Lenta
+
+La tabla de errores confirma exactamente la predicción teórica del error ±1 cuenta.
+
 ## 4.7. Método Alternativo: Medida de M ciclos
+En este método:
+- Se mide el tiempo de M periodos
+- Se reduce el error relativo
+- El valor se actualiza cada M ciclos
+
+Aumentar M:
+- Mejora la precisión
+- Aumenta el tiempo de medida
+
+Este método es especialmente útil para:
+- Frecuencias bajas
+- Señales inestables
+
 ## 4.8. Calibración de Cero y Ganancia
+En la práctica se detecta que:
+- El reloj real no coincide exactamente con el nominal
+- Aparecen errores sistemáticos
+
+Se corrige mediante:
+<p align="center">
+   <img width="227" height="43" alt="image" src="https://github.com/user-attachments/assets/2070207d-4660-46c0-8a43-5fd0b3eb84c5" />
+</p">
+
+donde:
+- m: error de ganancia
+- n: error de offset
+
+Tras la calibración:
+- Mejora notable de la exactitud
+- Comportamiento lineal del sensor
+
+Esto es una característica típica de sensores inteligentes.
+
 ## 4.9. Aplicación real: Medida de la Velocidad de un Ventilador
+El sensor detecta:
+- El paso de un aspa blanca
+- Genera un pulso por vuelta
+
+La señal:
+- Es analógica
+- Se convierte en cuadrada con un comparador
+- Se filtra y estabiliza
+
+La velocidad es proporcional a la frecuecia, por lo tanto:
+- Medir frecuencia → relación lineal
+- Medir periodo → relación inversa y no lineal
+
+Conclusión final: Para medir velocidad es preferible medir frecuencia, porque:
+- La resolución es uniforme.
+- La interpretación es directa.
+- El error relativo es constante en todo el rango
+
+## 4.10. Conclusión Global
+Esta práctica enseña que:
+- El acondicionamiento digital también tiene errores
+- La resolución depende del método de medida
+- El tiempo de medida es una variable de diseño
+- La calibración es imprescindible
+- La elección entre frecuencia o periodo depende del rango y la aplicación
+
+En conjunto, se completa la visión de sensor inteligente:
+- Acondiciona
+- Mide
+- Estima errores
+- Calibra
+- Comunica
 
 # 5. Práctica 5
