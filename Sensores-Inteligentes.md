@@ -482,5 +482,87 @@ Esta práctica cierra el bloque de sensores mostrando que:
    - Compensa
    - Se recalibra
    - Comunica
+
 # 4. Práctica 4
+## 4.1. Sensores Cuasi-Digitales y Medida de Velocidad.
+Muchos sensores industriales no entregan una señal analógica, sino una señal:
+- Periódica
+- Modulada en frecuencia o periodo.
+
+Ejemplos:
+- Enconders
+- Sensores Hall
+- Sensores Ópticos
+- Tacómetros de Ventiladores
+
+## 4.2. Dos Estrategias Fundamentales de Medida
+### 4.2.1. Medida de Frecuencia por Cuenta de Ciclos (ventana TG).
+Se cuenta el número de ciclos "N" de la señal de entrada durante un tiempo fijo TG:
+
+<p align="center">
+   <img width="445" height="231" alt="image" src="https://github.com/user-attachments/assets/d88246bd-f234-4909-b0b7-86676d829ccc" />
+</p>
+
+Este método es:
+- Muy simple
+- Ideal para frecuencias medias-altas
+- Ampliamente usado en sistemas embebidos
+
+La resolución viene dada por $n = log_2(N)$ y depende directamente de:
+- La frecuencia medida.
+- El tiempo de la puerta TG
+
+### 4.2.2. Medida de Periodo por Conteo de Reloj Rápido.
+Aquí se mide el tiempo que dura uno (o varios) periodos de la señal:
+
+<p align="center">
+   <img width="253" height="203" alt="image" src="https://github.com/user-attachments/assets/99dc7609-3068-4926-a15d-8e265d10b615" />
+   <img width="376" height="78" alt="image" src="https://github.com/user-attachments/assets/03577e9c-b1df-4704-ba34-4b361ed33c8b" />
+</p>
+
+Donde:
+- $f_{clk}$ es el reloj interno (muy estable).
+- M es el número de periodos medidos.
+
+Este método es:
+- Ideal para frecuencias bajas.
+- Más preciso cuando el periodo es grande
+
+Pero introduce una relación no lineal al calcular la frecuencia como inversa del periodo.
+
+## 4.3. Relación Frecuencia–Periodo y Resolución
+Un punto clave de la práctica es que medir frecuencia y medir periodo NO son equivalentes debido a $f = \frac{1}{T}$. La conversión introduce una amplificación del error.
+
+Por eso medir frecuencia para obtener periodo, o medir periodo para obtener frecuencia requiere más bits de resolución que medir directamente la magnitud deseada.
+
+## 4.4. Análisis Teórico del Error en la Medida de Frecuencia
+Partiendo de:
+
+<p align="center">
+   <img width="102" height="83" alt="image" src="https://github.com/user-attachments/assets/18764673-fa88-408d-9600-ccff4fdd0394" />
+</p>
+
+el error total es:
+
+<p align="center">
+   <img width="243" height="69" alt="image" src="https://github.com/user-attachments/assets/e096bb40-27b9-41fa-9815-2beeaab0f573" />
+</p>
+
+En la práctica se asume:
+- $dT_G = 0$ (puerta exacta).
+- Error de conteo $dN = \pm 1$.
+  
+<p align="center">
+   <img width="213" height="84" alt="image" src="https://github.com/user-attachments/assets/21422f6c-357a-4f49-8764-ed81e8389a24" />
+</p>
+
+Conclusión clave: A mayor TG, menor error relativo, pero más lento el refresco. Esto se comprueba experimentalmente con TG = 10 ms, 100 ms y 1 s.
+
+## 4.5. Implementación en el PSoC (método TG)
+
+## 4.6. Resultados Experimentales: Influencia de TG
+## 4.7. Método Alternativo: Medida de M ciclos
+## 4.8. Calibración de Cero y Ganancia
+## 4.9. Aplicación real: Medida de la Velocidad de un Ventilador
+
 # 5. Práctica 5
