@@ -297,7 +297,49 @@ Diseñar sensores es tanto analógico y matemático como digital.
 
 # 3. Práctica 3
 ## 3.1. Sensor Capacitivo y Acondicionamiento
+Un sensor capacitivo mide una variable física (humedad, posición, ángulo, proximidad…) a través de la variación de una capacidad eléctrica:
+$$
+C = \varepsilon \frac{A}{d}
+$$
+
+La variable física suele modificar::
+- La permitividad ($\varepsilon$)
+- El área efectiva (A)
+- La distancia entre electrodos (d)
+
+El problema fundamental es que:
+- La capacidad es muy pequeña (pF)
+- Las capacitancias parásitas son comparables o mayores.
+- No se puede medir directamente con un ADC.
+
+Por eso es imprescindible un AFE (Analog Front-End) específico.
+
 ## 3.2. Métodos Clásicos para Medir Capacidad
+- Medida de Tiempo de Carga.
+
+<p align="center">
+   <img width="199" height="77" alt="image" src="https://github.com/user-attachments/assets/775413a6-16f5-4329-a8df-b8e6f5f07240" />
+</p>
+
+Si se carga el condensador con una corriente constante "I", y se mide el tiempo "t" hasta alcanzar $V_{ref}$:
+<p align="center">
+   <img width="120" height="80" alt="image" src="https://github.com/user-attachments/assets/837db66a-7fef-40ed-bb64-af1b372b97d3" />
+</p>
+   - Es sencillo
+   - Es sensible al ruido
+   - Es limitado en precisión
+
+- Conversión Sigma-Delta con Conmutación (CapSense).
+Es el método implementado por CapSense de Cypress, y el que se usa en la práctica.
+
+Un condensador conmutado a frecuencia ​$F_{SW}$ se comporta como una resistencia equivalente $R_{eq} = \frac{1}{C*F_{SW}}$.
+
+<p align="center">
+   <img width="834" height="337" alt="image" src="https://github.com/user-attachments/assets/16ac926f-4c1c-4e27-a342-010df4b00eec" />
+</p>
+
+Esto permite transofrmar la capacidad en corriente y usar técnicas de conversión "sigma-delta" muy robustas al ruido.
+
 ## 3.3. Arquitectura CapSense del PSoC
 ## 3.4. Auto-Calibración
 ## 3.5. Medida Ratiométrica con Condensador de Referencia
