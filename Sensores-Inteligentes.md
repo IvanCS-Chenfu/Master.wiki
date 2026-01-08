@@ -135,7 +135,7 @@ Esta práctica demuestra que:
 - El resultado es un sensor inteligente completo.
 
 
-# Práctica 2
+# 2. Práctica 2
 ## 2.1. Objetivo
 Mientras que la Práctica 1 se centraba en:
 - Rango Dinámico.
@@ -295,6 +295,17 @@ Esta práctica demuestra que:
 
 Diseñar sensores es tanto analógico y matemático como digital.
 
-# Práctica 3
-# Práctica 4
-# Práctica 5
+# 3. Práctica 3
+## 3.1. Sensor Capacitivo y Acondicionamiento
+## 3.2. Métodos Clásicos para Medir Capacidad
+## 3.3. Arquitectura CapSense del PSoC
+## 3.4. Auto-Calibración
+## 3.5. Medida Ratiométrica con Condensador de Referencia
+## 3.6. Proyecto de Humedad Capacitiva
+## 3.7. Adaptación a Sensor de Ángulo
+## 3.8. Escritura por I2C: Recalibración
+## 3.9. Experimento Clave de la Práctica
+## 3.10. Conclusión Teórica.
+
+# 4. Práctica 4
+# 5. Práctica 5
