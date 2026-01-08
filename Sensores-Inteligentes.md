@@ -611,7 +611,7 @@ En la práctica se detecta que:
 Se corrige mediante:
 <p align="center">
    <img width="227" height="43" alt="image" src="https://github.com/user-attachments/assets/2070207d-4660-46c0-8a43-5fd0b3eb84c5" />
-</p">
+</p>
 
 donde:
 - m: error de ganancia
@@ -659,12 +659,257 @@ En conjunto, se completa la visión de sensor inteligente:
 
 # 5. Práctica 5
 ## 5.1. Objetivo
+Esta práctica cierra el bloque de la asignatura y supone un salto cualitativo respecto a las anteriores:
+- Ya no se mide solo una magnitud
+- Ahora se interpreta movimiento y orientación
+- Se pasa de modelos físicos explícitos a modelos aprendidos (IA)
+
+El objetivo es comprender:
+- Las capacidades y limitaciones de acelerómetros, giróscopos y magnetómetros.
+- Por qué ningún sensor inercial es suficiente por sí solo
+- Cómo funciona la fusión sensorial clásica
+- Cómo la IA puede sustituir al modelo matemático cuando este es complejo o desconocido
+
 ## 5.2. Sensores Inerciales
+Una IMU (Inertial Measurement Unit) combina tres tipos de sensores.
+
+### 5.2.1. Acelerómetro
+Mide aceleración específica, es decir:
+
+<p align="center">
+   <img width="263" height="55" alt="image" src="https://github.com/user-attachments/assets/2f542875-3415-46dd-8574-081eb0c7b7a6" />
+</p>
+
+En condiciones estáticas:
+- Solo mide la gravedad
+- Permite obtener roll y pitch
+
+Ventajas:
+- No tiene deriva
+- Referencia absoluta (gravedad)
+
+Limitaciones:
+- No mide yaw
+- Muy sensible a vibraciones y aceleraciones lineales
+
+### 5.2.2. Magnetómetro
+Mide el vector del campo magnético terrestre.
+
+Permite obtener orientación absoluta en el plano horizontal (yaw)
+
+Ventajas:
+- No deriva
+- Referencia absoluta
+
+Limitaciones:
+- Muy sensible a campos magnéticos externos
+- Requiere calibración (offset y ganancia)
+
+falla si el sensor está inclinado sin compensación
+### 5.2.3. Giróscopio
+Mide velocidad angular por lo que integrando:
+
+<p align="center">
+   <img width="184" height="75" alt="image" src="https://github.com/user-attachments/assets/48e98da8-3fc6-4623-8604-e33803d38db2" />
+</p>
+
+Ventajas:
+- Muy rápido
+- No sensible a aceleraciones ni campos magnéticos
+
+Limitaciones:
+- Deriva acumulada
+- No da orientación absoluta
+
 ## 5.3. Algoritmos de Orientación
+### 5.3.1. Tiltmeter (solo acelerómetro)
+Usa el vector gravedad para obtener:
+- Roll
+- Pitch
+No detecta rotaciones alrededor del eje vertical (yaw)
+
+Características:
+- Sin deriva
+- Inútil para movimientos rápidos o con aceleraciones adicionales
+
+Este algoritmo ilustra que el acelerómetro solo sirve como inclinómetro en condiciones casi estáticas.
+
+### 5.3.2. 2D Automotive Compass (solo magnetómetro)
+Calcula yaw proyectando el campo magnético al plano horizontal.
+
+Características:
+- Válido en automoción (vehículo casi horizontal)
+- Falla si hay inclinación
+- Sensible a interferencias magnéticas
+
+Necesita:
+- Calibración de offset
+- Corrección de ganancias para obtener una “esfera magnética” ideal
+
+### 5.3.3. Tilt Compensated Compass (Acelerómetro + Magnetómetro)
+Usa:
+- Acelerómetro → inclinación
+- Magnetómetro → orientación horizontal
+
+Permite medir:
+- Roll
+- Pitch
+- Yaw
+
+Pero:
+- Aceleraciones lineales siguen afectando
+- Campos magnéticos externos siguen siendo un problema
+
+Aquí aparece por primera vez la fusión sensorial clásica.
+
+### 5.3.4. Rotation (solo Giroscopio)
+Integra velocidades angulares para obtener orientación.
+
+Características:
+- Respuesta rápida
+- Insensible a aceleraciones y campos
+- Deriva acumulada
+- No da orientación absoluta
+
+Este experimento muestra claramente cómo un pequeño offset en el giroscopio genera grandes errores con el tiempo.
+
+### 5.3.5. Gaming Handset (acelerómetro + giroscopio)
+El giroscopio da la dinámica
+
+El acelerómetro corrige la deriva en roll y pitch
+
+Características:
+- Muy usado en videojuegos
+- Yaw sigue sin corregirse
+- Aceleraciones lineales fuertes afectan
+
+### 5.3.6. Gyro Stabilized Compass (acelerómetro + magnetómetro + giroscopio)
+Es el algoritmo más completo:
+- El giroscopio predice
+- El acelerómetro corrige roll/pitch
+- El magnetómetro corrige yaw
+
+Este esquema es la base de:
+- Filtros complementarios
+- Filtros de Kalman extendidos (EKF)
+
+Características:
+- Orientación completa
+- Deriva corregida
+- Mayor complejidad
+- Aún sensible a interferencias extremas
+
+Este algoritmo representa el estado del arte clásico en fusión sensorial inercial.
+
 ## 5.4. Sensores Inerciales como Sensores Inteligentes
+Los sensores usados (FXOS8700CQ y FXAS21002C) son sensores inteligentes, porque integran:
+- Transductor MEMS
+- Acondicionamiento analógico
+- ADC
+- Filtros digitales
+- Comunicación I2C/SPI
+- Funciones de procesado interno
+
+Esto reduce:
+- Carga del microcontrolador
+- Ruido
+- Latencia de comunicación
+
+Rango (FSR) y resolución del acelerómetro (14 bits).
+- ±2g → alta resolución
+- ±8g → menor resolución
+
+<p align="center">
+   <img width="279" height="77" alt="image" src="https://github.com/user-attachments/assets/fb9aace1-b431-47b7-b9f6-e7d59b5af36a" />
+</p>
+
+- Conclusión clave a mayor rango, peor sensibilidad, aunque se evite saturación.
+
+Frecuencia de Salida (ODR) y número de muestras promediadas internamente (OSR)
+- Más ODR / OSR → menos ruido, más consumo y latencia
+- Menos ODR / OSR → más ruido, menos consumo
+
 ## 5.5. De la Fusión Física a la Fusión con IA
+Hasta ahora:
+- La fusión se basaba en modelos matemáticos
+- Se conocía cómo debía comportarse cada sensor
+
+En la segunda parte de la práctica se cambia el enfoque. No modelamos la física, dejamos que el sistema la aprenda. Esto se hace mediante Machine Learning.
+
 ## 5.6. Reconocimiento de Gestos como Problema de Clasificación
+Entradas: Señales temporales de la IMU (acelerómetro + giróscopo)
+
+Salidas: Etiqueta de gesto (clase)
+
+Ejemplos:
+- Caída
+- Círculo
+- Parabrisas
+- Nada
+
+Esto no es un problema de regresión, sino de clasificación multiclase.
+
 ## 5.7. Preprocesado: Clave del Éxito del Modelo
+Antes de entrenar:
+- Se filtran las señales (paso bajo)
+- Se agrupan en ventanas temporales (Contextual Window)
+
+La ventana:
+- Define cuánta información temporal ve el modelo
+- Demasiado grande → ruido y reposo
+- Demasiado pequeña → gesto incompleto
+
+Este punto es crucial, el modelo aprende lo que tú le das, no lo que tú crees que le das.
+
 ## 5.8. Entrenamiento y Evaluación del Modelo
+
+Los datos se dividen en:
+- Train
+- Validation
+- Test
+
+El conjunto test es el único que mide el rendimiento real.
+
+Métricas de Evaluación
+- Accuracy: porcentaje total de aciertos
+- Precision: fiabilidad de una clase detectada
+- Recall: cuántos gestos reales detecta
+- F1 score: equilibrio entre precision y recall
+
+La matriz de confusión permite ver:
+- Qué gestos se confunden
+- Si hay sesgos o ruido
+
+En la práctica se observa:
+- Confusión entre “Nada” y “Caída”
+- Explicable por ruido y corta duración del gesto
+
 ## 5.9. Ventajas y Límites de la IA frente a la Fusión Clásica
+Ventajas:
+- No requiere modelo físico
+- Captura relaciones no lineales complejas
+- Muy eficaz para patrones temporales (gestos)
+
+Limitaciones:
+- Necesita muchos datos bien etiquetados
+- Depende del contexto de entrenamiento
+- No extrapola bien fuera de lo aprendido
+- Puede confundir ruido con señal
+
+Conclusión clave:
+La IA no sustituye al sensor, sustituye al modelo.
+
 ## 5.10. Conclusión Global
+Esta práctica demuestra que:
+- Los sensores inerciales tienen limitaciones físicas inevitables
+- La fusión sensorial clásica combina referencias absolutas y relativas
+- Los filtros (Kalman, complementarios) dependen de buenos modelos
+- La IA permite aprender directamente de los datos
+- El sensor inteligente moderno:
+   - Mide
+   - Fusiona
+   - Aprende
+   - Clasifica
+   - Se adapta
+
+En conjunto, esta práctica conecta sensórica, procesamiento de señal y aprendizaje automático, cerrando el ciclo completo de los sensores inteligentes modernos.
