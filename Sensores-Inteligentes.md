@@ -1,8 +1,16 @@
+# Índice
+
 - [1. Práctica 1](#1-Práctica-1)
+
 - [2. Práctica 2](#2-Práctica-2)
+
 - [3. Práctica 3](#3-Práctica-3)
+
 - [4. Práctica 4](#4-Práctica-4)
+
 - [5. Práctica 5](#5-Práctica-5)
+
+
 
 # 1. Práctica 1
 ## 1.1. Contexto General
@@ -21,11 +29,272 @@ El FSR es un sensor resistivo cuya resistencia
 - Disminuye al aumentar la fuerza
 - Presenta una relación altamente no lineal entre fuerza y resistencia.
 
-<img width="613" height="277" alt="image" src="https://github.com/user-attachments/assets/7a248d59-fe3d-4296-8908-9bfd346bea0d" />
+<p align="center">
+   <img width="613" height="277" alt="image" src="https://github.com/user-attachments/assets/7a248d59-fe3d-4296-8908-9bfd346bea0d" />
+</p>
+
+Experimentalmente (y según hoja de datos), se observa que:
+- $R \rightarrow \infty$ cuando no hay fuerza.
+- $R$ baja a valores de orden de $k\Omega$ cuando se aplica fuerza.
+
+Esto es problemático porque:
+- Un divisor resistivo clásico produce una salida muy poco lineal.
+- Se pierde resolución en ciertos rangos de fuerza.
+
+Sin embargo, la conductancia ($G = 1/R$) sí mantiene una relación aproximadamente lineal con la fuerza, lo cual se aprovecha en el acondicionamiento.
 
 ## 1.3. Acondicionamiento Mediante Amplificador de Transimpedancia
+Un amplificador de transimpedancia convierte una corriente de entrada en una tensión de salida:
+
+$$
+V_{out} = V_{ref} - I * R_f
+$$
+
+Si la corriente depende de la conductancia del sensor, entonces la salida será aproximadamente lineal con la fuerza.
+
+El circuito ideal produciría tensiones negativas, pero el PSoC solo trabaja entre $0$ y $3.3 V$. Por ello se introduce una referencia de tensión $V_{ref} = 1.2V$.
+
+La expresión final usada en la práctica es:
+
+$$
+V_{out} = V_{ref} - (\frac{V_{dd} -  V_{ref}}{R_a}) * R_f
+$$
+
+donde:
+
+- $R_a$: resistencia del sensor (FSR).
+- $R_f$: resistencia de realimentación.
+- $V_dd = 3.3V$
+
+Esta ecuación se deriva analíticamente y se valida experimentalmente
+
 ## 1.4. Rango Dinámoco y Elección Óptima de Rf
+Análisis del Rango:
+- Sin fuerza: $R_a \rightarrow \infty$ por lo que $V_{out} = V_{ref} = 1.2V$
+- Con fuerza máxima (pinzas): $R_a = 3.2k\Omega$ por lo que para tener $V_{out} = 0V \rightarrow R_f = 1.8k\Omega$.
+
+Relación con resoución del ADC. Elegir correctamente $R_f$ permite:
+
+- Maximizar el número de cuentas del ADC.
+- Mejorar la resolución en fuerza.
+- Evitar saturación del operacional.
+
+Este es un ejemplo claro de cómo el acondicionamiento define la calidad de la medida, incluso antes de digitalizar.
+
 ## 1.5. Cambio de Topología
+Si la resistencia del sensor es aproximadamente lineal con la variable (como ocurre con un potenciómetro), conviene:
+
+- Colocar el sensor como $R_f$.
+- Usar una resistencia fija $R_a$ para fijar la corriente.
+
+La corriente queda definida por $I = \frac{V_{dd} - V_{ref}}{R_a}$. La salida $V_{out} = V_{ref} - I * R_f$. Esto produce una relación lineal directa entre salida y resistencia del sensor.
+
+Se usa un potenciómetro lineal de $10 k\Omega$ como sensor. Debido a ello $V_out = 0 \rightarrow R_a = 17.5k\Omega$. Con esta configuración se observa experimentalmente:
+- Incrementos casi constantes de cuentas ADC.
+- Aproximadamente $220 \Omega$ por centímetro de desplazamiento.
+- Buena linealidad global.
+
 ## 1.6. Ruido y Promediado en el ADC
+El montaje con cables largos introduce:
+- Ruido eléctrico.
+- Fluctuaciones visibles en la salida.
+
+El PSoC permite reducirlo mediante:
+- Promediado de muestras en el ADC (256 muestras).
+- Mejora de la estabilidad sin modificar hardware.
+
+Este punto introduce el concepto de filtrado digital básico en sensores inteligentes.
+
 ## 1.7. Comunicación I2C
+El sistema completo sigue este flujo:
+- Sensor - Acondicionamiento - ADC - I2C - USB - PC.
+
+El PSoC principal actúa como esclavo I2C, y el PSoC auxiliar del kit como maestro.
+
+Fundamenteos del bus I2C.
+- Dos líneas: SDA (datos) y SCL (reloj)
+- Líneas con resistencias pull-up
+- Trama compuesta por:
+   - Start
+   - Dirección + R/W
+   - Bytes de Datos
+   - ACK/NACK
+   - Stop
+
+Los datos enviados corresponden a las variables medidas y se visualizan en Bridge Control Panel.
+
 ## 1.8. Conclusión Teórica
+Esta práctica demuestra que:
+- El sensor por sí solo no es suficiente.
+- El acondicionamiento define linealidad, rango y resolución.
+- Elegir bien resistencias es tan importante como el ADC.
+- El PSoC permite integrar:
+   - Analógica.
+   - Digital.
+   - Comunicación.
+- El resultado es un sensor inteligente completo.
+
+
+# Práctica 2
+## 2.1. Objetivo
+Mientras que la Práctica 1 se centraba en:
+- Rango Dinámico.
+- Elección del Acondicionamiento. 
+- Visualización y Comunicación.
+
+La Práctica 2 va un paso más allá y aborda el problema real de la medida:
+- ¿Con qué exactitud y resolución estoy midiendo realmente?
+
+Para ello se introducen tres ideas clave:
+- Linealidad vs resolución.
+- Modelado matemático del sensor (termistor).
+- Errores reales y su corrección.
+
+Todo esto se enmarca dentro del concepto de sensor inteligente autocorregido.
+
+## 2.2. Acondicionamiento de Sensores Resistivos
+Según la nota de aplicación AN211294 (base de la práctica), existen dos métodos básicos:
+- Divisor de Tensión ($V_{out} = V_{dd} * \frac{R_s}{R_s + R_{ref}}$):
+   - Simple
+   - No lineal
+   - Resolución Variable según el Rango
+- Fuente de Corriente ($V_{out} = I * R_s$):
+   - Mejor Linealidad
+   - Resolución más Uniforme
+   - Requiere más Circuitería
+
+## 2.3. Linealidad no es Resolución.
+El potenciómetro de $100 k\Omega$ tiene una relación logarítmica entre:
+   - Desplazamiento Mecánico
+   - Resistencia Eléctrica.
+Esto simula el comportamiento de muchos sensores reales (FSR, termistores, LDR).
+
+Se fija:
+- $ I = 25\mu A$
+- Rango de tensión de $2.4V$, compatible con el ADC.
+
+La salida cumple $V = I*R$ por lo que:
+- La tensión es lineal con la resistencia.
+- Pero no con el desplazamiento
+
+Al medir 10 puntos equiespaciados:
+- En unas zonas del recorrido hay muchos códigos ADC.
+- En otras, muy pocos
+
+Esto demuestra que un ADC uniforme no garantiza resolución uniforme en la variable medida.
+
+Cambiar la escala del Bridge Control Panel a logarítmica no cambia la resolución real, solo la representación gráfica. La resolución depende del modelo sensor–acondicionamiento, no de la visualización.
+
+## 2.4. Termistor NTC como Sensor de Temperatura
+Un termistor NTC:
+- Reduce su resistencia al aumentar la temperatura.
+- Tiene una relación fuertemente no lineal.
+
+Su comportamiento viene descrito por la ecuación de Steinhart–Hart:
+
+<p align="center">
+   <img width="577" height="85" alt="image" src="https://github.com/user-attachments/assets/a7240366-8856-4d66-a26f-0adee91a7986" />
+</p>
+
+Los coeficientes se obtienen del fabricante y se cargan mediante la herramienta Excel.
+
+Se usa el divisor de tensión:
+- Alimentación: 1.2 V
+- Divisor: $R_{ref} - R_{NTC}$.
+
+La tensión medida es: $V_{NTC} = V_{dd} * \frac{R_{NTC}}{R_{NTC} + R_{ref}}$.
+
+De aquí se calcula:
+- Resistencia.
+- Temperatura.
+
+Para que $R_{ref}$ sea óptima, tendrá el valor de $R_{NTC}$ cuando la temperatura se encuentre en el centro del rango (25º, entonces $R_{ref} = 10k\Omega$). Esto maximiza:
+- Sensibilidad
+- Uso del Rango del ADC.
+
+## 2.5. Correción de Errores: Offset del ADC.
+Aunque el ADC debería dar $V_{diff} = 0$, en la práctica:
+- Hay errores de offset.
+- Aparecen desviaciones sistemáticas.
+
+Para corregirlo se implementa:
+- Un canal diferencial adicional.
+- Cortocircuitado a tierra
+
+Este valor:
+- Se filtra
+- Resta a las lecturas reales.
+
+Resultado:
+- Corrección automática.
+- Sin hardware adicional.
+- Típico de sensores inteligentes.
+
+## 2.6. Análisis de Resolución en Temperatura.
+Se desea: 
+- Rango: [4ºC, 45ºC]
+- Resolución: 0.1ºC.
+
+Se calcula el cambio mínimo de tensión correspondiente a 0.1ºC:
+$$
+\DeltaV = 2.76mV
+$$
+
+El ADC trabaja en un rango de 2.4V.
+
+Número de bits necesarios para la resolución deseada:
+$$
+n = log_2 (\frac{2.4}{2.76mV}) = 10.76 \rightarrow n = 11
+$$
+
+El ADC del PSoC es suficiente solo si el acondicionamiento está bien diseñado.
+
+## 2.7. Fuentes de Error en la Medida de Temperatura
+### 2.7.1. Error por Resistencia de Referencia
+Las resistencias reales tienen:
+- Tolerancia ($\pm 1%$)
+- Deriva Térmica ($ppm/ºC$)
+
+Esto se traduce directamente en error de temperatura:
+
+<p align="center">
+   <img width="169" height="82" alt="image" src="https://github.com/user-attachments/assets/d51f6a94-da20-48bc-9bd1-c78fe46a1985" />
+</p>
+
+Error típico obtenido: 0.2ºC - 0.35ºC. Esto es corregible por calibración.
+
+### 2.7.2. Error por Tolerancia del Termistor
+El propio termistor tiene tolerancia: ($\pm 1%$). Esto introduce errores del orden de: 0.23ºC. También es calibrable.
+
+### 2.7.3. Error por Disipación Térmica
+El termistor se calienta por la corriente que lo atraviesa:
+
+<p align="center">
+   <img width="106" height="84" alt="image" src="https://github.com/user-attachments/assets/a8cc3f49-4de7-4603-b59f-e2343fb07143" />
+</p>
+
+Máximo error en 25º es alrededor de 0.12ºC. Se reduce bajando la corriente.
+
+### 2.7.4. Error por no Linealidad del ADC 
+El ADC presenta:
+- Error INL = [−1 LSB, +2.2 LSB]
+
+Este error se traduce en grandes errores de temperatura especialmente en los extremos del rango. Ejemplo, en 4º y en 45º puede haber un error de 3ºC-4ºC.
+
+Este error no es corregible fácilmente y limita la exactitud final.
+
+## 2.8. Conclusión Teórica.
+Esta práctica demuestra que:
+- La resolución no depende solo del ADC.
+- La linealidad del sensor condiciona la resolución.
+- El error total es la suma de muchos efectos pequeños.
+- El sensor inteligente:
+   - Mide.
+   - Corrige.
+   - Estima su propio error.
+
+Diseñar sensores es tanto analógico y matemático como digital.
+
+# Práctica 3
+# Práctica 4
+# Práctica 5
