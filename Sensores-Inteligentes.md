@@ -341,13 +341,146 @@ Un condensador conmutado a frecuencia ​$F_{SW}$ se comporta como una resistenc
 Esto permite transofrmar la capacidad en corriente y usar técnicas de conversión "sigma-delta" muy robustas al ruido.
 
 ## 3.3. Arquitectura CapSense del PSoC
-## 3.4. Auto-Calibración
-## 3.5. Medida Ratiométrica con Condensador de Referencia
-## 3.6. Proyecto de Humedad Capacitiva
-## 3.7. Adaptación a Sensor de Ángulo
-## 3.8. Escritura por I2C: Recalibración
-## 3.9. Experimento Clave de la Práctica
-## 3.10. Conclusión Teórica.
 
+El sistema interno contiene:
+- Un iDAC (corriente programable).
+- Un comparador.
+- Un condensador integrador (CMOD).
+- Un contador digital.
+
+<p align="center">
+   <img width="834" height="351" alt="image" src="https://github.com/user-attachments/assets/50cce728-58b9-4ce8-98c8-421672818efc" />
+</p>
+
+Su funcionamiento es:
+- El sensor capacitivo drena corriente proporcional a su capacidad.
+- El iDAC añade o resta corriente (modulación).
+- El comparador decide si hay exceso o defecto.
+- El contador integra el resultado en "rawCount".
+
+La salida digitalizada es:
+
+<p align="center">
+   <img width="601" height="84" alt="image" src="https://github.com/user-attachments/assets/1ef633f2-30ee-465d-ad5e-c594596f244b" />
+</p>
+
+Donde:
+- $C_S$: capacidad del sensor.
+- $I_{MOD}$: corriente de modulación.
+- $I_{COMP}$: corriente de compensación.
+- $N$: resolución (bits).
+- $F_{SW}$: frecuencia de conmutación
+
+El rango útil es: 
+<p align="center">
+   <img width="579" height="81" alt="image" src="https://github.com/user-attachments/assets/9f2a60af-5db1-4abd-93a6-ba6696fd4941" />
+</p>
+
+## 3.4. Auto-Calibración
+El PSoC permite:
+- Ajustar automáticamente $I_{MOD}$.
+- Ajustar $I_{COMP}$.
+mediante la opción IDAC auto-calibration.
+
+Esto compensa:
+- Capacidades parásitas.
+- Variaciones de proceso.
+- Cambios de rango.
+
+Por eso, al programar, el sensor debe estar en capacidad máxima, para que el sistema se calibre correctamente.
+
+## 3.5. Medida Ratiométrica con Condensador de Referencia
+Existen errores multiplicativos:
+- $V_{DD}$.
+- $V_{ref}$.
+- $I_{MOD}$.
+- $F_{SW}$.
+
+Estos se eliminan usando una medida ratiométrica:
+<p align="center">
+   <img width="476" height="81" alt="image" src="https://github.com/user-attachments/assets/1aebdb91-f648-40cc-9e31-4d3c04180234" />
+</p>
+
+En realidad se mide:
+
+$$
+C_{total} = C + C_{parásita}
+$$
+
+Por eso se miden los rawCount de offset:
+- Sensor desconectado.
+- Referencia desconectada.
+
+La ecuación correcta es:
+<p align="center">
+   <img width="518" height="71" alt="image" src="https://github.com/user-attachments/assets/b3eeeba8-c7e3-4f6c-a009-59308b83bcd1" />
+</p>
+
+Esto es clave cuando:
+- Hay cables.
+- Sensores externos.
+- Entorno variable.
+
+## 3.6. Proyecto de Humedad Capacitiva
+Cálculo de la Humedad:
+- CapSense → rawCount
+- rawCount → capacidad
+- capacidad → humedad (relación lineal del fabricante) $RH = a * C + b$
+
+Al soplar sobre el sensor:
+- Aumenta la humedad.
+- Aumenta la capacidad.
+- Aumenta el rawCount.
+
+El resultado se visualiza en Bridge Control Panel
+
+Aunque el convertidor es de 16 bits:
+- El rango real usado es mucho menor.
+- La resolución efectiva depende de $C_{max} - C_{min}$
+
+Esto refuerza la idea que resolución no es igual al número de bits.
+
+## 3.7. Adaptación a Sensor de Ángulo
+Se miden con LCR:
+- $C_{min} = 10.3pF a 180º$
+- $C_{max} = 152pF a 5º$
+
+Se escoge $C_{ref} = 100pF$ (centro del rango). Esto maximiza sensibilidad y resolución.
+
+Se asume relación lineal para calcular el ángulo:
+
+<p align="center">
+   <img width="296" height="70" alt="image" src="https://github.com/user-attachments/assets/a6e42fde-f18e-4388-918d-f58f48c211c8" />
+</p>
+
+## 3.8. Escritura por I2C: Recalibración
+Hasta ahora el maestro solo leía. Ahora, el maestro escribe comandos.
+
+Se añade:
+- Un byte de comando (calibra)
+- Escritura por I2C.
+- Ejecución de auto-calibración sin reprogramar.
+
+Esto permite:
+- Cambiar rango.
+- Recalibrar en campo.
+- Comportamiento típico de sensores industriales.
+
+## 3.9. Experimento Clave de la Práctica
+Al recalibrar con capacidad mínima o sin condensador de referencia, el sistema se calibra mal y/o pierde rango dinámico.
+
+Esto demuestra que la calibración depende del contexto físico, y que el sensor inteligente necesita saber cuánto calibrarse y en qué condiciones.
+
+## 3.10. Conclusión Teórica.
+Esta práctica cierra el bloque de sensores mostrando que:
+- Medir capacidad es medir tiempo, corriente y frecuencia
+- El acondicionamiento es mayoritariamente digital
+- La calibración es tan importante como el sensor
+- El bus I2C no solo sirve para leer datos, sino para controlar el sensor
+- Un sensor inteligente:
+   - Mide
+   - Compensa
+   - Se recalibra
+   - Comunica
 # 4. Práctica 4
 # 5. Práctica 5
