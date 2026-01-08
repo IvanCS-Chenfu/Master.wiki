@@ -658,3 +658,13 @@ En conjunto, se completa la visión de sensor inteligente:
 - Comunica
 
 # 5. Práctica 5
+## 5.1. Objetivo
+## 5.2. Sensores Inerciales
+## 5.3. Algoritmos de Orientación
+## 5.4. Sensores Inerciales como Sensores Inteligentes
+## 5.5. De la Fusión Física a la Fusión con IA
+## 5.6. Reconocimiento de Gestos como Problema de Clasificación
+## 5.7. Preprocesado: Clave del Éxito del Modelo
+## 5.8. Entrenamiento y Evaluación del Modelo
+## 5.9. Ventajas y Límites de la IA frente a la Fusión Clásica
+## 5.10. Conclusión Global
