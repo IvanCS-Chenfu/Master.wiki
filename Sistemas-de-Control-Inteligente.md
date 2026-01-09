@@ -458,6 +458,93 @@ Combina estructura borrosa con aprendizaje tipo red neurnal. Se programa con dat
 
 ANFIS es un algoritmo para identificar los parámetros de un controlador tipo Sugeno con una salida. Utiliza el descenso de gradiente para los antecedentes y mínimos cuadrados para los consecuentes (sistema híbrido). Utiliza una planta real para comparar el error y modificar sus parámetros.
 
+## 4.6. Práctica Calefacción
+### 4.6.1. Objetivo
+En esta práctica se pide realizar un Controlador Difuso de Mamdani con el fin de controlar la calefacción de un invernadero. Para ello se disponen de dos sensores:
+- Temperatura: rango de [0, 40]ºC
+- Humedad: rango de [0, 100]%
+
+Dependiendo de los datos medidos por los sensores se actuará con una caldera de gas realizando incrementos o decrementos de temperatura que van de [-15, 15]ºC
+
+### 4.6.2. Variables de Estado (entradas)
+Se requiere considerar 5 etiquetas lingüísticas para cada una de las variables de entrada.
+- Muy Baja (MB).
+- Baja (B).
+- Normal (N).
+- Alta (A).
+- Muy Alta (A).
+
+Para las clases se utilizarán tanto tipos triangulares como trapezoidales de la siguiente forma:
+
+- Temperatura
+<p align="center">
+   <img width="496" height="285" alt="image" src="https://github.com/user-attachments/assets/e22a4595-b9a7-4792-80b9-9a0728d283d8" />
+   <img width="242" height="337" alt="image" src="https://github.com/user-attachments/assets/afecc5db-6870-4223-bf77-b8bf150b5951" />
+   <img width="511" height="239" alt="image" src="https://github.com/user-attachments/assets/fe61bb3c-fded-4d50-91d3-b26a1a6fff4a" />
+</p>
+- Humedad
+<p align="center">
+   <img width="500" height="285" alt="image" src="https://github.com/user-attachments/assets/c6569967-2c65-41b5-ad71-1ba80f088022" />
+   <img width="237" height="322" alt="image" src="https://github.com/user-attachments/assets/54f4a151-bc2d-4b89-95fa-59c40af0ea3e" />
+   <img width="511" height="239" alt="image" src="https://github.com/user-attachments/assets/702c7e75-85a1-4edd-a9af-a5999dbb4f29" />
+</p>
+
+### 4.6.3. Variable de Control (salida)
+Se requiere considerar 7 etiquetas lingüísticas para cada la variable de salida.
+- Bajada Grande (BG).
+- Bajada Normal (BN).
+- Bajada Pequeña (BP).
+- Mantener (M).
+- Subida Pequeña (SP).
+- Subida Normal (SN).
+- Subida Grande (SG).
+
+Para las clases se utilizarán solamente tipos triangulares de la siguiente forma:
+
+<p align="center">
+   <img width="501" height="334" alt="image" src="https://github.com/user-attachments/assets/f2b20ab6-f4dc-4833-90d5-d1db1c496044" />
+   <img width="238" height="333" alt="image" src="https://github.com/user-attachments/assets/58ec2425-8084-4099-bc31-618edb1a989a" />
+   <img width="558" height="266" alt="image" src="https://github.com/user-attachments/assets/350a0bb6-7a43-43b0-9eee-ad13425b8f75" />
+</p>
+
+### 4.6.4. Partición del Espacio de Entrada (reglas difusas)
+Para ello, la práctica da una tabla mostrando las salidas queridas dependiendo de las configuraciones de entrada (realiza una partición en rejilla).
+
+<p align="center">
+   <img width="460" height="265" alt="image" src="https://github.com/user-attachments/assets/62833023-d52a-4aaa-8a90-98e29564598f" />
+</p>
+
+Esto se aplica de la siguiente manera:
+<p align="center">
+   <img width="850" height="616" alt="image" src="https://github.com/user-attachments/assets/e520f8a2-e7c4-41df-85a1-ffd77c10c76c" />
+</p>
+
+### 4.6.4. Resultados Mamdani
+
+Para que sea un controlador de Mamdani, se debe cumplir lo siguiente:
+- Operación AND: mínimo.
+- Operacion OR: máximo.
+- Implicación: mínimo.
+- Aggregación: máximo.
+- Defuzzificación: centroide.
+
+<p align="center">
+   <img width="276" height="316" alt="image" src="https://github.com/user-attachments/assets/5b9a8f01-cb79-49b1-a827-0f6730903a3a" />
+</p>
+
+Se puede observar como para un valor de 20ºC y 63% de humedad, se activan las reglas 14 y 15 (son las únicas cuyos clases de entrada tienen grados de pertenencia son distintos a 0), finalmente calculando un centroide con valor negativo.
+
+<img width="877" height="107" alt="image" src="https://github.com/user-attachments/assets/b3e87898-164d-468f-ab82-f9b904d31fca" />
+<img width="257" height="55" alt="image" src="https://github.com/user-attachments/assets/d5e01671-6de2-4e7e-9435-74d6e77eb12b" />
+
+Para valores altos y bajos de temperatura la actuación de la caldera es negativa y positiva respectivamente. Sin embargo, se puede observar que al usar el centroide como método de defuzzificación, nunca se llega a los extremos del rango (-15 y 15).
+ 
+<p align="center">
+   <img width="886" height="737" alt="image" src="https://github.com/user-attachments/assets/cf7fb223-b01c-4a03-a0fa-b10a4e0e9e6a" />
+</p>
+
+### 4.6.4. Resultados Cambiando Métodos
+
 # 5. Modelado NeuroBorroso
 # 6. Estabilidad de Sistemas de Control Borroso
 # 7. Videos Youtube Redes Neuronales Artificiales
