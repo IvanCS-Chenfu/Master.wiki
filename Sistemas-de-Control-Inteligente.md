@@ -519,7 +519,7 @@ Esto se aplica de la siguiente manera:
    <img width="850" height="616" alt="image" src="https://github.com/user-attachments/assets/e520f8a2-e7c4-41df-85a1-ffd77c10c76c" />
 </p>
 
-### 4.6.4. Resultados Mamdani
+### 4.6.5. Resultados Mamdani
 
 Para que sea un controlador de Mamdani, se debe cumplir lo siguiente:
 - Operación AND: mínimo.
@@ -543,7 +543,79 @@ Para valores altos y bajos de temperatura la actuación de la caldera es negativ
    <img width="886" height="737" alt="image" src="https://github.com/user-attachments/assets/cf7fb223-b01c-4a03-a0fa-b10a4e0e9e6a" />
 </p>
 
-### 4.6.4. Resultados Cambiando Métodos
+### 4.6.6. Resultados Cambiando Métodos
+
+Cambiando los métodos ("AND", "OR", etc) obtenemos un implicación más suave que en el apartado anterior.
+
+<p align="center">
+   <img width="864" height="100" alt="image" src="https://github.com/user-attachments/assets/0469b013-ad85-4788-80d3-1b9f19e8b23f" />
+   <img width="243" height="53" alt="image" src="https://github.com/user-attachments/assets/ed7cf13f-ed88-4a04-8086-319b61714b6c" />
+</p>
+
+Sin embargo, el camio no es muy apreciable al observar la superficie.
+<p align="center">
+   <img width="891" height="740" alt="image" src="https://github.com/user-attachments/assets/79dff6b1-a45c-4287-8394-37cd5d04b8ba" />
+</p>
+
+## 4.7. Práctica Sugeno
+### 4.7.1. Objetivo
+En esta práctica se pide realizar un Controlador Difuso de Sugeno con el fin de analizar la salida del controlador con distintas entradas. Para ello se disponen de dos entradas:
+- X: rango de [-5, 5]
+- Y: rango de [-5, 5]
+
+### 4.7.2. Variables de Estado (entradas)
+Se requiere considerar 2 etiquetas lingüísticas para cada una de las variables de entrada.
+- Pequeño.
+- Grande.
+
+Para las clases se utilizarán tanto tipos "S-shaped" como "Z-shaped" de la siguiente forma:
+
+- X
+<p align="center">
+   <img width="501" height="217" alt="image" src="https://github.com/user-attachments/assets/56d63b51-55c8-44f5-ac0b-e38d0ac00289" />
+   <img width="234" height="331" alt="image" src="https://github.com/user-attachments/assets/60deaff0-46bc-428b-a930-69179362be79" />
+   <img width="414" height="161" alt="image" src="https://github.com/user-attachments/assets/5bb74502-b406-40f0-8879-f1c02dbeed7a" />
+</p>
+- Y
+<p align="center">
+   <img width="501" height="217" alt="image" src="https://github.com/user-attachments/assets/0d2b2077-3c6b-416d-a6c2-4906b1c8dbe0" />
+   <img width="234" height="331" alt="image" src="https://github.com/user-attachments/assets/e0c1fed8-b81e-4741-8bcd-6b629b76c23e" />
+   <img width="414" height="161" alt="image" src="https://github.com/user-attachments/assets/03131b48-404a-4103-bdf1-cddaa0dde728" />
+</p>
+
+### 4.7.3. Saliza "Z" Sugeno
+Para la salida del controlador difuso se escribirán las 4 ecuaciones lineales correspondiente a cada una de las reglas especificadas por el enunciado.
+
+<p align="center">
+   <img width="165" height="126" alt="image" src="https://github.com/user-attachments/assets/43e49d5b-3fcc-4fe7-8278-3c35bb5227fd" />
+</p>
+
+Para ello se tendrá encuenta que una función $z = a*x + b*y + c$ se escribirá como un vector de la siguiente manera: $[a, b, c]$.
+
+<p align="center">
+   <img width="503" height="262" alt="image" src="https://github.com/user-attachments/assets/bb0ac3ea-b468-4fa7-8cdf-474bdc6045c3" />
+</p>
+
+### 4.7.4. Reglas Difusas
+Finalmente, teniendo las reglas deseadas por el enunciado:
+
+<p align="center">
+   <img width="698" height="120" alt="image" src="https://github.com/user-attachments/assets/d9f911af-582b-4bba-b8e5-f9dce83f32f2" />
+</p>
+
+se relacionan en matlab de la siguiente manera:
+
+<p align="center">
+   <img width="854" height="127" alt="image" src="https://github.com/user-attachments/assets/df109ad8-955a-45ab-a13e-ded203b8fecf" />
+</p>
+
+### 4.7.7. Resultados Sugeno
+Se comprueba que la superficie sea igual a la que da el enunciado.
+
+<p align="center">
+   <img width="886" height="736" alt="image" src="https://github.com/user-attachments/assets/ccb4b750-fef0-4dfb-bed9-0139371d4151" />
+   <img width="436" height="345" alt="image" src="https://github.com/user-attachments/assets/9298da4e-7d3e-4f5d-bf31-e165d885a40e" />
+</p>
 
 # 5. Modelado NeuroBorroso
 # 6. Estabilidad de Sistemas de Control Borroso
