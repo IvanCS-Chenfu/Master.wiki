@@ -617,6 +617,253 @@ Se comprueba que la superficie sea igual a la que da el enunciado.
    <img width="436" height="345" alt="image" src="https://github.com/user-attachments/assets/9298da4e-7d3e-4f5d-bf31-e165d885a40e" />
 </p>
 
+## 4.8. Práctica Tomar Curva
+### 4.8.1. Objetivo
+En esta práctica se pide realizar un Controlador Difuso de Sugeno con el fin de controlar la velocidad angular de un robot móvil teniendo en cuenta ciertas distancias y el ángulo del mismo. Para ello se disponen de cuatro entradas:
+- Distancia al Inicio de la Curva: rango de [0, 150]cm
+- Distancia a la Barrera Interior: rango de [0, 150]cm
+- Ángulo: rango de [-90, 90]º
+- Distancia a la Barrera Exterior: rango de [0, 150]cm
+
+<p align="center">
+   <img width="170" height="162" alt="image" src="https://github.com/user-attachments/assets/7dc8967a-1644-4a5e-abef-c84bd8022862" />
+</p>
+
+Esta pŕactica se realizará en código por lo que tras crear el "fis" de la siguiente manera:
+```matlab
+fis = sugfis("Name","CarBendSugeno");
+
+fis.AndMethod = "min"; 
+fis.OrMethod  = "max";
+fis.ImplicationMethod = "prod"; 
+fis.AggregationMethod  = "sum";
+```
+
+se crean las entradas:
+
+```matlab
+fis = addInput(fis,[0 150],"Name","dis_curva");   % distancia al inicio curva
+fis = addInput(fis,[0 150],"Name","dis_dentro");   % distancia a barrera interior
+fis = addInput(fis,[-90 90],"Name","angulo");  % ángulo
+fis = addInput(fis,[0 150],"Name","dis_fuera");   % distancia a barrera exterior
+```
+
+### 4.8.2. Variables de Estado (entradas)
+Se requiere considerar distintas etiquetas lingüísticas para cada una de las variables de entrada.
+
+Para las clases se utilizarán tanto tipos "triangulares" como "trapezoidales" de la siguiente forma:
+
+- Dis_Curva
+<p align="center">
+   <img width="577" height="154" alt="image" src="https://github.com/user-attachments/assets/9ed99b0a-f66b-4ec5-8769-21d2c118c4b6" />
+</p>
+
+```matlab
+% distancia al inicio curva
+fis = addMF(fis,"dis_curva","trimf",[0 0 50],"Name","small");
+fis = addMF(fis,"dis_curva","trimf",[30 60 90],"Name","medium");
+fis = addMF(fis,"dis_curva","trapmf",[70 140 150 150],"Name","big");
+```
+
+<p align="center">
+   <img width="336" height="194" alt="image" src="https://github.com/user-attachments/assets/7ed577de-2689-4511-acec-fd175cf21c83" />
+</p>
+
+- Dis_Dentro
+<p align="center">
+   <img width="584" height="130" alt="image" src="https://github.com/user-attachments/assets/8be7e9c3-672a-4da2-b079-8068c4c8821d" />
+</p>
+
+```matlab
+% distancia a barrera interior
+fis = addMF(fis,"dis_dentro","trimf",[0 0 40],"Name","small");
+fis = addMF(fis,"dis_dentro","trapmf",[20 80 150 150],"Name","big");
+```
+
+<p align="center">
+   <img width="336" height="194" alt="image" src="https://github.com/user-attachments/assets/a3a848c9-9ee9-4a71-a863-267476d6dbd9" />
+</p>
+
+- Ángulo
+<p align="center">
+   <img width="564" height="141" alt="image" src="https://github.com/user-attachments/assets/0e982802-e421-4526-b785-6ed6fee567b2" />
+</p>
+
+```matlab
+% ángulo
+fis = addMF(fis,"angulo","trapmf",[-90 -90 -60 -20],"Name","outwards");
+fis = addMF(fis,"angulo","trimf",[-30 0 30],"Name","forward");
+fis = addMF(fis,"angulo","trapmf",[20 60 90 90],"Name","inwards");
+```
+
+<p align="center">
+   <img width="336" height="194" alt="image" src="https://github.com/user-attachments/assets/83d4c1cc-f17e-4285-8bf7-38ce63ce9c3c" />
+</p>
+
+- Dis_Fuera
+<p align="center">
+   <img width="578" height="139" alt="image" src="https://github.com/user-attachments/assets/725c9826-0c86-4fd6-a711-f63fc3788b9e" />
+</p>
+
+```matlab
+% distancia a barrera exterior
+fis = addMF(fis,"dis_fuera","trimf",[0 0 40],"Name","small");
+```
+
+<p align="center">
+   <img width="336" height="194" alt="image" src="https://github.com/user-attachments/assets/e469d0c1-0867-4536-be07-518f67d250fd" />
+</p>
+
+### 4.8.3. Saliza "Z" Sugeno
+Para la salida del controlador difuso se escribirán las 20 ecuaciones lineales correspondiente a cada una de las reglas especificadas por el enunciado.
+
+<p align="center">
+   <img width="392" height="407" alt="image" src="https://github.com/user-attachments/assets/8c6511bf-342d-47ce-adb0-033b83831323" />
+</p>
+
+Para ello se tendrá encuenta que una función $z = p_1*x_1 + p_2*x_2 + p_3*x_3 + p_4*x_4 + p_0$ se escribirá como un vector de la siguiente manera: $[p_1, p_2, p_3, p_4, p_0]$.
+
+```matlab
+P = [
+  3.000  0.000  0.000 -0.045 -0.004
+  3.000  0.000  0.000 -0.030 -0.090
+  3.000 -0.041  0.004  0.000  0.000
+  0.303 -0.026  0.061 -0.050  0.000
+  0.000 -0.025  0.070 -0.075  0.000
+  3.000 -0.066  0.000 -0.034  0.000
+  2.990 -0.017  0.000 -0.021  0.000
+  1.500  0.025  0.000 -0.050  0.000
+  3.000 -0.017  0.005 -0.036  0.000
+  0.053 -0.038  0.080 -0.034  0.000
+ -1.220 -0.016  0.047 -0.018  0.000
+  3.000 -0.027  0.000 -0.044  0.000
+  7.000 -0.049  0.000 -0.041  0.000
+  4.000 -0.025  0.000 -0.100  0.000
+  0.370  0.000  0.000 -0.007  0.000
+ -0.900  0.000  0.034 -0.030  0.000
+ -1.500  0.000  0.005 -0.100  0.000
+  1.000  0.000  0.000 -0.013  0.000
+  0.000  0.000  0.000  0.006  0.000
+  0.000  0.000  0.000 -0.010  0.000
+];
+
+% Crear 20 MFs de salida
+for i = 1:20
+
+    p0 = P(i,1);
+    p1=P(i,2);
+    p2=P(i,3);
+    p3=P(i,4);
+    p4=P(i,5);
+
+    fis = addMF(fis,"eta","linear",[p1 p2 p3 p4 p0],"Name",sprintf("R%d",i));
+end
+```
+
+### 4.8.4. Reglas Difusas
+Finalmente, teniendo las reglas deseadas por el enunciado:
+
+<p align="center">
+   <img width="790" height="401" alt="image" src="https://github.com/user-attachments/assets/3873c84b-aa04-49f3-9b57-cc188b2a6d0c" />
+</p>
+
+se relacionan en matlab de la siguiente manera:
+
+```matlab
+% Cada fila de "ruleList" es: f_in_1, f_in_2, f_in_3, f_in_4, f_out, weight, AND/OR
+% dis_curva (f_in_1) = small, medium, big
+% dis_dentro (f_in_2) = small, big
+% angulo (f_in_3) = outwards, forward, inwards
+% dis_fuera (f_in_4) = small
+ruleList = [
+              0 0 1 1  1  1 1   % R1
+              0 0 2 1  2  1 1   % R2
+              1 1 1 0  3  1 1   % R3
+              1 1 2 0  4  1 1   % R4
+              1 1 3 0  5  1 1   % R5
+              1 2 1 0  6  1 1   % R6
+              1 2 2 0  7  1 1   % R7
+              1 2 3 0  8  1 1   % R8
+              2 1 1 0  9  1 1   % R9
+              2 1 2 0  10  1 1  % R10
+              2 1 3 0  11  1 1  % R11
+              2 2 1 0  12  1 1  % R12
+              2 2 2 0  13  1 1  % R13
+              2 2 3 0  14  1 1  % R14
+              3 1 1 0  15  1 1  % R15
+              3 1 2 0  16  1 1  % R16
+              3 1 3 0  17  1 1  % R17
+              3 2 1 0  18  1 1  % R18
+              3 2 2 0  19  1 1  % R19
+              3 2 3 0  20  1 1  % R20
+          ];
+
+fis = addRule(fis,ruleList);
+```
+
+### 4.8.7. Resultados 
+- Reglas Activadas.
+De las 20 reglas descritas, al utilzar la entrada $x = [10, 30, 0, 50]$ se activarán solo las reglas que no tengan valores nulos en sus funciones de pertencia. En este caso la regla 4 y 7.
+
+<p align="center">
+   <img width="592" height="49" alt="image" src="https://github.com/user-attachments/assets/21756bf0-9d75-480b-9889-d9e5d8aa0333" />
+   <img width="592" height="49" alt="image" src="https://github.com/user-attachments/assets/aefaafae-b9d6-40b3-a6c6-4a36621213bc" />
+   <img width="112" height="51" alt="image" src="https://github.com/user-attachments/assets/7ab3bd66-e7ab-43e4-800e-4ceceeef8ba0" />
+</p>
+
+El giro medio da un valor de $\eta = 2.2518$.
+
+- Valores de las Funciones de Pertenencia.
+Se observa que para la misma entrada se obtienen los siguientes grados de pertenencia:
+   - Dis_Curva:
+<p align="center">
+   <img width="160" height="54" alt="image" src="https://github.com/user-attachments/assets/211f74bf-32e2-413f-a3d4-5bd64ed31346" />
+   <img width="99" height="49" alt="image" src="https://github.com/user-attachments/assets/ed3f745b-a0ee-47e0-b867-d970a141f715" />
+   <img width="99" height="49" alt="image" src="https://github.com/user-attachments/assets/fae1822f-f657-40d6-b951-aafe8f908025" />
+   <img width="99" height="49" alt="image" src="https://github.com/user-attachments/assets/5ad04ec7-b813-4b27-980e-9978018206d6" />
+</p>
+   - Dis_Dentro:
+<p align="center">
+   <img width="159" height="35" alt="image" src="https://github.com/user-attachments/assets/c434408f-a3a2-44d4-86b0-4ab8a4c7ddc8" />
+   <img width="99" height="49" alt="image" src="https://github.com/user-attachments/assets/b4fcf558-ce4d-4b08-924c-831b78e90875" />
+   <img width="99" height="49" alt="image" src="https://github.com/user-attachments/assets/787bce64-e60d-4e0f-8b20-55deb6a32542" />
+</p>
+   - Ángulo:
+<p align="center">
+   <img width="162" height="49" alt="image" src="https://github.com/user-attachments/assets/44a0b7b1-a902-475c-a906-0a1965768264" />
+   <img width="99" height="49" alt="image" src="https://github.com/user-attachments/assets/a205804c-7e27-4c07-9246-59b4101f6bca" />
+   <img width="99" height="49" alt="image" src="https://github.com/user-attachments/assets/c2e48642-76ef-4a6c-b3ee-c88676c41e57" />
+   <img width="99" height="49" alt="image" src="https://github.com/user-attachments/assets/8f7724ac-ad52-4d55-83d2-2bf7e1a010e7" />
+</p>
+   - Dis_Fuera:
+<p align="center">
+   <img width="141" height="26" alt="image" src="https://github.com/user-attachments/assets/4c8ef057-3b8f-4b60-becf-8e47ae5dc24c" />
+   <img width="99" height="49" alt="image" src="https://github.com/user-attachments/assets/c60cf7ac-1c61-4f6a-99d0-82c38af5f3b4" />
+</p>
+
+- Velocidad de Rotación Aplicada
+Como se ha comentado antes, al ejecutar el comando:
+```
+x = [10 30 0 50];
+eta = evalfis(fis, x)
+```
+
+se obtiene un valor de $\eta = 2.2518$.
+- Distintas Configuraciones
+La siguiente gráfica muestra como para cada valor de $x_i$ (siendo las otras entradas constantes), varía el valor de la velocidad angular $\eta$.
+
+<p align="center">
+   <img width="666" height="384" alt="image" src="https://github.com/user-attachments/assets/f8014bb1-cdbc-4924-be9a-20b73dfc52f6" />
+</p>
+
+   - Dis_Curva: Se comprueba como la función $\eta$ se puede dividir en 3 partes correspondiendo cada una en una de las clases difusas de dicha entrada. Se puede comprobar como cuanto más cerca se encuentra de la curva (menor $x_1$), el valor de $\eta$ aumenta.
+
+   - Dis_Dentro: Se comprueba como la función $\eta$ se puede dividir en 2 partes correspondiendo cada una en una de las clases difusas de dicha entrada. Se puede comprobar como cuanto más cerca se encuentra del borde interior (menor $x_2$), el valor de $\eta$ disminuye. Se comprueba también que para valores nulos del grado de pertenencia a "small", el valor de $\eta$ se vuelve constante.
+
+   - Ángulo: Se comprueba como la función $\eta$ se puede dividir en 3 partes correspondiendo cada una en una de las clases difusas de dicha entrada. Se puede comprobar como cuanto más positivo es el ángulo del robot móvil (mayor $x_3$), el valor de $\eta$ disminuye.
+
+   - Dis_Fuera: Se comprueba como la función $\eta$ se puede dividir en 2 partes correspondiendo cada una en una de las clases difusas de dicha entrada ("small" y "nada"). Se puede comprobar como cuanto más cerca se encuentra del borde exterior (menor $x_4$), el valor de $\eta$ aumenta.
+
 # 5. Modelado NeuroBorroso
 # 6. Estabilidad de Sistemas de Control Borroso
 # 7. Videos Youtube Redes Neuronales Artificiales
