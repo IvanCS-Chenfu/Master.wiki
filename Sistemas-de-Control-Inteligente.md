@@ -998,6 +998,128 @@ El resultado obtenido ante la referencia "Step" es:
 </p>
 
 # 5. Modelado NeuroBorroso
+## 5.1. Ejercicio 1
+### 5.1.1. Objetivo
+En esta práctica se pide que dados unos puntos del (X, Y), un modelo neuroborroso sea entrenado con el fin de crear una función que pase por todos esos puntos.
+
+Para ello se utilizarán puntos de la función $y = 0.6*sin(\pi*x) + 0.3*sin(3\pi*x) + 0.1*sin(5\pi*x)$ tanto para entrenar el modelo como para validarlo.
+
+```matlab
+_puntos = 51;
+x = linspace(-1,1,n_puntos)';
+
+y = 0.6*sin(pi*x) + 0.3*sin(3*pi*x) + 0.1*sin(5*pi*x);
+
+data = [x y];
+
+trndata = data(1:2:n_puntos,:);  % impares -> train
+chkdata = data(2:2:n_puntos,:);  % pares  -> validation
+```
+
+<p align="center">
+   <img width="534" height="350" alt="image" src="https://github.com/user-attachments/assets/7f2ea6a7-dcb1-40ae-8252-d7ec14dc1421" />
+</p>
+
+### 5.1.2. Crear el FIS
+El entrenamiento consiste en modificar las funciones "MFs" del FIS con el fin de que se adapten a los datos entregados. En este ejercicio se utilizarán 5 "MFs" del tipo "campana generalizada".
+
+```matlab
+numMFs  = 5;
+mfType  = 'gbellmf';     % campana generalizada
+
+fismat = genfis1(trndata, numMFs, mfType);
+```
+<p align="center">
+   <img width="531" height="360" alt="image" src="https://github.com/user-attachments/assets/497cecd2-de07-4b73-803f-3e5aba988551" />
+</p>
+
+### 5.1.3. Entrenamiento del Modelo
+Con el fin de entrenar el Modelo Neuroborroso se utilizará ANFIS. En este caso se entrenará el modelo 40 épocas.
+``` matlab
+numEpochs = 40;
+
+[fismat1, trnErr, ss, fismat2, chkErr] = anfis(trndata, fismat, numEpochs, NaN, chkdata);
+```
+
+Se puede comprobar como el RMSE de los datos se reduce a prácticamente 0.
+
+<p align="center">
+   <img width="565" height="361" alt="image" src="https://github.com/user-attachments/assets/3b523ef1-e14d-4a55-8006-36e6b6afc2fb" />
+</p>
+
+Como se observa en la imágen siguiente, las funciones de pertenencia varían de la siguiente manera:
+
+<p align="center">
+   <img width="565" height="361" alt="image" src="https://github.com/user-attachments/assets/5d3e58af-e76f-42b9-a17a-c3775d63fe7f" />
+</p>
+
+### 5.1.4. Resultados
+Se observa la función creada por el modelo y se comprueba si los puntos utilizados coinciden en la función.
+
+<p align="center">
+   <img width="583" height="300" alt="image" src="https://github.com/user-attachments/assets/77f902f2-e223-4d12-8932-e5fae6ff718f" />
+</p>
+
+El cambio de la función FIS ha sido el siguiente:
+<p align="center">
+   <img width="464" height="422" alt="image" src="https://github.com/user-attachments/assets/8001f305-639e-4724-b572-c0068bc4563d" />
+</p>
+
+Aunque el entrenamiento ha sido bueno, la función del modelo no es exáctamente igual a la querida. Sin embargo el error es mínimo.
+<p align="center">
+   <img width="833" height="533" alt="image" src="https://github.com/user-attachments/assets/8d6c6704-6f98-4a0e-81b4-b833c7ed75f5" />
+</p>
+
+## 5.2. Ejercicio 1
+### 5.2.1. Objetivo
+Entrenar un modelo Neuroborroso como en el ejercicio anterior e implementar dicho modelo en Simulink. Se comprobará como un pequeño error en la función no lineal dada por el modelo, al introducirla en un sistema dinámico, el error se acentúa.
+
+Para ello se utilizará el mismo procedimiento que el del ejercicio anterior, pero siguiente la función $y = -2x-x^2$.
+
+### 5.2.2. Uso del Mismo Procedimiento.
+Al realizar el entrenamiento de la misma manera que en el ejercicio anterior (mismo número de épocas, mismo número de funciones de pertenencia...), el error en este caso es bastante mayor.
+
+<p align="center">
+   <img width="566" height="354" alt="image" src="https://github.com/user-attachments/assets/e0a06e90-8ff7-4b54-80b8-b1089e625ed2" />
+</p>
+
+Esto se puede observar también en las gráficas de salida.
+
+<p align="center">
+   <img width="565" height="364" alt="image" src="https://github.com/user-attachments/assets/7ca139f0-481a-43ed-9f6a-243cbb3cc502" />
+   <img width="565" height="364" alt="image" src="https://github.com/user-attachments/assets/f9b905c9-ab54-42f8-a874-53b5fec57154" />
+</p>
+
+### 5.2.3. Implementación en Simulink
+El enunciado pide un sistema dinámico tal que $\ddot{x} = -0.6*\dot{x} + f(x)$ donde $f(x) = -2x - x^2$.
+
+<p align="center">
+   <img width="870" height="629" alt="image" src="https://github.com/user-attachments/assets/c8ee7665-590b-4449-bfea-6bd4643d264e" />
+</p>
+
+Al final, debido al error mostrado, se puede observar como el modelo real no tiene nada que ver con el dado por el FIS.
+
+<p align="center">
+   <img width="560" height="367" alt="image" src="https://github.com/user-attachments/assets/4dd86a08-efd9-4920-8b23-47ef6d2395a6" />
+</p>
+
+### 5.2.4. Mejora del Modelo
+Para reducir el error del modelo FIS, se utilizan 11 funciones de pertenencia y 60 épocas.
+<p align="center">
+   <img width="560" height="356" alt="image" src="https://github.com/user-attachments/assets/e38dac4f-b7da-4d8b-8349-c9b71cae957d" />
+</p>
+
+Esto reduce el error drásticamente:
+<p align="center">
+   <img width="560" height="356" alt="image" src="https://github.com/user-attachments/assets/5cee8c6a-e8a2-425f-b4b5-9c2d11f9594e" />
+   <img width="560" height="356" alt="image" src="https://github.com/user-attachments/assets/effd8167-9d0a-4586-94f4-901c555e38db" />
+</p>
+
+Finalmente el resultado del sistema dinámico dado en simulink es el siguiente:
+<p align="center">
+   <img width="560" height="356" alt="image" src="https://github.com/user-attachments/assets/3a4d04c1-460c-472d-b4af-7074f30fc898" />
+</p>
+
 # 6. Estabilidad de Sistemas de Control Borroso
 # 7. Videos Youtube Redes Neuronales Artificiales
 [video](https://www.youtube.com/watch?v=HaSNxHCYyf0)
