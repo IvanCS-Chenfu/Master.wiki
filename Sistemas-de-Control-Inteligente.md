@@ -864,6 +864,139 @@ La siguiente gráfica muestra como para cada valor de $x_i$ (siendo las otras en
 
    - Dis_Fuera: Se comprueba como la función $\eta$ se puede dividir en 2 partes correspondiendo cada una en una de las clases difusas de dicha entrada ("small" y "nada"). Se puede comprobar como cuanto más cerca se encuentra del borde exterior (menor $x_4$), el valor de $\eta$ aumenta.
 
+
+## 4.9. Práctica PI
+### 4.9.1. Objetivo
+En esta práctica se pide realizar un Controlador Difuso de Mamdani con el fin de realizar un control PI con el fin de que una planta llegue a la referencia pedida (en este caso una función "Step"). Para ello se disponen de dos entradas:
+- Error: rango de [-1, 1]
+- Derivada del Error: rango de [-1, 1]
+
+Aunque parezca un controlador PD (debido al uso de la derivada del error), la salida del controlador FIS será un incremento de la actuación de la planta ($dU$), por lo que al integra dicha salida, el controlador FIS actúa como un controlador PI. 
+
+Esta pŕactica se realizará en código por lo que tras crear el "fis" de la siguiente manera:
+```matlab
+fis = mamfis("Name","PI");
+
+fis.AndMethod = "min"; 
+fis.OrMethod  = "max";
+fis.ImplicationMethod = "min"; 
+fis.AggregationMethod  = "max";
+fis.DefuzzificationMethod  = "centroid";
+```
+
+se crean las entradas:
+
+```matlab
+fis = addInput(fis,[-1 1],"Name","e");      % Error
+fis = addInput(fis,[-1 1],"Name","de");     % Integral del Error
+```
+
+### 4.9.2. Variables de Estado (entradas)
+Se requiere considerar 5 etiquetas lingüísticas para cada una de las variables de entrada.
+- Negativo Grande (NG).
+- Negativo Pequeño (NP).
+- Normal (Z).
+- Positivo Pequeño (PP).
+- Positivo Grande (PG).
+
+Para las clases se utilizarán tanto triangulares de la siguiente forma:
+
+- Error
+```matlab
+fis = addMF(fis,"e","trimf",[-1 -1 -0.5],"Name","NG");
+fis = addMF(fis,"e","trimf",[-1 -0.5 0],"Name","NP");
+fis = addMF(fis,"e","trimf",[-0.5 0 0.5],"Name","Z");
+fis = addMF(fis,"e","trimf",[0 0.5 1],"Name","PP");
+fis = addMF(fis,"e","trimf",[0.5 1 1],"Name","PG");
+```
+<p align="center">
+   <img width="695" height="179" alt="image" src="https://github.com/user-attachments/assets/1a5a2047-adee-4c0c-9014-b85b18adca69" />
+</p>
+
+- Derivada del Error
+```matlab
+fis = addMF(fis,"de","trimf",[-1 -1 -0.5],"Name","NG");
+fis = addMF(fis,"de","trimf",[-1 -0.5 0],"Name","NP");
+fis = addMF(fis,"de","trimf",[-0.5 0 0.5],"Name","Z");
+fis = addMF(fis,"de","trimf",[0 0.5 1],"Name","PP");
+fis = addMF(fis,"de","trimf",[0.5 1 1],"Name","PG");
+```
+<p align="center">
+   <img width="695" height="179" alt="image" src="https://github.com/user-attachments/assets/4ba3ea8d-f4d5-4359-8ca7-423f214bb253" />
+</p>
+
+### 4.9.3. Variable de Control (salida)
+Para la variable de salida se utilizarán las 5 mismas etiquetas que para las variables de entrada.
+
+```matlab
+fis = addOutput(fis,[-10 10],"Name","DeltaU");
+
+fis = addMF(fis,"DeltaU","trimf",[-1 -1 -0.5],"Name","NG");
+fis = addMF(fis,"DeltaU","trimf",[-1 -0.5 0],"Name","NP");
+fis = addMF(fis,"DeltaU","trimf",[-0.5 0 0.5],"Name","Z");
+fis = addMF(fis,"DeltaU","trimf",[0 0.5 1],"Name","PP");
+fis = addMF(fis,"DeltaU","trimf",[0.5 1 1],"Name","PG");
+```
+
+### 4.9.4. Partición del Espacio de Entrada (reglas difusas)
+Para ello, la práctica da una tabla mostrando las salidas queridas dependiendo de las configuraciones de entrada (realiza una partición en rejilla).
+
+<p align="center">
+   <img width="708" height="262" alt="image" src="https://github.com/user-attachments/assets/9f21b01b-65a9-467d-8abf-4a842de85689" />
+</p>
+
+Esto se aplica de la siguiente manera:
+```matlab
+ruleList = [
+              1 1  1  1 1;
+              1 2  1  1 1;
+              1 3  1  1 1;
+              1 4  2  1 1;
+              1 5  3  1 1;
+              2 1  1  1 1;
+              2 2  1  1 1;
+              2 3  2  1 1;
+              2 4  3  1 1;
+              2 5  4  1 1;
+              3 1  1  1 1;
+              3 2  2  1 1;
+              3 3  3  1 1;
+              3 4  4  1 1;
+              3 5  5  1 1;
+              4 1  2  1 1;
+              4 2  3  1 1;
+              4 3  4  1 1;
+              4 4  5  1 1;
+              4 5  5  1 1;
+              5 1  3  1 1;
+              5 2  4  1 1;
+              5 3  5  1 1;
+              5 4  5  1 1;
+              5 5  5  1 1
+            ];
+
+fis = addRule(fis,ruleList);
+```
+
+### 4.9.5. Resultados PI
+El Controlador PI se realizará de la siguiente manera (utilizando el FIS creado en matlab).
+
+<p align="center">
+   <img width="835" height="224" alt="image" src="https://github.com/user-attachments/assets/1022f853-90be-43ee-a78f-cede3fd3c40f" />
+</p>
+
+Finalmente nuestro sistema sería el siguiente:
+
+<p align="center">
+   <img width="835" height="224" alt="image" src="https://github.com/user-attachments/assets/b931c80e-8c4e-4fa4-a607-59178b58e9ee" />
+</p>
+
+El resultado obtenido ante la referencia "Step" es:
+
+<p align="center">
+   <img width="553" height="369" alt="image" src="https://github.com/user-attachments/assets/bddc22f1-aff0-4891-b7af-f84fa2e5b4be" />
+</p>
+
 # 5. Modelado NeuroBorroso
 # 6. Estabilidad de Sistemas de Control Borroso
 # 7. Videos Youtube Redes Neuronales Artificiales
