@@ -4,4 +4,5 @@
    - [Modelado y Control de Sistemas Mecatrónicos y Robots](https://github.com/IvanCS-Chenfu/Master/wiki/Modelado-y-Control-de-Sistemas-Mecatr%C3%B3nicos-y-Robots)
    - [Tiempo Real para Sistemas Mecatrónicos](https://github.com/IvanCS-Chenfu/Master/wiki/Tiempo-Real-para-Sistemas-Mecatr%C3%B3nicos)
    - [Sistemas de Control Inteligente](https://github.com/IvanCS-Chenfu/Master/wiki/Sistemas-de-Control-Inteligente)
+   - [Sensores Inteligentes](https://github.com/IvanCS-Chenfu/Master/wiki/Sensores-Inteligentes)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
