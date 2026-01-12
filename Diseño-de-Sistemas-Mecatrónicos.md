@@ -84,9 +84,34 @@ Clasificación II:
    - Matemáticos: relaciones entre distintas variables del sistema a modelar (ecuaciones).
 
 Clasificación III:
-## 1.3. Sistemas Eléctricos
-## 1.4. Sistemas Mecánicos
-## 1.5. Sistemas Electromecánicos
+- Modelos de Sistemas Matemáticos
+   - Base General: Ecuaciones algebraicas diferenciales (DAE). Más general, resultado automático del modelado físico modular.
+   - Modelo Simplificado: Ecuaciones diferenciales ordinarias (ODE). Resultante de la manipulación de modelos DAE, el más popular pero no del todo general.
+   - Descripción del Comportamiento Especial: Modelos de Eventos discretos-continuos híbridos.
+- Fidelidad del Modelo
+   - Abstracción "correcta" o nivel de detalle (fidelidad)
+   - Modelo de Alta Fidelidad: muchos detalles, muy representativo y muy complejo (no lineal, de alto orden)
+   - Modelo de Baja Fidelidad: menos detalle, representativo moderado y menos complejo (lineal, de bajo orden)
+   - Se necesita un compromiso entre ambos.
+
+Etapas a Seguir para Crear un Modelo Matemático.
+- Descomponer el Sistema en Subsistemas
+- Aplicar leyes de conservación (masa, momento, energía...) en cada subsistema y de las ecuaciones características de cada elemento.
+- Particularización de las expresiones obtenidas para los valores de los elementos.
+
+Etapas a Seguir para Crear un Modelo Computerizado
+- Determinación del Modelo Matemático
+- Programación de las ecuaciones en un software apropiado (Simulink, modelica...)
+
+
+## 1.3. Sistemas Eléctricos, Electronicos, Mecánicos y Electromecánicos
+Mirar PDF, es una tontería.
+
+# 2. Modelado de Redes Físicas
+## 2.1. Variables de Potenica y Energía
+## 2.2. Modelos basados en el Concepto de Multi-Puerto
+## 2.3. Redes Físicas con Simscape
+
 
 # 3. Construcción de un Modelo Físico en SIMSCAPE
 ## 3.1. Reglas Generales
