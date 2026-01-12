@@ -109,9 +109,70 @@ Mirar PDF, es una tontería.
 
 # 2. Modelado de Redes Físicas
 ## 2.1. Variables de Potenica y Energía
-## 2.2. Modelos basados en el Concepto de Multi-Puerto
-## 2.3. Redes Físicas con Simscape
 
+<p align="center">
+   <img width="542" height="475" alt="image" src="https://github.com/user-attachments/assets/ff2b69aa-6d6b-4c69-b88a-bc3fd2b72cec" />
+   <img width="869" height="615" alt="image" src="https://github.com/user-attachments/assets/0c2c7260-db2a-4abe-b412-750a46802e32" />
+</p>
+
+- Potencia Instantánea: $P = e * f$.
+- Desplazamiento Generalizado: $q = \int f(t) dt$
+- Momento Generalizado: $p = \int e(t) dt$
+
+Las cajas amarillas (CBE) representan elementos que almacenan energía (muelles, inductancias, capacitancias, masas...)
+- Energía Potencial (ejemplo muelle): $V(q) = \int e(q) dq$. Muelle: $e = k * q$. Energía: $V(q) = \frac{1}{2} * k * q^2$.
+- Energía Cinética (ejemplo Masa): $T(q) = \int f(p) dp$. Masa: $f = p/m$. Energía: $T(p) = \frac{p^2}{2m} = \frac{1}{2}v^2*m$.
+
+La transformada de Legendre premite describir la Misma energia usando variables de potencia (e o f) en lugar de variables de energía (q o p). A veces es más natural describir un sistema con q (posición, carga) y otras veces con e (fuerza, tensión). La transformada de Legendre es el cambio de coorenadas energéticas.
+
+<p align="center">
+   <img width="575" height="580" alt="image" src="https://github.com/user-attachments/assets/327acb84-2eff-4063-8dcf-21907eeb8d32" />
+   <img width="844" height="581" alt="image" src="https://github.com/user-attachments/assets/4c1e6082-55aa-4f7a-a75e-5cda653729e5" />
+</p>
+
+## 2.2. Modelos basados en el Concepto de Multi-Puerto
+En los sistemas multipuerto, cada elemento (eléctrico, mecánico...) se representa como una caja con 2 o más puertos.
+
+<p align="center">
+   <img width="605" height="161" alt="image" src="https://github.com/user-attachments/assets/7ded296a-bb1a-48b2-ae6a-64fc4c460fe9" />
+</p>
+
+Existen elementos generadores y consumidores (2 puertos) y transformadores (4 puertos)
+
+<p align="center">
+  <img width="578" height="273" alt="image" src="https://github.com/user-attachments/assets/557dba48-ee2e-42ab-8ffa-dfd238e261c5" />
+</p>
+
+- Elementos Generadores y Consumidores
+
+<p align="center">
+   <img width="859" height="466" alt="image" src="https://github.com/user-attachments/assets/2523f6ed-7b13-4e65-85af-58a96e32eceb" />
+</p>
+
+- Elementos Transformadores
+
+<p align="center">
+   <img width="815" height="558" alt="image" src="https://github.com/user-attachments/assets/e337d668-5631-4d8c-8a84-75f78f4129f7" />
+</p>
+
+A los elementos multipuerto se le pueden aplicar 2 leyes de conservación:
+- Ley de Conservación de Flujo (through): La suma de las cantidades de flujo (entrantes, salientes) es 0 para cualquier tiempo.
+- Ley de Conservación de Esfuerzo (across): La suma de las diferencias de esfuerzo en cualquier trayectoria cerrada dentro de la red es 0.
+
+<p align="center">
+   <img width="447" height="229" alt="image" src="https://github.com/user-attachments/assets/33a2fb56-91e5-4f73-bbd0-0c1dba0042ec" />
+</p>
+
+Reglas de Construcción:
+- Potencial Común: Elementos con potenciales comunes están conectados en paralelo.
+- Flujo Común: Elementos con flujos comúnes están conectados en serie.
+
+<p align="center">
+   <img width="352" height="283" alt="image" src="https://github.com/user-attachments/assets/1123a3f1-29c7-4c38-9568-5c53e3ad15e8" />
+   <img width="440" height="335" alt="image" src="https://github.com/user-attachments/assets/3506fef1-b4fc-49b3-bb68-c11a3882debe" />
+</p>
+
+Hay que tener cuenta la conexión del elemento masa (referencia inercial) y los transductores (paso entre dominios). En física, cualquier referencia no acelerada puede tomarse como referencia inercial (se puede aplicar Ley de Newton).
 
 # 3. Construcción de un Modelo Físico en SIMSCAPE
 ## 3.1. Reglas Generales
