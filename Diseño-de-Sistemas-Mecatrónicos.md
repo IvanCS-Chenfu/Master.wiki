@@ -57,6 +57,8 @@ Hablaremos de cosas importantes aprendidas en el tutorial.
 
 ## 1.2. Topología del Modelado
 ### 1.2.1. Clasificación
+Clasificación I:
+
 - Modelos de Sistemas Cualitativos:
     - Mayor abstracción.
     - Únicamente descripción cualitativa (sin matemáticas).
@@ -69,7 +71,19 @@ Hablaremos de cosas importantes aprendidas en el tutorial.
     - Define el comportamiento cuantificable (ecuaciones diferenciables, ecuaciones matriciales...)
     - Requiere conocimientos sólidos de ingeniería.
 - Modelado de Paradigma
-    - Im
+    - Implementar el modelo con ciertos supuestos de abstracción.
+    - Se necesitan paradigmas de modeloado que permitan el modelado multidominio (Modelado basado en energía: formalismo LAGRANGE. Modelado basado en puertos (redes KIRCHHOFF).
+
+Clasificación II:
+- Modelos Mentales: Son los propios de las personas (imprecisos, difíciles de comunicar y borrosos).
+- Modelos Físicos: Costosos en tiempo y dinero.
+   - Modelos Estáticos: A escala o de imitación.
+   - Modelos Dinámicos: Analogías o prototipos.
+- Modelos Simbólicos:
+   - No Matemáticos: Ligüísticos (verbales o escritos), o gráficos y esquemáticos (mapas, diagramas de flujo...)
+   - Matemáticos: relaciones entre distintas variables del sistema a modelar (ecuaciones).
+
+Clasificación III:
 ## 1.3. Sistemas Eléctricos
 ## 1.4. Sistemas Mecánicos
 ## 1.5. Sistemas Electromecánicos
