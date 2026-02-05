@@ -1531,4 +1531,6 @@ Hay una relación de vecindad: 1 cuando están pegadas, 0.5 si es la siguiente y
 
 Eta modifica tanto la que gana como a los vecinos mediante la funcion de vecindad.
 
-En todos los métodos tiene relación con los datos de entrada ¿?¿?¿?¿
+En todos los métodos tiene relación con los datos de entrada ¿?¿?¿?
+
+# [Bibliografía](https://github.com/user-attachments/files/25096713/Tema.9.pdf)
