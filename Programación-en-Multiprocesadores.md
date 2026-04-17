@@ -17,7 +17,7 @@
 
 # 2. OpenMP
 ## 2.1. Análisis de Rendimiento
-### 2.1.1. Hardware
+### 2.1.1. Importancia Hardware
 Cuando ejecutas un programa en paralelo, no solo importan los recursos que permiten hacer más trabajo a la vez, sino los recursos que comparten todos los hilos (pueden convertirse en cuellos de botella). El modelo escalable viene de los recursos paralelos, mientras que la saturación suele venir de los recursos compartidos.
 
 - Recursos Paralelos: Los que permiten aumentar el rendimiento cuando añades más trabajo concurrente. Ejemplo: Núcleos, SIMD, Sockets, GPUs...
@@ -58,3 +58,41 @@ RECURSOS COMPARTIDOS
 - 9. PCIe link: PCI Exoress es el bus típico para conectar GPUs, tarjetas de red, SSDs NVMe, aceleradores, otros dispositivos de alto rendimiento. Aunque una GPU sea rápida, si se necesitan copiar muchos datos entre CPUs y GPUs, el rendimiento queda limitado por PCIe y no por la GPU.
 
 - 10. Other I/O Resources: Resto de recursos de entrada y salida (almacenamiento, red, interfaces con periféricos, controladores, buses auxiliares...)
+
+
+
+La arquitectura moderna está llena de detalles. Para sacar el máximo rendimiento hay que aprovechar el paralelismo, y detectar y evitar cuellos de botella.
+
+Programando con "pthreads" o "OpenMP", se permite paralelismo sin obligarte a describir toda la topología física del hardware. Esto lo hace más limpio, sin embargo, la máquina sigue existiendo y el rendimiento real depende de ella (a veces se necesita indagar para mejorar).
+
+Definiciones:
+- Latencia: el tiempo que tarda en llegar un dato. Si el procesador necesita un dato y este no está en caché, tiene que esperar, el pipeline se frena y baja el rendimiento.
+- Ancho de Banda: es cuantos datos puedes mover por segundo. Si muchos hilos leen y escriben a la vez, la memoria puede saturarse aunque haya muchos núcleos libres. Muchos programas paralelos no están limitados por capacidad de cálculo sino por memoria.
+
+Gran parte del trabajo de optimización lo hace el compilador y las librerías runtime.
+- El compilador: vectoriza bucles, desenrolla iteraciones, reorganiza instrucciones, elimina código redundante, mejora registros, simplifica accesos, aplica distintos niveles de optimización (```-O0```,```-O1```,```-O2```, y ```-O3```). Los compiladores hacen un gran trabajo, pero no pueden arreglarlo todo si el algoritmo usa mal la memoria, el orden de acceso es pésimo, hay mucha dependencia, la granularidad paralela es mala o la estructura de datos es hostil a la caché.
+- El Runetime de OpenMP: decide cosas como creación y gestión de hilos, scheduling de iteraciones, afinidad, barreras, reducción, balance de carga... Es decir, tú describes el paralelismo, pero parte del comportamiento real la decide la librería de ejecución.
+
+
+### 2.1.2. Obtener Información del Hardware
+Antes de optimizar un programa, necesitas describir a máquina. No se puede hablar de rendimiento si no se sabe cuantos procesadores físicos hay, cuantos cores tiene cada uno, cuantos hilos hardware existen, que memoria hay, y cómo es la jerarquía de cachés.
+
+Con el comando ```lscpu``` en la terminal, se muestra información importante del hardware: si hay hyperthreading o no, si la máquina es de uno o varios sockets, cuántos hilos podrías lanzar como máximo, si el sistema es NUMA...
+
+Con el comando ```cat /proc/cpuinfo``` se muestra información detallada sobre los contextos hardware del procesador: modelo exacto, vendor, familia/modelo/stepping, frecuencia, flags del procesador, identificadores del procesador lógico, core id, physical id...
+
+Con el comando ```cat /proc/meminfo``` se muestra informmación sonbre la memoria del sistema: memoria total, memoria libre, caché del sistema, buffers, swap, páginas activas/inactivas...
+
+Con el comando ```getconf -a | grep CACHE``` se muestra información sobre la jerarquía de caché. La caché importa mucho, ya que si los datos caben el L1 o L2, el programa puede ir muy rápido.
+
+Está bien complementar la información con páginas como (ark.intel.com)[ark.intel.com] y (cpu-world.com)[cpu-world.com]. Aquí se muestran datos como: microarquitectura exacta, TDP, número de canales de memoria, frecuencia turbo, instrucciones soportadas, detalles formales de caché, fecha de lanzamiento...
+
+No basta con saber la información del hardware que tengo, también hay que saber cómo están organizados.
+
+Con el comando ```lstopo``` se muestra información sobre la jerarquía física/lógica del nodo: máquina completa, soquets/packages, Numa nodes, L3/L2/L1, cores, processing units, dispositivos PCI. El rendimiento depende mucho de qué nodos comparten L3, qué memoria es local a cada socjet, dónde están conectadas GPUs, SSDs o NICs...
+
+Con el comando ```hwloc-info``` se muestra información sobre objetos concretos de la topología. Te permite mirar detalles más finos: un NUMA node, un socket, una caché, una precessing unit, un dispositivo.
+
+Con el comando ```cat /sys/devices/system/node/node*/distance``` se mira las distancias NUMA entre nodos de memoria.
+
+Con el comando ```numactl -H``` muestra las latencias relativas de memoria entre nodos NUMA: cuantos nodos NUMA hay, qué CPUs pertenecen a cada nodo, cuátna memoria tiene cada nodo, distancias entre nodos...
