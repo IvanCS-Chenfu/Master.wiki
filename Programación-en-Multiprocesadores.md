@@ -172,4 +172,22 @@ gprof <program>-gp > profile.txt
 ```
 El archivo ```profile.txt``` contiende porcentaje de tiempo por función, tiempo acumulado, número de llamadas, tiempo por llamada, relaciones entre funciones en el call graph.
 
+### 2.1.4. Localidad de Hilos
+No basta con crear hilos, también hay que decir dónde se ejecutan. Ese control se llama "afinidad de hilos". Si no fijas la afinidad, el sistema operativo puede mover el hilo de un core a otro, puede cambiarlo de socket, puede hacerlo compartir o no cachñe con otros hilos, puede acabar accediendo a memoria remota NUMA.
 
+El comando ```sched_setaffinity()``` permite decir en que CPUs se puede correr dicho hilo.
+
+Definiciones:
+- Afinidad: concepto general de restringir dónde puede ejecutarse un hilo.
+- Pinning: Sugiere una fijación más decidida o controlada.
+
+El comando ```taskset``` sirve para fijar la afinidad de un proceso a un conjunto de CPUs.
+
+El coando ```numactl``` sirve para controlar política NUMA de procesos, memoria compartida o asignación de memoria. No solo controla dónde corre el proceso, sino también cómo se asigna memoria.
+
+El comando ```likwid-pin``` sirve para fijar una aplicación secuencial o multihilo a procesadores completo.
+   - ```likwid-pin .h```: para ayuda en comandos.
+   - ```likwid-pin -p```: muestra ciertos dominios con su mapeo sobre IDs físicos de procesadores. Te dicen cómo se agrupan las CPUs por nodo/máquina (N), socket (S), dominio NUMA (M) o por grupo caché (C).
+
+
+### 2.1.5. Ejemplo de implantación
