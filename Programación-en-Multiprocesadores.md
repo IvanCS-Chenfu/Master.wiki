@@ -96,3 +96,11 @@ Con el comando ```hwloc-info``` se muestra información sobre objetos concretos 
 Con el comando ```cat /sys/devices/system/node/node*/distance``` se mira las distancias NUMA entre nodos de memoria.
 
 Con el comando ```numactl -H``` muestra las latencias relativas de memoria entre nodos NUMA: cuantos nodos NUMA hay, qué CPUs pertenecen a cada nodo, cuátna memoria tiene cada nodo, distancias entre nodos...
+
+Otra herramienta es usar "likwid-topology".
+
+Con el comando ```likwid-topology -h``` muestra la ayuda del comando diciendo las opciones disponibles y entendiendo los parámetros.
+
+Con el comando ```likwid-topology -g``` muestra los sockets, cores, hardware threads, relacion entre ellos, niveles de caché...
+
+Con el comando ```likwid-topology -c``` muestra tamaño de caché, asociatividad, tamaño de línea, niveles, que núcleos comparten cada caché...
