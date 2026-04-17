@@ -23,4 +23,18 @@ Cuando ejecutas un programa en paralelo, no solo importan los recursos que permi
 - Recursos Paralelos: Los que permiten aumentar el rendimiento cuando añades más trabajo concurrente.
 - Recursos Compartidos: Son los que varios núcleos, sockets o aceleradores usan a la vez, y por eso pueden saturarse.
 
-<img width="1030" height="762" alt="image" src="https://github.com/user-attachments/assets/1d716893-ca4e-4f76-9fdd-b3ae1a0dcced" />
+<p align="center">
+   <img width="943" height="475" alt="image" src="https://github.com/user-attachments/assets/392a8886-daba-4616-88b0-ffb04c037d04" />
+</p>
+
+Ejemplo:
+
+<p align="center">
+   <img width="969" height="288" alt="image" src="https://github.com/user-attachments/assets/a2cc76d7-559d-4823-9f8f-6a475bd6bbbc" />
+</p>
+
+En la imagen se observan dos "Sockets" o dominios de cómputo prinicpales, cada uno con varios núcleos dentro.
+
+- 4. Socket / Dominio ccNUMA: Procesador instalado en la placa. Cada socket suele tener varios nuvleos, cachés privadas y compartidas, interfaz hacia memoria, enlaces con otro sockets, y accesos a dispositivos externos. "ccNUMA" significa "cache-coherent" (aunque haya varias cachés y varias memorias cercanas a distintos sockets, el hardware mantiene coherencia entre copias de datos) y "Non-Uniform Memory Access" (el tiempo de acceso a memoria no es uniforme). Esto quiere decir que un hilo que se ejecuta en un socket accede más rápido a la memoria "cercana" a ese socket que a la memoria "remota" conectada a otro socket.
+
+- 1. Unidades de Ejecución / SIMD Units: Dentro de cada núcleo 
