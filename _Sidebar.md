@@ -5,4 +5,5 @@
    - [Tiempo Real para Sistemas Mecatrónicos](https://github.com/IvanCS-Chenfu/Master/wiki/Tiempo-Real-para-Sistemas-Mecatr%C3%B3nicos)
    - [Sistemas de Control Inteligente](https://github.com/IvanCS-Chenfu/Master/wiki/Sistemas-de-Control-Inteligente)
    - [Sensores Inteligentes](https://github.com/IvanCS-Chenfu/Master/wiki/Sensores-Inteligentes)
+   - [Programación en Multiprocesadores](https://github.com/IvanCS-Chenfu/Master/wiki/Programaci%C3%B3n-en-Multiprocesadores)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
