@@ -187,7 +187,51 @@ El coando ```numactl``` sirve para controlar política NUMA de procesos, memoria
 
 El comando ```likwid-pin``` sirve para fijar una aplicación secuencial o multihilo a procesadores completo.
    - ```likwid-pin .h```: para ayuda en comandos.
-   - ```likwid-pin -p```: muestra ciertos dominios con su mapeo sobre IDs físicos de procesadores. Te dicen cómo se agrupan las CPUs por nodo/máquina (N), socket (S), dominio NUMA (M) o por grupo caché (C).
+   - ```likwid-pin -p```: muestra ciertos dominios con su mapeo sobre IDs físicos de procesadores. Te dicen cómo se agrupan las CPUs por: 
+       - Nodo (N): Incluye todos los sockets, cores e hilos hardware del sistema.
+       - Socket (S): En un sistema MultiSocket, cada socket tiene núcleos, cachés internas, memoria local y conexión con otros sockets. Puedes restringir la ejecución a un procesador físico concreto.
+       - Dominio NUMA (M): Grupo de CPUS que comparten un acceso "cercano" a una región de memoria. Muchas veces un socket coincide con un nodo NUMA. Puedes restringir la ejecución del hilo dentro de un conjunto de CPUs asociado a una memoria local concreta.
+       - Grupo Caché (C): Grupo que comparte el nivel externo de caché (normalmente L3).
 
 
-### 2.1.5. Ejemplo de implantación
+### 2.1.5. Ejemplo de Implantación
+Ejecutando el comando ```valgrind``` puedes observar cuandos fallos de caché hay en tu programa.
+```
+gcc -O<X> mmm1.c -o mmm1-<X>
+
+valgrind --tool=cachegrind ./mmm1-<X>
+```
+
+Un caso real:
+Los arrays en C++ se guardan por filas (cada fila se guarda después de la siguiente). Si en cada iteración accedemos a cada elemento de un array por columnas, la caché no puede guardar varios datos seguidos (porque la caché guarda filas del array). Entonces en cada iteración la caché falla y tiene que buscar información en la memoria local.
+
+Ultimo bucle por columnas (fallo de caché en cada iteración):
+```cpp
+for (j = 0; j < N; j++)
+  for (k = 0; k < N; k++)
+    for (i = 0; i < N; i++)
+      C[i][j] += A[i][k] * B[k][j];
+```
+
+Utimo bucle por filas (menos fallos de caché).
+```cpp
+for (i = 0; i < N; i++)
+  for (k = 0; k < N; k++)
+    for (j = 0; j < N; j++)
+      C[i][j] += A[i][k] * B[k][j];
+```
+
+Esto es cosa del código y la optimización al compilar no lo mejora. Hay que arreglarlo en el código.
+
+Los comandos ```likwid-perfctr -g <grupo>``` son herramientas para medir métricas hardware (las lineas de transmisión de datos tienen sensores, dependiendo de cada ordenador, que miden el tráfico). ```likwid-perfctr -h``` muestra la ayuda. ```likwid-perfctr -a``` muestra las metricas preconfiguradas. ```likwid-perfctr -H -g``` muestra la ayuda de ```-g```.  
+
+El comando ```likwid-perfctr -C N:0 -g FLOPS_DP ./mmm2``` mide las operaciones en coma flotante y el rendimiento computacional.
+
+El comando ```likwid-perfctr -C N:0 -g MEM ./mmm2``` mide el ancho de banda de memoria y el tráfico RAM.
+
+El comando ```likwid-perfctr -C N:0 -g L2CACHE ./mmm2``` mide accesos y fallos de caché, y eficiencia en la jerarquía de la memoria. Puede ser también ```<L3CACHE>```.
+
+
+
+
+
