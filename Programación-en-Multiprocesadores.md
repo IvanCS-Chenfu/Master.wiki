@@ -104,3 +104,49 @@ Con el comando ```likwid-topology -h``` muestra la ayuda del comando diciendo la
 Con el comando ```likwid-topology -g``` muestra los sockets, cores, hardware threads, relacion entre ellos, niveles de caché...
 
 Con el comando ```likwid-topology -c``` muestra tamaño de caché, asociatividad, tamaño de línea, niveles, que núcleos comparten cada caché...
+
+
+### 2.1.3. Medir Tiempos
+
+El comando ```time <nombre_programa>``` ejecuta el programa y muestra un pequeño resumen tempoarl al terminar. Devuelve 3 tiempos:
+   - real: Tiempo transcurrido desde que el programa empieza hasta que termina. Puede ser mayor que "user" + "sys" ya que el programa puede pasar parte del tiempo esperado sin ejecutar.
+   - user: Tiempo que la CPU ha pasado ejecutando el código de usuario del programa.
+   - sys:  Tiempo dedicado a llamadas al sistema y trabajo del kernel del S.O. en nombre del programa.
+   
+En vez de utilizar comandos en la terminal, se puede meter un cronómetro dentro de un programa:
+ 
+```cpp
+struct timeval stime, etime;
+
+gettimeofday(&stime,NULL);
+<code section>
+gettimeofday(&etime,NULL);
+
+elapsed_sec = (double)etime.tv_sec + (double)etime.tv_usec/1000000 - ((double)stime.tv_sec + (double)stime.tv_usec/1000000);
+```
+
+Esto es muy sencillo pero no es la opción más cómoda cuando estás trabajando con OpenMP. Aun así, si se utilizan programas paralelos OpenMP se puede utilizar:
+
+```cpp
+double stime, etime;
+
+stime = omp_get_wtime();
+<code section>
+etime = omp_get_wtime();
+
+elapsed_sec = etime - stime;
+```
+
+Aun así, si tenemos un programa grande, esto es incómodo ya que hay que eidtar el texto, decidir dónde poner medidas, recompilar...
+
+Para obtener la información temporal del programa sin actuar sobre él, se puede compilar con ```-fopenmp```.
+
+```
+gcc -O0 -fopenmp mul-sum-t.c -o mul-sum-t-0
+gcc -O1 -fopenmp mul-sum-t.c -o mul-sum-t-1
+gcc -O2 -fopenmp mul-sum-t.c -o mul-sum-t-2
+gcc -O3 -fopenmp mul-sum-t.c -o mul-sum-t-3
+```
+
+Aunque esto mida de manera muy correcta el tiempo de un programa, al buscar, obtener y calcular la información temporal, el programa tarda aproximadamente 5 veces más en ejecutarse. Para programas pequeños no está mal, pero para grandes es demasiado lento.
+
