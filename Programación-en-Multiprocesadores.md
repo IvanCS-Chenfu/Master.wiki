@@ -150,3 +150,26 @@ gcc -O3 -fopenmp mul-sum-t.c -o mul-sum-t-3
 
 Aunque esto mida de manera muy correcta el tiempo de un programa, al buscar, obtener y calcular la información temporal, el programa tarda aproximadamente 5 veces más en ejecutarse. Para programas pequeños no está mal, pero para grandes es demasiado lento.
 
+Problemas del "profiling" manual: hay muchas funciones, muchas rutas de ejecución, muchas regiones posibles y es dificil decidir donde medir (todo esto consume mucho tiempo).
+
+Debido a esto se puede utilizar la herramienta ```gprof``` para mostrar datos de las rutinas del programa sin necesidad de instrumentar manualmente el programa. Permite identificar las secciones del código que más tiempo consumen (para ver donde hay que optimizar más).
+
+Para utilizarlo hay que activar el profiling al compilar poniendo ```-pg```.
+
+```
+gcc -pg <program>.c -o <program>-gp
+```
+
+Se ejecuta normalmente generando los datos.
+
+```
+./<program>-gp
+```
+
+Después se analiza el ejecutable. Es necesario utilizar ```gprof``` para que los datos se encuentren en un idioma legible por el humano.
+```
+gprof <program>-gp > profile.txt
+```
+El archivo ```profile.txt``` contiende porcentaje de tiempo por función, tiempo acumulado, número de llamadas, tiempo por llamada, relaciones entre funciones en el call graph.
+
+
