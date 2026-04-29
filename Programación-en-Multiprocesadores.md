@@ -342,3 +342,66 @@ int main()
     }
 }
 ```
+
+### 2.2.3. Programación e Interacción entre Hilos
+Para compilar el programa se puede hacer de dos formas:
+
+- GCC
+```bash
+gcc -fopenmp -o prog prog.c
+```
+
+- Inter
+```bash
+icc -openmp -o prog prog.c
+```
+
+Antes de ejecutar es importante definir la variable de entorno ```export OMP_NUM_THREADS=<NUMERO>```. Si no está definida, el sistema decide.
+
+Las variables de entorno existentes son (útiles para experimentar el rendimiento sin recompilar):
+- ```OMP_NUM_THREADS```: Número de hilos.
+- ```OMP_DYNAMIC```: Si el sistema ajusta automáticamente los hilos.
+- ```OMP_SCHEDULE```: Cómo repartir iteraciones.
+- ```OMP_NESTED```: Permitir paralelismo anidado.
+
+Las funciones a utilizar son las siguientes:
+- ```omp_get_thread_num()```: ID del hilo.
+- ```omp_get_num_threads()```: Nº de hilos.
+- ```omp_set_num_threads(n)```: Fijar nº de hilos.
+
+- ```omp_set_schedule()```:
+- ```omp_get_schedule()```:
+- ```omp_in_parallel()```: Saber si estás en paralelo.
+
+- ```omp_get_wtime()```: Tiempo (para medir rendimiento).
+- ```omp_get_wtick()```: Resolución del reloj.
+
+(Control más fino, pero más complejo)
+- ```omp_init_lock()```: 
+- ```omp_destroy_lock()```:
+- ```omp_set_lock()```:
+- ```omp_unset_lock()```:
+
+
+En cuanto a la interacción entre hilos, todos los hilos acceden a las mismas variables globales y los hilos se comunican mediante las variables compartidas. Esto puede producir condiciones de carrera. Debido a eso se usa la sincornización (secciones críticas, variables atómicas, barreras...). Sin embargo, la sincronización es costosa, por lo que hay que usarla lo menos posible.
+
+El catálogo básico de OpenMP es el siguiente:
+- ```#pragma omp parallel```: Crea un equipo de threads.
+
+- ```#pragma omp for```: Divide bucles.
+- ```#pragma omp sections```: Divide bloques independientes.
+- ```#pragma omp single```: Solo un hilo ejecuta.
+- ```#pragma omp master```: Solo el hilo maestro ejecuta.
+- ```#pragma omp task```: Tareas dinámicas.
+
+- ```#pragma omp critical```: Exclusión mutua.
+- ```#pragma omp atomic```: Operación atómica.
+- ```#pragma omp barrier```: Todos esperan.
+
+- ```shared(var1,var2,...)```: Variables comunes.
+- ```private(var1,var2,...)```: Copia por hilo (sin inicializar).
+- ```firstprivate(var1,var2,...)```: Copia inicializada.
+- ```lastprivate(var1,var2,...)```: Guarda el último valor.
+- ```reduction(var1,var2,...)```: Acumulaciones seguras.
+
+
