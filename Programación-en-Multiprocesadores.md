@@ -8,6 +8,7 @@
 
 - [2. OpenMP](#2-OpenMP)
    - [2.1. Análisis de Rendimiento](#21-Análisis-de-Rendimiento)
+   - [2.2. Introducción a Programación OpenMP](#22-Introducción-a-Programación-OpenMP)
 
 # 1. Paralelismo con Threads
 ## 1.1. Exclusión Mutua
@@ -231,6 +232,8 @@ El comando ```likwid-perfctr -C N:0 -g MEM ./mmm2``` mide el ancho de banda de m
 
 El comando ```likwid-perfctr -C N:0 -g L2CACHE ./mmm2``` mide accesos y fallos de caché, y eficiencia en la jerarquía de la memoria. Puede ser también ```<L3CACHE>```.
 
+
+## 2.2. Introducción a Programación OpenMP
 
 
 
