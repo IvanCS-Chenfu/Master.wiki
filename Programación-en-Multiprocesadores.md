@@ -603,3 +603,84 @@ int main()
 ```
 
 ### 2.2.6. Paralelo VS WorkSharing
+
+- Paralelo: varios hilos ejecuten el mismo código dentro de un bloque
+```cpp
+#pragma omp parallel
+{
+    printf("Hola\n");
+}
+```
+
+- WorkSharing: reparte el trabajo entre hilos ya creados. Estos constructos normalmente no tienen una barrera al entrar pero si tienen una barrera implícita al salir (al escribir ```nowait``` después del ```#pragma omp ...``` se puede eliminar la barrera.
+
+Los ejemplos de "WorkSharing" son los siguientes:
+
+```cpp
+#pragma omp for
+#pragma omp sections
+#pragma omp single
+#pragma omp task
+```
+
+A continuación hablaremos de los bucles.
+
+Se reparten las iteraciones de un bucle entre hilos de un equipo. ```i``` se hace privada para cada hilo. Se pueden combinar con ```#pragma omp parallel for```.
+
+```cpp
+#pragma omp parallel
+{
+    #pragma omp for
+    for (i = 0; i < N; i++) {
+        compute(i);
+    }
+}
+```
+
+La cláusula ```schedule(...)``` se utiliza así: ```#pragma omp parallel for schedule(static)```. 
+
+- Con ```schedule(static)``` (por defecto) divide las iteraciones bucle en bloques seguidos y se le asigna un bloque a cada thread. Se puede escribir ```schedule(static, chunk)``` siendo ```chunk``` el número de iteraciones por bloque.
+
+- Con ```schedule(dynamic, chunk)``` cada hilo realiza ```chunk``` iteraciones y cuando las termina obtiene las próximas ```chunk``` iteraciones disponibles.
+
+- Con ```schedule(guided, chunk)``` también es dinámico, pero empieza con bloques grandes y va reducioendo el tamaño de los bloques. Reduce el overhead al principio y mejjora el balanceo final.
+
+- Con ```schedule(runtime)``` el reparto no se decide en el código, sino con la variable entorno ```OMP_SCHEDULE``` (ejemplo: ```export OMP_SCHEDULE="dynamic,4"```.
+
+- Con ```schedule(auto)``` el runtime decide que planificación usar.
+
+En caso de bucles anidados, ```#pragma omp parallel for``` solo paraleliza el bucle que tiene debajo. Para combinar ambos bulces (o más) deberemos poner ```collapse(<n>)```.
+
+```cpp
+#pragma omp parallel for collapse(2)
+for (i = 0; i < N; i++)
+    for (j = 0; j < M; j++)
+        A[i][j] = i * M + j;
+```
+
+Para realizar una reducción de lo calculado en un bucle por varios hilos, es fácil utilizando ```reduction(op:list)```. El comando ```reduction(+:ave)``` crea una variable ```ave_i``` privada por cada hilo la cual está inicializada en el valor neutro de la suma (0). Cada hilo realiza su suma privada (con sus iteraciones del bucle) y finalmente, tras un barrier, suma todas las variables ```ave_i``` en la variable ```ave```.
+
+```cpp
+double ave = 0.0, A[MAX];
+int i;
+
+#pragma omp parallel for reduction(+:ave)
+for (i = 0; i < MAX; i++) {
+    ave += A[i];
+}
+
+ave = ave / MAX;
+```
+
+Las opciones son las siguientes:
+```cpp
+reduction(+:sum)
+reduction(*:prod)
+reduction(-:res)
+reduction(&:mask)
+reduction(|:mask)
+reduction(^:mask)
+reduction(max:maxval)
+reduction(min:minval)
+```
+
