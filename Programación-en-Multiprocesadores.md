@@ -684,3 +684,61 @@ reduction(max:maxval)
 reduction(min:minval)
 ```
 
+Finalmente tenemos las barreras. Se pueden poner con ```#pragma omp barrier``` y también exísten las barreras implícitas (por ejemplo después del bloque ```#pragma omp for``` (esta se puede eliminar con ```#pragma omp for nowait```):
+
+```cpp
+#pragma omp parallel shared(A,B,C) private(id)
+{
+    id = omp_get_thread_num();
+    A[id] = compute1(id);
+
+    #pragma omp barrier
+
+    #pragma omp for
+    for (i = 0; i < N; i++) {
+        C[i] = compute2(i, A);
+    }
+
+    #pragma omp for nowait
+    for (i = 0; i < N; i++) {
+        B[i] = compute3(i, C);
+    }
+
+    A[id] = compute4(id);
+}
+```
+
+### 2.2.7. Uso de 1 solo Hilo
+El constructo ```master``` indica que un bloque solo lo ejecuta el hilo maestro, es decir, normalmente el hilo con ID 0. Este comando no tiene barrera implícita, los hilos que no sean máster saltarán a la siguiente instrucción.
+
+```cpp
+#pragma omp parallel
+{
+    compute();
+
+    #pragma omp master
+    {
+        compute_single();
+    }
+
+    #pragma omp barrier
+
+    compute2();
+}
+```
+
+El constructo ```single``` también hace que solo un hilo ejecute un bloque, pero no tiene por qué ser el maestro. El hilo que ejecuta el bloque es generalmente el primero en llegar. Además, ```single``` si tiene barrera implícita al final (se puede eliminar con ```nowait```).
+
+```cpp
+#pragma omp parallel
+{
+    compute();
+
+    #pragma omp single
+    {
+        compute_single();
+    }
+
+    compute2();
+}
+```
