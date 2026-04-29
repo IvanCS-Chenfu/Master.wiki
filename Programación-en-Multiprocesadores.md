@@ -234,7 +234,111 @@ El comando ```likwid-perfctr -C N:0 -g L2CACHE ./mmm2``` mide accesos y fallos d
 
 
 ## 2.2. Introducción a Programación OpenMP
+### 2.2.1. Introducción
+
+OpenMP es un modelo de programación paralela para sistemas de memoria compartida (varios hilos pueden trabajar al mismo tiempo y acceder a una misma zona de memoria común).
+
+La idea es facilitar la escritura de programas multihilo en C/C++ mediante tres elementos:
+
+- Directivas de Compilador: indican al compilador que cierta parte del código debe ejecutarse en paralelo.
+
+```cpp
+#pragma omp ...
+```
+
+- Fichero que contiene las funciones de la biblioteca OpenMP:
+
+```cpp
+#include <omp.h>
+```
+
+- Variables entorno como:
+```bash
+OMP_NUM_THREADS
+```
+
+Para saber que versión de "OpenMP" soporta el compilador:
+```bash
+echo | cpp -fopenmp -dM ! grep -i open
+```
+
+La salida dada será algo como ```#define _OPENMP 201511``` significando esto que el compilador soporta OpenMP de noviembre de 2015. Las versiones se pueden ver en [https://www.openmp.org/](https://www.openmp.org/)
+
+<p align="center">
+   <img height="300" alt="image" src="https://github.com/user-attachments/assets/72770367-2264-498f-8c17-cde5381c70f2" />
+</p>
+
+### 2.2.2. Modelo de Ejecución "Fork-Join"
+OpenMP usa un modelo llamado fork-join.
+
+Al principio, el programa empieza con un solo hilo llamado "master thread". Cuando el programa llega a una reción paralela, ocurre el fork (el hilo maestro crea equipo de hilos)
+
+```cpp
+#pragma omp parallel
+{
+   /* REGIÓN PARALELA */
+}
+```
+
+Cuando termina la región paralela ocurre el "join" (los hilos se sincronizan y vuelve a continuar solo el hilo maestro). Al final de cada bloque hay una barrera implícita (todos los hilos deben terminar antes de que el programa continue.
+
+<p align="center">
+   <img height="350" alt="image" src="https://github.com/user-attachments/assets/2611b601-766c-49f7-9d23-6056ad9292fc" />
+</p>
 
 
+Todos los hilos pertenecen al mismo proceso por lo que comparten el mismo espacio de direcciones. Esto significa que pueden acceder a variables globales o compartidas. Sin embargo, cada hilo también puede tener sus propias variables privadas. Esto es fundamental porque si varios hilos modifican la misma variable compartida sin control, aparecen condiciones de carrera.
 
+<p align="center">
+   <img height="400" alt="image" src="https://github.com/user-attachments/assets/a66daea7-4be1-4dd6-975e-9ceb7ba493aa" />
+</p>
 
+La sintaxis básica de OpenMP es la siguiente:
+
+```cpp
+#pragma omp construct [clause ...]
+{
+   ...
+}
+```
+
+Por ejemplo (crear región paralela con 4 hilos):
+
+```cpp
+#pragma omp parallel num_threads(4)
+{
+   ...
+}
+```
+
+<p align="center">
+   <img height="400" alt="image" src="https://github.com/user-attachments/assets/cd609cd2-c343-4d61-a11b-1d3d456a6226" />
+</p>
+
+Un ejemplo sería el siguiente.
+- Secuencial:
+
+```cpp
+int main()
+{
+    int ID = 0;
+    printf("hello(%d)", ID);
+    printf("world(%d)\n", ID);
+}
+```
+
+- Paralelo:
+
+```cpp
+#include <omp.h>
+
+int main()
+{
+    #pragma omp parallel num_threads(4)
+    {
+        int ID = omp_get_thread_num();
+        printf("hello(%d)", ID);
+        printf("world(%d)\n", ID);
+    }
+}
+```
