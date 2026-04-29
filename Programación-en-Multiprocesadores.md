@@ -359,10 +359,13 @@ icc -openmp -o prog prog.c
 Antes de ejecutar es importante definir la variable de entorno ```export OMP_NUM_THREADS=<NUMERO>```. Si no está definida, el sistema decide.
 
 Las variables de entorno existentes son (útiles para experimentar el rendimiento sin recompilar):
-- ```OMP_NUM_THREADS```: Número de hilos.
+- ```OMP_NUM_THREADS <num>```: Número de hilos.
 - ```OMP_DYNAMIC```: Si el sistema ajusta automáticamente los hilos.
-- ```OMP_SCHEDULE```: Cómo repartir iteraciones.
+- ```OMP_SCHEDULE [<modo>,<num>]```: Cómo repartir iteraciones (<modo> puede ser: static, dynamic, guided, auto).
 - ```OMP_NESTED```: Permitir paralelismo anidado.
+- ```OMP_STACKSIZE <size>[B|K|M|G]```: Controla el tamaño de la pila de los hilos creados por OpenMP.
+- ```OMP_WAIT_POLICY ACTIVE|PASSIVE```: Indica qué hacen los hilos cuando están esperando en una barrera o bloqueo ("espera activa": consume CPU pero reaccione más rápido. "espera pasiva": consume menos CPU, pero tarda más en reaccionar).
+- ```OMP_PROC_BIND true|false```: INdica si los hilos se fijan a procesadores concretos. Si está activo, el runtime no mueve los hilos entre porcesadores (puede mejorar el rendimiento porque mantiene mejor la localidad de caché).
 
 Las funciones a utilizar son las siguientes:
 - ```omp_get_thread_num()```: ID del hilo.
@@ -404,4 +407,73 @@ El catálogo básico de OpenMP es el siguiente:
 - ```lastprivate(var1,var2,...)```: Guarda el último valor.
 - ```reduction(var1,var2,...)```: Acumulaciones seguras.
 
+### 2.2.4. Variables
 
+Las variables pueden ser compartidas o privadas:
+
+<p align="center">
+   <img height="250" alt="image" src="https://github.com/user-attachments/assets/1674537f-1daf-473c-b80b-27be8918873e" />
+</p>
+
+Teniendo dos ficheros (donde uno llama a otro), las variables ```A```, ```index``` y ```count``` son comparitdas, mientras que ```temp``` es privada. ```count``` es compartida ya que al ser "static", no se crea una copia nueva por llamada.
+
+Esto se puede cambiar poniendo:
+```cpp
+#pragma omp parallel shared(a)
+```
+
+o
+
+```cpp
+#pragma omp parallel private(b)
+```
+
+Por ejemplo (cada hilo obtiene su copia de ```b```):
+
+```cpp
+int b = 10;
+
+#pragma omp parallel private(b)
+{
+    printf("%d\n", b);
+}
+```
+
+Esta copia no se inicializa con el valor original, por lo que en el ejemplo tiene una valor indefinido. Para que se inicialice utilizaremos ```#pragma omp parallel firstprivate(c)```:
+
+```cpp
+int c = 3;
+
+#pragma omp parallel firstprivate(c)
+{
+    // cada hilo tiene c = 3
+}
+```
+
+Para devolver el valor tras la región paralela utilizamos ```#pragma omp parallel for lastprivate(i)```. Cada hilo tiene una copia privada de ```i```, pero al final se copia hacia fuera el valor correspondiente a la última iteración lógica del bucle (no la del último hilo).
+
+Se puede cambiar la política por defecto con ```#pragma omp parallel default(shared|shared|none)```.
+
+Ejemplos:
+
+```cpp
+void func()
+{
+    int a = 0;
+    float b = 1.5;
+    int c = 3;
+
+    #pragma omp parallel shared(a) private(b) firstprivate(c)
+    {
+        // each thread can access to "a"
+        // each thread has its own copy of "b" (undefined)
+        // each thread has its own copy of "c" (c=3)
+    }
+
+    // "c" is 3 here again
+}
+```
+
+<p align="center">
+   <img height="400" alt="image" src="https://github.com/user-attachments/assets/44af975b-b254-474c-bf8f-eab3f24ac883" />
+</p>
