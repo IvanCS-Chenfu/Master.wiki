@@ -477,3 +477,128 @@ void func()
 <p align="center">
    <img height="400" alt="image" src="https://github.com/user-attachments/assets/44af975b-b254-474c-bf8f-eab3f24ac883" />
 </p>
+
+### 2.2.5. Sincronización
+
+Consiste en llevar a uno o a varios hilos a un punto conocido y controlado de la ejecución. Sirve para respetar las dependencias de datos.
+
+Hay que evitar la condición de carrera. Las dos formas más comunes son las barreras y los mutex.
+
+- Condición de Carrera: no se sabe el valor de "a".
+
+```cpp
+#include <stdio.h>
+#include <omp.h>
+
+void main() {
+    int a;
+    a = 0;
+
+    #pragma omp parallel
+    {
+        a = a + omp_get_thread_num();
+    }
+
+    printf("%d\n", a);
+}
+```
+
+- Secciones Críticas: Los hilos esperan su turno. Esto reduce el paralelismo.
+
+```cpp
+#include <stdio.h>
+#include <omp.h>
+
+void main() {
+    int a;
+    a = 0;
+
+    #pragma omp parallel
+    {
+        #pragma omp critical 
+        a = a + omp_get_thread_num();
+    }
+
+    printf("%d\n", a);
+}
+```
+
+Existen varios tipos de sincronización:
+
+- Alto nivel: ```critical``` (solo un hilo entra a un bloque), ```atomic``` (protege una actualización simple de memoria), ```barrier``` (todos los hilos esperan), y ```ordered``` (fuerza orden secuencial en ciertas partes de un bucle).
+- Bajo nivel: ```flush``` (fuerza coherencia/visibilidad de memoria) y ```locks``` (bloqueos explícitos con funciones como ```omp_set_lock()``` y ```omp_unset_lock()```).
+
+Ejemplos:
+
+- Sección Crítica: ```res``` es compartida.
+```cpp
+float res;
+
+#pragma omp parallel
+{
+    float B;
+    int i, id, nth;
+
+    id = omp_get_thread_num();
+    nth = omp_get_num_threads();
+
+    for (i = id; i < niters; i += nth) {
+        B = job(i);
+
+        #pragma omp critical
+        res += consume(B);
+    }
+}
+```
+- Función Atómica: también da exclusión mutua, pero solo para una operación simple sobre memoria.
+
+```cpp
+double X = 0.0;
+
+#pragma omp parallel
+{
+    double B;
+    int tmp;
+
+    B = doit();
+    tmp = calc(B);
+
+    #pragma omp atomic
+    X += func(tmp);
+}
+```
+
+- Barrera: Espera a que todos los hilos lleguen.
+
+```cpp
+#pragma omp parallel
+{
+    int ID = omp_get_thread_num();
+
+    A[ID] = calc1(ID);
+
+    #pragma omp barrier
+
+    B[ID] = calc2(ID, A);
+}
+
+- Código Erróneo: ```iam``` es compartida.
+
+```cpp
+#include <stdio.h>
+#include <omp.h>
+
+int main()
+{
+    int iam;
+
+    #pragma omp parallel
+    {
+        iam = omp_get_thread_num();
+
+        #pragma omp critical
+        printf("Hello from %d\n", iam);
+    }
+}
+```
+
