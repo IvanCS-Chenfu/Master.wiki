@@ -602,3 +602,4 @@ int main()
 }
 ```
 
+### 2.2.6. Paralelo VS WorkSharing
