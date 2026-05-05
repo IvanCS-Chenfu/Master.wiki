@@ -9,6 +9,7 @@
 - [2. OpenMP](#2-OpenMP)
    - [2.1. Análisis de Rendimiento](#21-Análisis-de-Rendimiento)
    - [2.2. Introducción a Programación OpenMP](#22-Introducción-a-Programación-OpenMP)
+   - [2.3. Tareas OpenMP](#23-Tareas-OpenMP)
 
 # 1. Paralelismo con Threads
 ## 1.1. Exclusión Mutua
@@ -742,3 +743,6 @@ El constructo ```single``` también hace que solo un hilo ejecute un bloque, per
     compute2();
 }
 ```
+
+
+## 2.3. Tareas OpenM
