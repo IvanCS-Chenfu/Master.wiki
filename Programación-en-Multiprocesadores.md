@@ -766,4 +766,51 @@ Las desventajas son:
 - Crear tareas tiene más sobrecarga que repartir un bucle con ```#pragma omp for```. Conviene crear tareas extremadamente pequeñas.
 - Sincronizar tareas o intercambiar datos entre ellas puede ser más dificil que en paralelismo de bucles.
 
+Ejemplo donde no se puede utilizar  ```#pragma omp for```:
 
+```cpp
+node *p = head;
+
+while (p) {
+    process(p);
+    p = p->next;
+}
+```
+
+No se puede utilizar ```#pragma omp for``` ya que no se sabe cuantas iteraciones tiene el bucle. Para ello se tendría que hacer un contador y utilizar un array (el cual es iterable) en vez de un puntero.
+
+```cpp
+node *p = head;
+
+while (p!=NULL)
+{
+   p = p->next;
+   count++;
+}
+
+
+p = head;
+for (i=0; i<count; i++)
+{
+   parr[i] = p;
+   p = p->next;
+}
+
+
+#pragma omp parallel for
+for (i=0; i<count; i++)
+{
+   process(parr[i]);
+}
+```
+
+Una terea en OpenMP es una unidad independiente de trabajo (no es lo mismo que hilo). Si tienes 4 hilos y 100 tareas, los hilos van tomando tareas de una cola ejecitándolas poco a poco. 
+
+Una tarea tine 2 cosas:
+- Código a ejecutar.
+- Entorno de datos: las variables que necesita y si son compartidas o privadas.
+
+Lo normal es crear una región paralela con ```#pragma omp parallel``` y usar una región simple ```#pragma omp single``` para que un solo hilo genere las tareas. Las tareas creadas se colocan en una cola perteneciente al equipo de hilos. Finalmente el planigicador de tareas de OpenMP asigna esas tareas a los distintos hilos.
+
+
+### 2.3.2. Sincronización
