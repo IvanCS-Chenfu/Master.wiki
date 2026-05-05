@@ -924,6 +924,9 @@ void foo() {
     }
 }
 ```
+
+### 2.3.3. Dependencias
+
 La cáusula "depend" ```#pragma omp task depend(dependence-type: variable-list)``` indica como una tarea usa una variale. Por ejemplo, la siguiente tarea se ejecutará solo si la tarea anterior tiene ```depend(out:x)```.
 
 ```cpp
@@ -988,4 +991,137 @@ Usar dependencias en vez de barreras, reduce el tiempo:
 
 <p align="center">
    <img width="939" height="542" alt="image" src="https://github.com/user-attachments/assets/0a203c1d-56df-4e30-8c03-40ad8450ad3f" />
+</p>
+
+### 2.3.4. Listas Enlazadas
+
+En el ejemplo de lista enlazada del principio:
+```cpp
+node *p = head;
+while (p)
+{
+    process(p);
+    p = p->next;
+}
+```
+
+se podrá paralelizar creando una tarea por proceso en la cual cada tarea reciba su propia copia del valor actual de ```p``` en el momento que se crea la tarea. Esto se hace con ```firstprivate(p)```.
+```cpp
+node *p;
+
+#pragma omp parallel
+{
+    #pragma omp single
+    {
+        p = head;
+        while (p)
+        {
+            #pragma omp task firstprivate(p)
+            {
+                process(p);
+            }
+
+            p = p->next;
+        }
+    }
+}
+```
+
+Siendo:
+- Bloque 1: inicializar ```p```.
+- Bloque 2: crear tarea.
+- Bloque 3: actualizar ```p```.
+
+El cronograma sería el siguiente:
+
+<p align="center">
+   <img width="558" height="575" alt="image" src="https://github.com/user-attachments/assets/d7a3aba3-854c-4b90-84cb-3eaa9132b7a1" />
+</p>
+
+### 2.3.5. Bucles
+Se pueden paralelizar bucles usando tareas con ```#pragma omp taskloop```. Divide las iteraciones de un bucle en distintas tareas. La cláusula ```grainsize(num)``` controla el tamaño de cada tarea (los "chuncks" tienen entre ```num``` y ```2*num``` iteraciones). La cláusula ```num_tasks(num)``` intenta dividir el bucle en ```num``` tareas.
+
+Ejemplo:
+```cpp
+int x = 0;
+int T = 16, N = 1024;
+
+#pragma omp parallel num_threads(T)
+{
+    #pragma omp single   // Solo un hilo crea las tareas del bucle.
+    #pragma omp taskloop
+    for (i = 0; i < N; i++) {
+        #pragma omp atomic
+        x = x + 1;
+    }
+}
+```
+
+Para usar las cláusulas se hace de la siguiente manera:
+```cpp
+int TS = 1024;
+
+#pragma omp parallel
+#pragma omp single
+#pragma omp taskloop grainsize(TS)
+for (i = 0; i < N; i++) 
+{
+    A[i] = A[i] * B[i];
+}
+```
+
+```cpp
+int NT = 4 * omp_get_num_threads();
+
+#pragma omp parallel
+#pragma omp single
+#pragma omp taskloop num_tasks(NT)
+for (i = 0; i < N; i++)
+{
+    A[i] = A[i] * B[i];
+}
+```
+
+### 2.3.5. Arquitectura NUMA
+
+NUMA: Non-Uniform Memory Access (Acceso a Memoria no Uniforme).
+
+Aunque en C++ veamos un único espacio de direcciones ```double A[N];``` físicamente la memoria puede estar distribuida entre varios bancos o nodos NUMA.
+
+Si tenemos solo un hilo ejecutando el bucle. Ese hilo inicializa todo el array ```A```.
+
+```cpp
+int main()
+{
+    int i;
+    double A[N];
+
+    for (i = 0; i < N; i++)
+        A[i] = 0.0;
+}
+```
+Aquí aparece la política "first touch```: una página de memoria se asigna físicamente al nodo NUMA del hilo que la tocapor primera vez (hacer el primer acceso que fuerza su asignación real).
+
+<p align="center">
+   <img width="410" height="469" alt="image" src="https://github.com/user-attachments/assets/b7d9d6ab-0329-47cc-9e63-308dba51b9dd" />
+</p>
+
+Si estamos en un código en paralelo (por ejemplo, con 2 hilos):
+
+```cpp
+int main()
+{
+    int i;
+    double A[N];
+
+    #pragma omp parallel for
+    for (i = 0; i < N; i++)
+        A[i] = 0.0;
+}
+```
+
+la política "first touch" hace que como cada hilo hace la mitad de las iteraciones, uno hilo inicializa la primera mitad y otro la otra mitad. Cada página de memoria se asigna al nodo NUMA del hilo que la inicializó por primera vez.
+
+<p align="center">
+   <img width="410" height="469" alt="image" src="https://github.com/user-attachments/assets/1a74f646-7a03-49d6-a0eb-21530f79c6a2" />
 </p>
