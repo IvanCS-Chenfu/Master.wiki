@@ -745,4 +745,4 @@ El constructo ```single``` también hace que solo un hilo ejecute un bloque, per
 ```
 
 
-## 2.3. Tareas OpenM
+## 2.3. Tareas OpenMP
