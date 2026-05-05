@@ -746,3 +746,24 @@ El constructo ```single``` también hace que solo un hilo ejecute un bloque, per
 
 
 ## 2.3. Tareas OpenMP
+### 2.3.1. Introducción
+Las tareas sirven para paralelizar programas donde el trabajo no encaja bien en un ```for``` clásico (listas enlazadas, árboles, algoritmos recursivos...). En OpenMP se escribe con ```#pragma omp task```.
+
+El constructor "Task" permite paralelizar código irregular (no se conoce el número de iteraciones o cada iteración tiene una estructura diferente). Varios códigos irregulares son:
+- Recorrer una lista enlazada.
+- Recorrer un árbol.
+- Ejecutar llamadas recursivas.
+- Resolver un problema tipo Fibonacci o Sudoku.
+- Procesar estructuras de datos irregulares.
+
+La idea es que cuando un hilo encuentre ```#pragma omp task```, se crea una tarea. Esta tarea se puede ejecutar en el momento o quedar pendiente para que el sistema de ejecución de OpenMP la asigne más tarde a algún hilo disponible.
+
+Las ventajas son:
+- No hace falta saber de antemano cuántas tareas se crearán (útil en estructuras dinámicas como listas o árboles).
+- Las tareas ofrecen un balanceo de carga automático. Si un hilo acaba su trabajo antes que otro, puede tomar otra tarea pendiente de la cola.
+
+Las desventajas son:
+- Crear tareas tiene más sobrecarga que repartir un bucle con ```#pragma omp for```. Conviene crear tareas extremadamente pequeñas.
+- Sincronizar tareas o intercambiar datos entre ellas puede ser más dificil que en paralelismo de bucles.
+
+
