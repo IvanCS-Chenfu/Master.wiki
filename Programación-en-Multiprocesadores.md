@@ -812,5 +812,180 @@ Una tarea tine 2 cosas:
 
 Lo normal es crear una región paralela con ```#pragma omp parallel``` y usar una región simple ```#pragma omp single``` para que un solo hilo genere las tareas. Las tareas creadas se colocan en una cola perteneciente al equipo de hilos. Finalmente el planigicador de tareas de OpenMP asigna esas tareas a los distintos hilos.
 
+La sintaxis de las tareas es la siguiente:
+```cpp
+#pragma omp task [clause ...]
+{
+    process(p);
+}
+```
+
+OpenMP decidirá cuando ejecutar dicha tarea. Puede ejecutarla inmediatamente el mismo hilo que la creó, o puede dejarla pendiente para que otro hilo la ejecute después (el orden no es determinista).
 
 ### 2.3.2. Sincronización
+La finalización de tareas se puede forzar mediante sincronización. Hay dos mecanimso importantes:
+- Barreras ```#pragma omp barrier```: Barrera para todos los hilos de la región paralela. Las tareas pendientes deben completarse antes de que los hilos puedan superar ciertos puntos de la sincronización.
+- Esperas de Tareas ```#pragma omp taskwait```: El hilo que ejecuta esa linea espera a que terminen las tareas hijas que ha creado previamente.
+
+Ejemplo usando barrera: Se crea una región paralela, pero un solo hilo crea las tareas. Después de ```#pragma omp single``` hay una barrera implícita y los otros hilos se quedan bloqueados hasta que el hilo "single" termine. Las tareas creadas por el hilo "single" son realizadas o por él mismo o por los otros hilos que estan "bloqueados".
+
+```cpp
+#pragma omp parallel
+{
+    #pragma omp single
+    {
+        printf("A");
+
+        #pragma omp task
+        printf("T1");
+
+        #pragma omp task
+        printf("T2");
+
+        printf("B");
+    }
+}
+```
+
+Posibles salidas: ```A, B, T1, T2```, ```A, B, T2, T1```, ```A, T1, T2, B```, y ```A, T2, T1, B```. 
+
+Ejemplo usando ```taskwait```: El hilo "single" espera hasta que los demás hilos realicen las tareas que él mismo ha creado.
+
+```cpp
+#pragma omp parallel
+{
+    #pragma omp single
+    {
+        printf("A");
+
+        #pragma omp task
+        printf("T1");
+
+        #pragma omp task
+        printf("T2");
+
+        #pragma omp taskwait
+
+        printf("B");
+    }
+}
+```
+
+Posibles salidas: ```A, T1, T2, B```, y ```A, T2, T1, B```. 
+
+En cuanto al uso de variables de las tareas, dependiendo de donde se declaren las variables (globales, fuera de la zona paralela, dentro de la zona paralela, dentro de la tarea...) y de si la zona paralela contempla dichas variables como ```shared()``` o ```private()```, la tarea tendrá variables privadas o compartidas:
+
+```cpp
+int a = 1;
+
+void foo() 
+{
+    int b = 2, c = 3;
+
+    #pragma omp parallel shared(b) private(c)
+    {
+        int d = 4;
+
+        #pragma omp task
+        {
+            int e = 5;
+
+            // a is shared      (value: 1)
+            // b is shared      (value: 2)
+            // c is private     (value: 0 / undefined)
+            // d is private     (value: 4)
+            // e is private     (value: 5)
+        }
+    }
+}
+```
+
+Muchas veces las variables necesitadas dentro de una tarea son obtenidas en otras tareas. Debido a esto habrá que poner alguna especie de barrera entre unas tareas y otras (hasta que no se ejecuten las primeras tareas, no se realiza la siguiente):
+
+```cpp
+void foo() {
+    int a, b = 2, c = 3;
+
+    #pragma omp parallel
+    {
+        #pragma omp single
+        {
+            #pragma omp task
+            b = b + 7;
+
+            #pragma omp task
+            c = c + 4;
+
+            // algún tipo de barrera como #pragma omp taskwait (no se crea la tarea de abajo hasta que se hagan las de arriba)
+
+            #pragma omp task
+            a = b + c;
+        }
+    }
+}
+```
+La cáusula "depend" ```#pragma omp task depend(dependence-type: variable-list)``` indica como una tarea usa una variale. Por ejemplo, la siguiente tarea se ejecutará solo si la tarea anterior tiene ```depend(out:x)```.
+
+```cpp
+#pragma omp task depend(in:x)
+{
+    a = x + 7;
+}
+```
+
+Esta tarea produce un nuevo valor de ```x```, por lo que se muestra con ```depend(out:x)``` para que justo después se realicen tareas que necesiten ```x```.
+
+```cpp
+#pragma omp task depend(out:x)
+{
+    x = 1;
+}
+```
+
+Finalmente la cláusula ```depend(inout:x)``` es aquella que necesita leer ```x``` y escribe sobre ```x```:
+```cpp
+#pragma omp task depend(inout:x)
+{
+    x++;
+}
+```
+
+Ejemplo:
+```cpp
+int main() 
+{
+    int x, y;
+
+    #pragma omp parallel num_threads(10)
+    {
+        #pragma omp single nowait
+        {
+            #pragma omp task depend(out:x) // task1
+            {
+                x = 1;
+            }
+
+            #pragma omp task depend(in:x) depend(out:y) // task2
+            {
+                y = x + 1;
+            }
+
+            #pragma omp task depend(inout:x) // task3
+            {
+                x++;
+            }
+
+            #pragma omp task depend(in:x,y) // task4
+            {
+                printf("task4 (x+y): %d\n", x + y);
+            }
+        }
+    }
+}
+```
+
+Usar dependencias en vez de barreras, reduce el tiempo:
+
+<p align="center">
+   <img width="939" height="542" alt="image" src="https://github.com/user-attachments/assets/0a203c1d-56df-4e30-8c03-40ad8450ad3f" />
+</p>
