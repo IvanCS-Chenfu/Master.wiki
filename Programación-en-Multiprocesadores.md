@@ -1199,4 +1199,83 @@ gcc -O2 -mavx2 code.c -o code
 gcc -O2 -mavx512f code.c -o code
 ```
 
+En cuanto a la memoria, normalmente los primeros elementos del array se encuentran en direcciones inferiores. En esta representación, la memoria menor se encontrará a la izquierda (forma de representarlo):
+
+<p align="center">
+   <img width="640" height="108" alt="image" src="https://github.com/user-attachments/assets/7dd64288-01d2-4d80-9339-25d9dbfccc49" />
+   <img width="558" height="111" alt="image" src="https://github.com/user-attachments/assets/ab510b5c-ca24-4365-b16b-b18f94717101" />
+</p>
+
+Los registros AVX tienen 256 bits. Los tipos de datos usando intrinsics, se representan con:
+```cpp
+__m256 f;    // float (32 bits cada uno): 256 / 32 = 8 números
+__m256 d;    // double (64 bits cada uno): 256 / 64 = 4 números
+__m256 i;    // enteros (pueden ser de 8, 16, 32 y 64 bits):  32, 16, 8, o 4 números
+```
+
+<p align="center">
+   <img width="737" height="225" alt="image" src="https://github.com/user-attachments/assets/97667c2b-9610-46dd-b7d1-a0bc7a3ef4c7" />
+</p>
+
+Las instrucciones tienen la siguiente sintaxis:
+```cpp
+_mm_<intrin_op>_<suffix>   // En SSE
+_mm256_<intrin_op>_<suffix>   // En AVX
+_mm512_<intrin_op>_<suffix>   // En AVX-512
+```
+
+Las operaciones pueden ser: ```load```, ```add```, ```mul```, ```set```, etc.
+
+Ejemplos:
+```cpp
+// a[] must be 16-byte aligned
+float a[4] = {1.0, 2.0, 3.0, 4.0};
+__m128 t = _mm_load_ps(a);    // ps: packed (vector), single precision (float)
+
+// a[] must be 32-byte aligned
+double a[4] = {1.0, 2.0, 3.0, 4.0};
+__m256d t = _mm256_load_pd(a);    // pd: packed (vector), double precision (double)
+```
+
+Existen instrinsics nativos: directamente una instrucción en ensamblador:
+```cpp
+_mm_load_ps()       // movaps
+_mm_add_ps()        // addps
+_mm_mul_pd()        // mulpd
+_mm256_load_pd()    // vmovapd
+_mm256_add_pd()     // vaddpd
+_mm256_mul_pd()     // vmulpd
+```
+
+Existien intrinsics multi instrucciones: varias instrucciones en ensamblador:
+```cpp
+_mm_set_ps()
+_mm_set1_ps()
+_mm256_set_pd()
+_mm256_set1_pd()
+```
+
+Macros y Helpers: Funciones auxiliares para operaciones más complejas (reordenar elementos dentro de registros vectoriales, trasponer matrices pequeñas, construir máscaras de permutación...)
+```cpp
+_MM_TRANSPOSE4_PS()
+_MM_SHUFFLE()
+```
+
+Para los datos, el alineamiento importa, la dirección de memoria de un dato debe ser múltiplo de cierto tamaño.
+```cpp
+float A[N] __attribute__((aligned(16)));   // Para SSE
+float A[N] __attribute__((aligned(32)));   // Para AVX
+float A[N] __attribute__((aligned(64)));   // Para AVX-512
+```
+
+Para reservar un array de float, lo habitual es:
+```cpp
+A = (float *) malloc(N * sizeof(float));
+```
+Para que esté alineada, usaremos
+```cpp
+posix_memalign((void **)&A, 16, N * sizeof(float));   // Para SSE
+posix_memalign((void **)&A, 32, N * sizeof(double));  // Para AVX
+posix_memalign((void **)&A, 64, N * sizeof(double));  // Para AVX-512
+```
 
