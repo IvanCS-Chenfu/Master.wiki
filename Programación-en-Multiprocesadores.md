@@ -1235,6 +1235,8 @@ __m128 t = _mm_load_ps(a);    // ps: packed (vector), single precision (float)
 // a[] must be 32-byte aligned
 double a[4] = {1.0, 2.0, 3.0, 4.0};
 __m256d t = _mm256_load_pd(a);    // pd: packed (vector), double precision (double)
+
+// se puede cargar un escalar con ss: el vector queda {1.0, 0, 0, 0}
 ```
 
 Existen instrinsics nativos: directamente una instrucción en ensamblador:
@@ -1279,3 +1281,96 @@ posix_memalign((void **)&A, 32, N * sizeof(double));  // Para AVX
 posix_memalign((void **)&A, 64, N * sizeof(double));  // Para AVX-512
 ```
 
+Para cargar datos, pueden estar alineados o no:
+- En SSE:
+Si ```p``` es un puntero al primer dato de 4 valores (float) consecutivos y la dirección está alineado a 16 bytes, se carga con:
+```cpp
+__m128 a = _mm_load_ps(p);
+```
+Si ```p``` no está alineada a 16 bytes: esto puede ser más costoso porque la CPU tendrá que hacer más trabajo.
+```cpp
+__m128 a = _mm_loadu_ps(p);
+
+```
+- En AVX:
+Si ```p``` es un puntero al primer dato de 4 valores (double) consecutivos y la dirección está alineado a 32 bytes, se carga con:
+```cpp
+__m256d a = _mm256_load_pd(p);
+```
+Si ```p``` no está alineada a 32 bytes: esto puede ser más costoso porque la CPU tendrá que hacer más trabajo.
+```cpp
+__m256d a = _mm256_loadu_pd(p);
+```
+
+Cargar un escalar con ```ss``` no requiere ningún alineamiento.
+
+Se puede crear la variable SIMD sin utilizar otras variables escalares, sino constantes:
+
+<p align="center">
+   <img width="901" height="479" alt="image" src="https://github.com/user-attachments/assets/b19c5c4e-6d0e-42e8-8fa4-0f471e0ca8a0" />
+</p>
+
+Se pueden realizar operaciones aritméticas con variables SIMD con:
+```cpp
+__m128 c = _mm_add_ps(a,b)
+__m256d c = _mm256_add_pd(a,b)
+
+__m128 c = _mm_sub_ps(a,b)
+__m256d c = _mm256_sub_pd(a,b)
+
+__m128 c = _mm_mul_ps(a,b)
+__m256d c = _mm256_mul_pd(a,b)
+```
+
+Ejemplos:
+Quiero simplificar esto:
+```cpp
+void addindex(float *x, int n)
+{
+ int i;
+ for (i=0; i<n; i+=4)
+ {
+   x[i] = x[i] + i;
+   x[i+1] = x[i+1] + i+1;
+   x[i+2] = x[i+2] + i+2;
+   x[i+3] = x[i+3] + i+3;
+ }
+}
+````
+En SSE:
+```cpp
+#include <smmintrin.h>
+// n multiple of 4
+// x is 16-byte aligned
+void addindex_v(float *x, int n)
+{
+ int i;
+ __m128 index, xv;
+ for (i=0; i<n; i+=4)
+ {
+   xv = _mm_load_ps(&x[i]);
+   index = _mm_set_ps(i+3,i+2,i+1,i);
+   xv = _mm_add_ps(xv,index);
+   _mm_store_ps(&x[i],xv);
+ }
+}
+```
+En AVX:
+```cpp
+#include <immintrin.h>
+// n multiple of 4
+// x is 32-byte aligned
+void addindex_v(double *x, int n)
+{
+ int i;
+ __m256d index, xv;
+ for (i=0; i<n; i+=4)
+ {
+   xv = _mm256_load_pd(&x[i]);
+   index = _mm256_set_pd(i+3,i+2,i+1,i);
+   xv = _mm256_add_pd(xv,index);
+   _mm256_store_pd(&x[i],xv);
+ }
+}
+```
+### 2.4.3. OpenMP
