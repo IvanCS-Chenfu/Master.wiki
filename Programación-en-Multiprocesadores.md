@@ -1374,3 +1374,86 @@ void addindex_v(double *x, int n)
 }
 ```
 ### 2.4.3. OpenMP
+La forma más facil de usar SIMD (no intrinsecos ni dejar que el compilador lo haga automáticamente) es con OpenMP.
+
+```cpp
+#pragma omp simd [clause [, clause] ...]
+for (int i = 0; i < n; i++)
+    c[i] = a[i] + b[i];
+```
+
+```#pragma omp simd``` no crea threads, vectoriza ese bucle dentro de un hilo (no se usan varios cores). Con ese comando el programador le dice al compilador que aunque el compilador no pueda demostrarlo, el bucle es seguro para vectorizar. La directiva OpenMP SIMD se habilita usando la optimización ```-O2``` o ```-O3``` y la opción ```-foenmp```:
+```bash
+gcc -O2 -fopenmp programa.c -o programa
+```
+
+Hay veces en el que un bucle se puede vectorizar pero no paralelizar. En este bucle pasa eso ya que el valor de ```a[i]``` depende de ```a[i+17]```.
+```cpp
+for (int i = 0; i < n - 17; i++)
+    a[i] = c * a[i + 17] + d * b[i];
+```
+
+La cláusula ```safelen(N)``` sirve para indicar cuántas iteraciones pueden ejecutarse concurrentemente sin romper una dependencia. Se le dice al compilador algo como "Puedes vectorizar, pero no uses una longitud vectorial mayor que la distancia segura".
+```cpp
+#pragma omp simd safelen(4)
+for (int i = 4; i < n; i++)
+    a[i] = a[i] + a[i - 4];
+```
+
+La cláusula ```reducion(<op>:<variable>)``` sirve para vectorizar una operación y finalmente unir todos los elementos del vector resultante en una sola variable realizando una operación a todos esos elementos (reducir).
+```cpp
+float sum = 0;
+
+#pragma omp simd reduction(+:sum)
+for (int i = 0; i < n; i++)
+    sum += a[i] + b[i];
+```
+
+Esto hace lo siguiente:
+```
+sum_vec[0] += a[0] + b[0]
+sum_vec[1] += a[1] + b[1]
+sum_vec[2] += a[2] + b[2]
+sum_vec[3] += a[3] + b[3]
+...
+sum = sum_vec[0] + sum_vec[1] + sum_vec[2] + sum_vec[3]
+```
+
+La cláusula ```#pragma omp declare simd``` sirve para vectorizar funciones. Esto hace que si tenemos una función ```distsq(a,b)```, no hagamos esto:
+```
+distsq(a[0], b[0])
+distsq(a[1], b[1])
+distsq(a[2], b[2])
+distsq(a[3], b[3])
+```
+sino que hagamos esto:
+```
+distsq([a0,a1,a2,a3], [b0,b1,b2,b3])
+```
+
+Ejemplo:
+```cpp
+#pragma omp declare simd
+float min(float a, float b)
+{
+    return a < b ? a : b;
+}
+
+#pragma omp declare simd
+float distsq(float x, float y)
+{
+    return (x - y) * (x - y);
+}
+
+void example() 
+{
+    #pragma omp for simd  // Esto indica que en una parte paralela, se pueden repartir las iteraciones entre hilos y además vectorizar.
+    for (int i = 0; i < n; i++)
+        d[i] = min(distsq(a[i], b[i]), c[i]);
+}
+```
+
+En cuanto al paralelismo + SIMD
+<p align="center">
+   <img width="662" height="266" alt="image" src="https://github.com/user-attachments/assets/8efc4e29-bbc5-4b8d-8758-45da60a2c0f6" />
+</p>
