@@ -10,7 +10,7 @@
    - [2.1. Análisis de Rendimiento](#21-Análisis-de-Rendimiento)
    - [2.2. Introducción a Programación OpenMP](#22-Introducción-a-Programación-OpenMP)
    - [2.3. Tareas OpenMP](#23-Tareas-OpenMP)
-
+   - [2.4. OpenMP + SIMD](#24-OpenMP-SIMD)
 # 1. Paralelismo con Threads
 ## 1.1. Exclusión Mutua
 ## 1.2. Barriers
@@ -1125,3 +1125,5 @@ la política "first touch" hace que como cada hilo hace la mitad de las iteracio
 <p align="center">
    <img width="410" height="469" alt="image" src="https://github.com/user-attachments/assets/1a74f646-7a03-49d6-a0eb-21530f79c6a2" />
 </p>
+
+## 2.4. OpenMP + SIMD
