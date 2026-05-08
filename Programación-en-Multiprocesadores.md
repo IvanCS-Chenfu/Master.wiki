@@ -1127,3 +1127,76 @@ la política "first touch" hace que como cada hilo hace la mitad de las iteracio
 </p>
 
 ## 2.4. OpenMP + SIMD
+### 2.4.1. Introducción
+SIMD significa Single Instruction, Multiple Data, es decir, una sola instrucción opera sobre últiples datos al mismo tiempo. 
+
+En una ISA escalar tradicional, una instrucción trabaja con valores individuales (```c = a + b```). En SIMD, los operandos son vectores cortos (```c[0:3] = a[0:3] + b[0:3]```). Esto se puede hacer en una sola instrucción vectorial, simempre que los datos esten empaquetados en registros SIMD.
+
+<p align="center">
+   <img width="923" height="365" alt="image" src="https://github.com/user-attachments/assets/5753e635-98c9-4a4c-a08d-5b620876288c" />
+</p>
+
+No existe un único estándar SIMD. Hay muchas terminologías (SSE, AVX, AVX-512, NEON, AltiVec, etc...). SIMD se ejecuta dentro de un core y dentro de un contexto hardware, mientras que el paralelismo con threads usa varios cores o varios contextos de ejecución. Por eso se dice que el paralelismo por hilos y el paralelismo SIMD son ortogonales (se pueden usar de forma independiente o combinada).
+
+Un registro SIMD no sabe que tipo de datos contiene, la interpretación depende de la instrucción que se use. Cuanto más pequeño es el tipo de dato, más elementos caben en el mismo registro SIMD.
+
+<p align="center">
+   <img width="962" height="485" alt="image" src="https://github.com/user-attachments/assets/5dabc8e9-aece-4697-9d77-33e15c08f840" />
+</p>
+
+Para aprovechar bien SIMD hace falta paralelismo de grano fino, es decir, muchas operaciones iguales aplicadas a datos distintos.
+
+### 2.4.2. Uso de SIMD
+
+El compilador analiza el código y decide si puede transformarlo automáticamente en instrucciones SIMD (operaciones vectoriales usando SSE, AVX, ACX-512). Sin embargo, el compilador puede no vectorizar si detecta posibles dependencias, accesos complicados a memoria, punteros ambiguos o condiciones difíciles.
+
+GCC activa la vectorización automática con ```-O3```.
+```bash
+gcc -O3 code.c -o code
+```
+Con niveles de optimización menores, como ```-O2```, también se puede activar explícitamente usando:
+```bash
+gcc -O2 -ftree-vectorize code.c -o code
+```
+Para ver que bucles se han vectorizado
+```bash
+gcc -O2 -ftree-vectorize -fopt-info-vec-optimized code.c -o code
+```
+Para ver que bucles no se han vectorizado
+```bash
+gcc -O2 -ftree-vectorize -fopt-info-vec-missed code.c -o code
+```
+Generar código en ensamblador ```archivo.s``` para encontrar instrucciones vectoriales como ```addps```, ```vaddps```, ```addpd```, ```vaddpd```, ```vmulpd```, y ```vmovapd```.
+```bash
+gcc -O2 -S -ftree-vectorize code.c
+```
+
+Otra forma es utilizar "intrinsics" del compilador: la auto-vecotirzación es cómoda proque el programador escribe código normal y el compilador decide. Sin embargo, el compilador a veces no vectoriza o genera un código que no es tan bueno como nos gustaría.
+
+Son funciones que se escriben en C/C++, pero que representan instrucciones SIMD concretas del procesador. Es como escribir en ensamblador dentro de C.
+```cpp
+_mm256_add_pd(a, b)   // Suma vectorial AVX de valores double
+_mm_load_ps(p)        // Carga de 4 valores float desde memoria a un registro SEE
+```
+
+Las cabezeras son:
+```cpp
+#include <smmintrin.h>   // Para SSE4
+#include <immintrin.h>   // Para AVX2 y AVX-512
+```
+
+A demás de incluir las cabeceras, hay que decirle al compilador qué extensión SIMD puede usar:
+- Para SSE4:
+```bash
+gcc -O2 -msse4 code.c -o code
+```
+- Para AVX2:
+```bash
+gcc -O2 -mavx2 code.c -o code
+```
+- Para AVX-512:
+```bash
+gcc -O2 -mavx512f code.c -o code
+```
+
+
