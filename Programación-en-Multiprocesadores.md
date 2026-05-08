@@ -1457,3 +1457,51 @@ En cuanto al paralelismo + SIMD
 <p align="center">
    <img width="662" height="266" alt="image" src="https://github.com/user-attachments/assets/8efc4e29-bbc5-4b8d-8758-45da60a2c0f6" />
 </p>
+
+Se pueden combinar más cláusulas como:
+```cpp
+float sum = 0;
+
+#pragma omp parallel for simd reduction(+:sum)
+for (int i = 0; i < n; i++)
+    sum += a[i] + b[i];
+```
+
+Al combinar paralelismo con SIMD aparecen los términos "Remainder Loop" y "Peel Loop", los cuales aparecen ya que la vectorización necesita trabajar con bloques del tamaño del vector. Si al parelelizar las iteraciones elegidas para cada thread no son múltiplos de este tamaño, los threads cogen iteraciones de otros threads para ocupar conseguir que el número de iteraciones sea múltiplo de este tamaño.
+
+<p align="center">
+   <img width="899" height="267" alt="image" src="https://github.com/user-attachments/assets/853b5b73-83b6-4ec7-91aa-614e0fa16903" />
+</p>
+
+Esto se puede mejorar (para que no existan "Remainder Loop" y "Peel Loop") utilizando la cláusula ```schedule(static,<valor>)``` para que cada hilo obtenga un chunk de ```<valor>``` iteraciones.
+```cpp
+float sum = 0;
+
+#pragma omp parallel for simd reduction(+:sum) schedule(static,8)
+for (int i = 0; i < n; i++)
+    sum += a[i] + b[i];
+```
+
+OpenMP explota el paralelismo multihilo de memoria compartida (inter-core): reparte el trabajo entra varios cores.
+
+SIMD explota el paralelismo vectorial (intra-core): dentro de cada núcleo, usa registros vectoriales para operar sobre varios datos a la vez.
+
+Para compilar se pueden mezclar:
+- Solo OpenMP:
+```bash
+gcc -fopenmp prog.c -o prog-p
+```
+- Solo SSE4:
+```bash
+gcc -msse4 prog.c -o prog-sse
+```
+- Solo AVX2:
+```bash
+gcc -mavx2 prog.c -o prog-avx
+```
+- Mezclas:
+```bash
+gcc -fopenmp -msse4 prog.c -o prog-psse
+gcc -fopenmp -mavx2 prog.c -o prog-pavx
+gcc -O2 -fopenmp -mavx2 prog.c -o prog-pavx
+```
