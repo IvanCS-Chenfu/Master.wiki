@@ -10,7 +10,7 @@
    - [2.1. Análisis de Rendimiento](#21-Análisis-de-Rendimiento)
    - [2.2. Introducción a Programación OpenMP](#22-Introducción-a-Programación-OpenMP)
    - [2.3. Tareas OpenMP](#23-Tareas-OpenMP)
-   - [2.4. OpenMP + SIMD](#24-OpenMP-SIMD)
+   - [2.4. OpenMP + SIMD](#24-OpenMP--SIMD)
 # 1. Paralelismo con Threads
 ## 1.1. Exclusión Mutua
 ## 1.2. Barriers
