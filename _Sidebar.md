@@ -6,4 +6,5 @@
    - [Sistemas de Control Inteligente](https://github.com/IvanCS-Chenfu/Master/wiki/Sistemas-de-Control-Inteligente)
    - [Sensores Inteligentes](https://github.com/IvanCS-Chenfu/Master/wiki/Sensores-Inteligentes)
    - [Programación en Multiprocesadores](https://github.com/IvanCS-Chenfu/Master/wiki/Programaci%C3%B3n-en-Multiprocesadores)
+   - [Fluidos No Newtonianos](https://github.com/IvanCS-Chenfu/Master/wiki/Fluidos-No-Newtonianos)
 - [Home](https://github.com/IvanCS-Chenfu/IvanCS-Chenfu/wiki)
