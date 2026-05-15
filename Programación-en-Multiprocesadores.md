@@ -1608,3 +1608,28 @@ Ambas se comunican por un bus PCIe (16GB/s). El problema es que el ancho de band
 3. Después de ejecutar el kernel, los resultados están en la memoria global de la GPU. Si la CPU necesita usarlos, hay que copiarlos de vuelta.
 
 Debido a la menor velocidad del PCIe, la GPU es rentable cuando haces mucho cálculo por cada dato transferido.
+
+### 2.5.4. Programación OpenACC
+
+Existen dos formas para usar la GPU como acelerador, pero tienen filosofías distintas.
+
+- OpenACC (Open ACCelerators): Es un estándar de programación para sistemas heterogéneos, es decir, sistemas donde hay más de un tipo de procesador (CPU + GPU). La CPU ejecuta el programa principal y la GPU acelera las partes paralelizables. OpenACC usa un modelo basado en anotaciones o directivas, parecido a OpenMP. Es decir, el programador no escribe directamente kernels CUDA, sino que añade comentarios especiales al código. La ventaja principal de OpenACC es que permite portar código CPU a GPU de forma más progresiva. No obliga a reescribir todo el programa desde cero.
+
+- CUDA (Compute Unified Device Architecture): Es el modelo de programación propio de NVIDIA para sus GPUs. CUDA apareció en 2007 con la arquitectura Tesla de NVIDIA. Es más bajo nivel que OpenACC y se parece mucho más directamente al hardware de NVIDIA. En CUDA, el programador escribe explícitamente funciones que se ejecutan en la GPU, llamadas kernels. CUDA da más control sobre el hardware, pero también exige más trabajo al programador. OpenACC es más declarativo (dices qué quieres paralelizar y el compilador genera parte del trabajo GPU).
+
+OpenACC define 3 niveles de jerarquía:
+- Gang: Colección de workers que comparten recursos (en la GPU se corresponde con un "Thread Block"). Los gangs son independientes entre sí. Esto es igual que los thread blocks en CUDA: no podemos asumir que un bloque se ejecuta antes que otro.
+
+- Worker: Subconjunto dentro de un gang (en la GPU se corresponde con un "Warp".
+
+- Vector: Representa los hilos individuales que trabajan en estilo SIMD/SIMT.
+
+### 2.5.5. Directivas OpenACC
+
+La forma general es:
+```cpp
+#pragma acc directive [clause[,] clause] ...
+```
+
+Ejemplos de directivas: kernels, parallel, loop, data...
+Ejemplos de cláusulas: copyin, copyout, gang, vector, reduction, private...
