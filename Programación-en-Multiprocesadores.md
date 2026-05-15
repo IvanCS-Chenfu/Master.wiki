@@ -1633,3 +1633,205 @@ La forma general es:
 
 Ejemplos de directivas: kernels, parallel, loop, data...
 Ejemplos de cláusulas: copyin, copyout, gang, vector, reduction, private...
+
+
+La directiva "kernels" (```#pragma acc kernels```) le pide al compilador que genere código GPU. Pero aquí el compilador tiene mucha responsabilidad (el compilador analiza el código, detecta qué bucles son paralelizables, genera uno o más kernels, decide transferencias de datos). El compilador solo paraleliza si puede demostrar que no hay dependencias peligrosas.
+
+```cpp
+#pragma acc kernels
+{
+    // El compilador analiza el bucle, (si es seguro -> Kernel 1)
+    for (int i = 0; i < N; i++) { ... }
+
+    // El compilador analiza el bucle, (si es seguro -> Kernel 2)
+    for (int j = 0; j < M; j++) { ... }
+}
+```
+
+La directiva "parallel" (```#pragma acc parallel```) le pide al compilador que genere código GPU, pero con una diferencia importante, el compilador no extrae automáticamente el paralelismo. Eso significa que si dentro de una región "parallel" pones bucles normales sin indicar "loop", esos bucles pueden ejecutarse de forma redundante por todos los gangs. El compilador genera un kernel, pero si no se indica cómo repartir el trabajo, cada gang puede ejecutar el mismo bucle completo. Eso suele ser incorrecto o ineficiente. Normalmente se utiliza ```#pragma acc parallel loop``` para evitar esto.
+
+```cpp
+#pragma acc parallel // Only one kernel
+{
+    // El bucle es ejecutado redundantemente
+    for (int i = 0; i < N; i++) { ... }
+
+    // El bucle es ejecutado redundantemente
+    for (int j = 0; j < M; j++) { ... }
+}
+```
+
+En cuanto a "kernels", todo el esfuerzo de paralelización lo hace el compilador. Pero eso tiene un problema: el compilador es conservador. Si no puede garantizar que un bucle es seguro para paralelizar, no lo paraleliza.
+
+En este ejemplo:
+```cpp
+int N = 1024;
+float x[N], y[N];
+
+for (int i = 0; i < N; i++)
+    x[i] = 2.0;
+
+#pragma acc kernels
+for (int i = 0; i < N; i++)
+    x[i] = x[i+1];
+```
+como el bucle hace ```x[i] = x[i+1];```, el compilador puede sospechar que las iteraciones interfieren entre sí porque todas acceden al mismo array desplazado. Si se ejecutan en paralelo, la iteración ```i = 0``` podría leer ```x[1]``` antes o después de que la iteración ```i = 1``` lo modifique. Eso puede cambiar el resultado (loop-carried dependency), por lo que no es seguro paralelizar sin más.
+
+En este ejemplo:
+```cpp
+int N = 1024;
+float a = 3.0;
+float* x = (float*) malloc(N * sizeof(float));
+float* y = (float*) malloc(N * sizeof(float));
+
+for (int i = 0; i < N; i++) {
+    x[i] = 2.0;
+    y[i] = 1.0;
+}
+
+#pragma acc kernels
+for (int i = 0; i < N; i++)
+    y[i] = a * x[i] + y[i];
+```
+
+z primera vista parece paralelizable, ya que cada iteración calcula un y[i] distinto. El problema es el aliasing: En C, dos punteros distintos pueden apuntar a la misma zona de memoria. El compilador no siempre puede demostrar que x e y no se solapan. Podría ocurrir algo como ```x = y``` o que ```x``` apunte a una zona dentro de ```y```. Si ```x``` e ```y``` se solapan, entonces una iteración podría escribir en ```y[i]``` y afectar a una lectura de ```x[i]``` de otra iteración. Como el compilador no puede garantizar que no ocurre, puede decidir no paralelizar. Esto se puede evitar poniendo ```restrict``` de la siguiente forma:
+
+```cpp
+float* restrict y = (float*) malloc(N * sizeof(float));
+```
+
+Esto le dice al compilador que ese puntero es la única forma de acceder a esa región de memora (que ```x``` e ```y``` no apuntan a la misma dirección de memoria).
+
+Debido a que con "kernels", el compilador puede no paralelizar, el programador debe escribir código que ayude al compilador a: evitar dependencias entre iteraciones, evitar aliasing ambiguo, usar restrict cuando proceda, usar directivas más explícitas si hace falta...
+
+
+La directiva "loops" se puede ejecutar de 3 formas:
+- ```#pragma acc kernels loop```: El compilador analiza el bucle y extrae paralelismo si lo considera seguro.
+- ```#pragma acc parallel loop```: Aquí el programador afirma que el bucle debe ejecutarse en paralelo.
+- ```#pragma acc kernels loop independent```: La cláusula "independent" le dice al compilador que las iteraciones de este bucle son independientes para ayudar al compilador cuando este no puede demostrar la independencia por sí solo.
+
+Diferencias entre regiones "kernel" y "parallel" al usar "loop":
+```cpp
+#pragma acc kernels
+{
+    for (int i = 0; i < N; i++)
+        a[i] = b[i] * c[i];
+
+    for (int i = 0; i < N; i++)
+        d[i] = a[i] + b[i];
+}
+```
+En este caso, como el segundo bucle utiliza ```a``` (cosa que se ha calculado en el bucle anterior), hay una barrera implícita entre ambos bucles y cada bucle es un kernel.
+
+```cpp
+{
+#pragma acc parallel loop
+    for (int i = 0; i < N; i++)
+        a[i] = b[i] * c[i];
+
+#pragma acc parallel loop
+    for (int i = 0; i < N; i++)
+        d[i] = a[i] + b[i];
+}
+```
+
+Aquí ocurre lo mismo. Como son dos lanzamientos separados, el segundo se ejecuta después del primero. Por eso también hay una separación natural entre ambos (barrera implícita).
+
+```cpp
+#pragma acc parallel
+{
+#pragma acc loop
+    for (int i = 0; i < N; i++)
+        a[i] = b[i] * c[i];
+
+#pragma acc loop
+    for (int i = 0; i < N; i++)
+        d[i] = a[i] + b[i];
+}
+```
+
+En este caso solo hay un kernel (solo una región parallel). Dentro de ese kernel hay dos bucles, y las iteraciones se distribuyen entre gangs. No hay una barrera implícita entre los gangs (entre los dos bucles no hay necesariamente una sincronización global entre todos los gangs). Eso puede ser peligroso en este ejemplo, porque el segundo bucle usa a[i], que se produce en el primero.
+
+
+Para controlar cuántos bloques de hilos y cuántos hilos por bloque se generan usando OpenACC se utilizan las cláusulas ```gang(<numero_gangs>)``` y ```vector(<threads_por_gang>)```. En las directivas "kernel" y "parallel" las cláusulas son diferentes:
+
+```cpp
+int N = 1024;
+float a = 3.0;
+float x[N], y[N];
+for (int i=0; i<N; i++)
+{
+   x[i] = 2.0;
+   y[i] = 1.0;
+}
+#pragma acc kernels loop gang(1024) vector(128)
+for (int i=0; i<N; i++)
+   y[i] = a*x[i] + y[i];
+```
+
+```cpp
+int N = 1024;
+float a = 3.0;
+float x[N], y[N];
+for (int i=0; i<N; i++)
+{
+   x[i] = 2.0;
+   y[i] = 1.0;
+}
+#pragma acc parallel loop num_gangs(1024) vector_length(128)
+for (int i=0; i<N; i++)
+   y[i] = a*x[i] + y[i];
+```
+
+En este ejemplo se utilizan: 1024 gangs × 128 threads = 131072 threads. Eso son muchos más hilos que iteraciones del bucle. En la práctica, el compilador y el runtime pueden ajustar la distribución o muchos hilos no harán trabajo útil.
+
+Con bucles anidados se pueden separar el bucle externo por "gangs" y el interno por "vectores".
+```cpp
+#pragma acc parallel loop gang
+for (int i = 0; i < N; i++)
+    #pragma acc parallel loop vector
+    for (int j = 0; j < M; j++)
+        y[j] = a*x[i] + y[j];
+```
+
+Utilizando esto podemos pasar de un programa no optimizado:
+```cpp
+#pragma acc parallel loop
+for (int i = 0; i < N; i++) {
+    for (int j = 0; j < N; j++) {
+        float sum = 0;
+        for (int k = 0; k < N; k++) {
+            sum += A[i][k] * B[k][j];
+        }
+        C[i][j] = sum;
+    }
+}
+```
+
+a uno optimizado:
+```cpp
+#pragma acc parallel num_gangs(N) vector_length(128)
+{
+    #pragma acc loop gang
+    for (int i = 0; i < N; i++) {
+
+        #pragma acc loop vector
+        for (int j = 0; j < N; j++) {
+
+            float sum = 0;
+
+            #pragma acc loop seq
+            for (int k = 0; k < N; k++) {
+                sum += A[i][k] * B[k][j];
+            }
+
+            C[i][j] = sum;
+        }
+    }
+}
+```
+
+La cláusula ```seq``` le dice al compilador que no paralelice ese bucle, que lo ejecute de manera secuencial.
+
+
+
