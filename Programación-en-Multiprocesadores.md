@@ -1835,3 +1835,61 @@ La cláusula ```seq``` le dice al compilador que no paralelice ese bucle, que lo
 
 
 
+### 2.5.6. Mover datos entre Host y GPU.
+Para que la GPU pueda operar sobre datos, esos datos deben estar en la memoria de la GPU. La sintaxis general es: ```#pragma acc data [clause[,] clause] ...```. Esta directiva crea una región de datos. Sirve para indicar qué datos deben copiarse, reservarse o mantenerse en la GPU durante una parte del programa.
+
+Las cláusulas son:
+- "copy(list)": Al entrar en la región reserva memoria en GPU y copia datos CPU → GPU. Al salir de la región copia datos GPU → CPU. Se usa cuando una variable es de entrada y salida.
+
+- "copyin(list)": Al entrar en la región reserva memoria en GPU y copia datos CPU → GPU. Al salir de la región, no copia de vuelta. Se usa cuando datos de entrada.
+
+- "copyout(list)": Al entrar en la región reserva memoria en GPU. Al salir de la región, Al salir de la región copia datos GPU → CPU. Se usa cuando datos que se generan en la GPU.
+
+- "create(list)": Reserva memoria en GPU pero no copia datos ni al entrar ni al salir. Se usa para datos temporales que solo existen o solo importan dentro de la GPU.
+
+- "present(list)": Indica que estos datos ya están presentes en la GPU. No copia ni reserva de nuevo. Sirve cuando ya hay una región de datos externa o cuando sabemos que los datos ya fueron transferidos.
+
+Ejemplo:
+```cpp
+#pragma acc kernels loop copyin(b[0:N], c[0:N]) copyout(a[0:N])
+for (int i = 0; i < N; i++)
+    a[i] = b[i] * c[i];
+```
+
+En el siguiente ejemplo se generan "N" thread blocks (un bloque por iteracion del bucle) y cada warp contiene 32 iteraciones del segundo bucle.
+```cpp
+int N = 1024, M = 1024;
+float A[N][M], B[N][M], C[N][M];
+
+#pragma acc parallel loop gang copyin(C[0:N][0:M], B[0:N][0:M]) copyout(A[0:N][0:M])
+for (int i = 0; i < N; i++) 
+{
+    #pragma acc loop worker
+    for (int j = 0; j < M; j += 32) 
+    {
+        #pragma acc loop worker
+        for (int k = 0; k < 32; k++) 
+        {
+            int col = j + k;
+            if (col < M)
+                A[i][col] = B[i][col] + C[i][col];
+        }
+    }
+}
+```
+
+Si esta región se utiliza varias veces, se hacen varias copias CPU-GPU por PCIe. Esto es muy costoso. Se puede evitar y realizar el traspaso solo una vez utilizando:
+```cpp
+#pragma acc data copyin(A[0:N][0:M], B[0:N][0:M]) copyout(C[0:N][0:M])
+{
+    #pragma acc parallel loop gang
+    for (int i = 0; i < N; i++) {
+        ...
+    }
+}
+
+Otras cláusulas de "loop" pueden ser:
+
+- ```reduction(op:var)```: Se usa cuando muchas iteraciones contribuyen a una misma variable.
+- ```private(list)```: Indica que ciertas variables deben ser privadas para cada hilo.
+- ```collapse(num)```: Fusiona varios bucles anidados en un único espacio de iteraciones.
