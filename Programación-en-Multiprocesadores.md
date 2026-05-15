@@ -1572,3 +1572,39 @@ En la realidad, la GPU actúa como acelerador y la CPU controla la ejecución y 
 - Instruction Buffer, Scoreboard y Dependency Check/Reorder. Instruction Buffer: almacena instrucciones pendientes. Scoreboard: controla qué instrucciones pueden ejecutarse y cuáles esperan dependencias. Dependency Check/Reorder: detecta dependencias y permite reordenar trabajo para mejorar el uso del hardware.
 
 ### 2.5.2. Modelo de Ejecución
+La GPU está pensada para ejecutar la misma operación, o una operación muy parecida, sobre muchos datos distintos al mismo tiempo.
+
+<p align="center">
+   <img width="699" height="302" alt="image" src="https://github.com/user-attachments/assets/6d2625f1-97ba-4735-8bcb-762f8760d75f" />
+</p>
+
+- Kernel: Función que se ejecuta en la GPU. Desde la CPU se lanza un kernel, y ese kernel se ejecuta muchas veces en paralelo mediante muchos hilos.
+
+- Thread Blocks: El kernel no se ejecuta como un único bloque enorme de hilos. Se divide en múltiples bloques de hilos, o thread blocks. Cada bloque contiene varios hilos. La GPU reparte esos bloques entre sus SMs. No siempre un solo bloque se ejecuta en un SM. Un SM puede tener varios bloques residentes, dependiendo de los recursos usados: registros, memoria compartida, número de hilos, etc. Pero un bloque concreto no se reparte entre varios SMs.
+
+- Warps: Dentro de cada thread block aparecen varios "warps". Un warp es un grupo de hilos que se ejecutan de forma sincronizada. Todos los hilos de un warp ejecutan la misma instrucción al mismo tiempo, aunque cada hilo la aplica sobre datos distintos. Esto es el modelo SIMT, (Single Instruction, Multiple Threads).
+
+- Threads: Cada hilo es una unidad lógica de ejecución. Normalmente cada hilo trabaja sobre un elemento de datos, o sobre una pequeña parte del problema.
+
+En cuanto a la comunicación entre hilos, los hilos dentro del mismo bloque pueden comunicarse usando shared memory. Los bloques se ejecutan de forma independiente. No deben depender de que otro bloque se ejecute antes, porque la GPU puede programarlos en cualquier orden. Si dos bloques necesitan compartir información, la forma general es mediante global memory, pero esa comunicación es más costosa y no se sincroniza tan fácilmente dentro de un único kernel. Por eso, al diseñar un kernel, conviene que cada bloque pueda trabajar de manera bastante independiente.
+
+### 2.5.3. Arquitectura CPU-GPU
+La GPU actúa como un acelerador hardware supervisado por la CPU. Esto significa que la CPU sigue siendo la encargada principal de dirigir el programa. 
+
+- La CPU: Ejecuta el programa principal, reserva memoria, inicializa datos, copia datos a la GPU, lanza kernels, recupera resultados, continúa la ejecución. La CPU usa memoria principal del sistema, normalmente DDR4.
+
+- La GPU se usa para las partes masivamente paralelas. La GPU usa su propia memoria, GDDR5, que tiene mucho mayor ancho de banda.
+
+<p align="center">
+   <img width="689" height="410" alt="image" src="https://github.com/user-attachments/assets/510a0d8c-3102-4c02-ad96-e1287f26fd52" />
+</p>
+
+Ambas se comunican por un bus PCIe (16GB/s). El problema es que el ancho de banda PCIe es mucho menor que el ancho de banda interno de la memoria de la GPU. Esto hace que copiar datos entre CPU y GPU sea caro. Por eso no conviene estar copiando datos constantemente. Lo ideal es copiar los datos a la GPU, hacer mucho trabajo allí, y copiar de vuelta solo el resultado necesario.
+
+1. Antes de que la GPU pueda procesar datos, esos datos deben estar en la memoria de la GPU (CPU memory -> PCI bus -> GPU global memory). 
+
+2. Una vez que los datos están en memoria global de la GPU, se lanza el kernel. La CPU envía la orden a la GPU a través del bus PCIe. El kernel llega a la parte superior de la GPU y se ejecuta sobre los recursos internos. Dentro de la GPU, el trabajo se reparte por los SMs.
+
+3. Después de ejecutar el kernel, los resultados están en la memoria global de la GPU. Si la CPU necesita usarlos, hay que copiarlos de vuelta.
+
+Debido a la menor velocidad del PCIe, la GPU es rentable cuando haces mucho cálculo por cada dato transferido.
