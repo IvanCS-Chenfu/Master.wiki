@@ -11,6 +11,12 @@
    - [2.2. Introducción a Programación OpenMP](#22-Introducción-a-Programación-OpenMP)
    - [2.3. Tareas OpenMP](#23-Tareas-OpenMP)
    - [2.4. OpenMP + SIMD](#24-OpenMP--SIMD)
+   - [2.5. Introducción a las GPUs](#25-Introducción-a-las-GPUs)
+
+
+
+
+
 # 1. Paralelismo con Threads
 ## 1.1. Exclusión Mutua
 ## 1.2. Barriers
@@ -1505,3 +1511,64 @@ gcc -fopenmp -msse4 prog.c -o prog-psse
 gcc -fopenmp -mavx2 prog.c -o prog-pavx
 gcc -O2 -fopenmp -mavx2 prog.c -o prog-pavx
 ```
+
+
+## 2.5. Introducción a las GPUs
+### 2.5.1. Arquitectura
+Una GPU es un chip multinúcleo, pero organizado de forma diferente a una CPU.
+
+En una CPU solemos tener pocos núcles potentes (cada uno capaz de ejecutar instrucciones complejas con mucha lógica de control, cachés grandes y optimización para ejecutar pocos hilos muy rápidos).
+
+En una GPU tiene muchísimos núcleos más simples (pensados para ejecutar miles de hilos en paralelo). 
+
+La GPU está organizada en 2 niveles:
+- Streaming Multiprocessors (SMs): Grandes bloques de cómputo dentro de la GPU (La GPU tiene varios SMs).
+- Cores dentro de cada SM: Cada SM contiene muchos cores. Cada uno es capaz de ejecutar un hilo.
+
+<p align="center">
+   <img width="805" height="356" alt="image" src="https://github.com/user-attachments/assets/cb2467de-91b8-47e0-b0d6-e4b22f4a0d56" />
+</p>
+
+- Scheduler: Unidad que decide que grupo de hilos se ejecuta en cada momento.
+
+La frase "Able to execute one thread" apunta a un core. Significa que, cada core puede ejecutar un hilo. Pero en GPUs modernas no conviene pensar en hilos aislados, sino en grupos de hilos ejecutándose coordinadamente, especialmente en "warps".
+
+Cada SM tiene recursos internos, pero todos pueden acceder a la "device memory".
+
+<p align="center">
+   <img width="715" height="525" alt="image" src="https://github.com/user-attachments/assets/f4cb9d25-8067-4ed0-9dbf-c82337d9fcee" />
+</p>
+
+- Cores: Unidades básicas de Cómputo. Cada core realiza operaciones aritméticas o lógicas. En una GPU hay muchos cores porque el objetivo es explotar el paralelismo de datos (aplicar operaciones similares sobre muchos elementos de datos). La GPU no intenta que un único hilo sea extremadamente rápido, intenta ejecutar muchos hilos a la vez.
+
+- Registros: Memorias muy rápidas, normalmente privadas para cada hilo, que sirven para guardar variables locales, índices, resultados intermedios, etc...
+
+- Shared Memory: Memoria compartida por hilos que se ejecutan dentro del mismo SM. Es mucho más rápida que la memoria global, pero también más pequeña. Se uusa cuando varios hilos de un mismo bloque necesitan colaborar o reutilizar datos.
+
+- Texture / L1 Cache: Esta caché está más cerca de los cores que la memoria global. Sirve para acelerar ciertos accesos a memoria. La "L1 cache" es una caché de primer nivel. La "texture cache" históricamente estaba optimizada para patrones de acceso típicos de gráficos, aunque también puede aprovecharse en cómputo general.
+
+- Instruction Unit: es la unidad que emite instrucciones para los hilos. Se relaciona con el concepto de warp, propio de NVIDIA. En NVIDIA, los hilos no se planifican de uno en uno, se agrupan en warps (normalmente de 32 hilos). Los hilos de un warp ejecutan la misma instrucción al mismo tiempo, siguiendo el modelo SIMT (Single Instruction, Multiple Threads).
+
+<p align="center">
+   <img width="904" height="455" alt="image" src="https://github.com/user-attachments/assets/1fe1b6e1-c17f-4759-9844-7fa8af936798" />
+</p>
+
+En la realidad, la GPU actúa como acelerador y la CPU controla la ejecución y lanza trabajo hacia la GPU.
+
+- Interconnect Network: conecta los SMs con el resto del sistema de memoria. Sirve como red interna para mover datos entre SMs, cachés y memoria global. Es importante porque la GPU necesita alimentar muchos cores con datos constantemente.
+
+- L2 Caché: Compartida a nivel de GPU, no solo dentro de un SM. Está entre los SMs y la memoria global. Su función es reducir accesos costosos a memoria global cuando los datos se reutilizan.
+
+- Memoria Global: Memoria principal de la GPU. Es grande, pero más lenta que registros, shared memory o cachés.
+
+- Constant Memory / Texture Memory: Memoria optimizada para datos constantes que muchos hilos leen y memoria/caché pensada originalmente para gráficos, útil para ciertos patrones de acceso.
+
+- Warp Scheduler: Decide qué warp se ejecuta en cada ciclo. Como un warp tiene varios hilos, el scheduler no elige un hilo individual, sino un grupo de hilos. En NVIDIA, ese grupo suele ser de 32 hilos. Si un warp está esperando datos de memoria, el scheduler puede cambiar rápidamente a otro warp listo para ejecutar. Esto permite ocultar latencias (mientras unos hilos esperan memoria, otros hilos usan las unidades de cómputo).
+
+- L1 Caché, Fetch y Decode: Fetch: buscar la instrucción. Decode: decodificarla. Execution: ejecutarla en las unidades SIMT.
+
+- SIMT Execution Units: EJecutan la misma instruccion sobre múltiples hilos. Es parecido a SIMD, pero con abstracción de hilos. El programador escribe código como si cada hilo fuese independiente, pero internamente la GPU agrupa hilos en warps.
+
+- Instruction Buffer, Scoreboard y Dependency Check/Reorder. Instruction Buffer: almacena instrucciones pendientes. Scoreboard: controla qué instrucciones pueden ejecutarse y cuáles esperan dependencias. Dependency Check/Reorder: detecta dependencias y permite reordenar trabajo para mejorar el uso del hardware.
+
+### 2.5.2. Modelo de Ejecución
